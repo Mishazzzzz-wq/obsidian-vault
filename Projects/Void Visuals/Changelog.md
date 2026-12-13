@@ -14,7 +14,7 @@ tags: [voidvisuals, changelog]
 - Characters page with thumbnails, Reload and Open folder (`ui/page/CharactersPage.java`, `ui/page/CharacterSettingsPage.java`); new sidebar entry.
 - Menu 3D: closed shapes now cull faces turned away, and long triangles are split so back-to-front sorting holds (`cosmetic/Brush.java`, `cosmetic/GuiMesh.java`).
 - Checked in game with screenshots: built-in and both imported formats in the world, the menu and settings page, the first-person arm, and the Sit emote driving a character's limbs. Screenshots: `files/v2-characters-menu.png`, `files/v2-character-void-knight.png`, `files/v2-characters-imported.png`.
-- Commit: see the next entry's hash in [[Devlog/2026-12-13]].
+- Commit: `5c08d5e`.
 
 ## 2026-12-13 — Phase 2 (part 1): Cosmetics system #phase2
 - New `cosmetic` package: `Brush` (transform stack + primitives), `Paint` (9 materials: Solid, Metallic, Glass, Glow, Gradient, Rainbow, Galaxy, Holo, Outline), `Style`, `Colorways` (9 presets), `Wardrobe` (equipped, styles, outfits → `config/voidvisuals/cosmetics.json`).
