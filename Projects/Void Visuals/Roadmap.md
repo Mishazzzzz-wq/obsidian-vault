@@ -6,15 +6,18 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
-- Phase 1 is partly done (work paused at the user's request). Done: sidebar, top glow, responsive module cards with icons and gear, tooltips, Ctrl+F search, last-page memory, "Config saved" toast.
-- Still to do in Phase 1: in-game screenshot check, player preview widget, color picker upgrades (swatches, hex, rainbow), keybind and text-field polish.
-- The dev switch `-PdevMenu=SECTION` (build.gradle and VoidVisuals.java) was added after the last green build and hasn't been compiled yet.
+- Phase 3 (Characters) is next: hide the vanilla body for your own player, draw a character from captured model angles, built-in characters, `.bbmodel`/`.geo.json` importer.
+- Phase 8 waits until Phases 1–7 are done.
 
 ## Phases
-- [ ] Phase 1: UI fix and upgrade #phase1
-- [ ] Phase 2: Cosmetics system #phase2
+- [x] Phase 1: UI fix and upgrade #phase1
+- [x] Phase 2: Cosmetics system #phase2
 - [ ] Phase 3: Characters #phase3
 - [ ] Phase 4: Nameswitch #phase4
 - [ ] Phase 5: Packs #phase5
 - [ ] Phase 6: Keep v1 modules working #phase6
 - [ ] Phase 7: Final pass (performance, Sodium/Iris, README) #phase7
+- [ ] Phase 8: Freecam, Staff Alert, lightweight pass #phase8 (queued: start only once Phases 1–7 are ticked and the build passes)
+  - [ ] 8A: Freecam (Utility category, F4, tripod slots, input blocking, Sodium/Iris)
+  - [ ] 8B: Staff Alert (gamemode, keyword and list signals; edge flash and banner; per-server profiles)
+  - [ ] 8C: Lightweight pass (profile first, zero cost when off, no allocations, lazy loading, quality settings, Potato mode, `Performance.md`)

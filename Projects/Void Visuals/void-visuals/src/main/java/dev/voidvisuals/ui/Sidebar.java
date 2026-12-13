@@ -14,8 +14,8 @@ import net.minecraft.client.gui.DrawContext;
  */
 public final class Sidebar {
     public static final float WIDE = 128f;
-    public static final float NARROW = 44f;
-    private static final float ROW = 26f;
+    public static final float NARrow = 44f;
+    private static final float MAX_ROW = 26f;
     private static final float TOP = 52f;
 
     private final VVScreen screen;
@@ -23,6 +23,7 @@ public final class Sidebar {
     private final Animation[] hover = new Animation[Section.values().length];
     private boolean pillPlaced;
     private float width = WIDE;
+    private float row = MAX_ROW;
 
     Sidebar(VVScreen screen) {
         this.screen = screen;
@@ -35,16 +36,19 @@ public final class Sidebar {
         return width;
     }
 
-    void layout(float panelWidth) {
-        width = panelWidth < 560f ? NARROW : WIDE;
+    void layout(float panelWidth, float panelHeight) {
+        width = panelWidth < 560f ? NARrow : WIDE;
+        // Shrink rows so every section fits, however short the panel is.
+        int n = Section.values().length;
+        row = Math.max(16f, Math.min(MAX_ROW, (panelHeight - TOP - 14f) / n - 3f));
     }
 
     private boolean narrow() {
-        return width <= NARROW + 0.5f;
+        return width <= NARrow + 0.5f;
     }
 
     private float rowY(int i) {
-        return TOP + 8f + i * (ROW + 3f);
+        return TOP + 6f + i * (row + 3f);
     }
 
     void render(DrawContext ctx, float panelWidth, float panelHeight, Section active, float mouseX, float mouseY) {
@@ -76,9 +80,9 @@ public final class Sidebar {
         }
         float px = 7f;
         float pw = width - 14f;
-        Shapes.rect(ctx, px, pillY.get(), pw, ROW, 8f, ColorUtil.withAlpha(accent, 0x2E));
-        Shapes.outline(ctx, px, pillY.get(), pw, ROW, 8f, 1f, ColorUtil.withAlpha(accent, 0x40));
-        Shapes.rect(ctx, px, pillY.get() + 7f, 2.5f, ROW - 14f, 1.25f, accent);
+        Shapes.rect(ctx, px, pillY.get(), pw, row, 8f, ColorUtil.withAlpha(accent, 0x2E));
+        Shapes.outline(ctx, px, pillY.get(), pw, row, 8f, 1f, ColorUtil.withAlpha(accent, 0x40));
+        Shapes.rect(ctx, px, pillY.get() + 7f, 2.5f, row - 14f, 1.25f, accent);
 
         for (int i = 0; i < sections.length; i++) {
             Section s = sections[i];
@@ -87,15 +91,15 @@ public final class Sidebar {
             hover[i].animateTo(over ? 1f : 0f);
             float h = hover[i].get();
             if (h > 0.01f && s != active) {
-                Shapes.rect(ctx, px, y, pw, ROW, 8f, ColorUtil.fade(0x0DFFFFFF, h));
+                Shapes.rect(ctx, px, y, pw, row, 8f, ColorUtil.fade(0x0DFFFFFF, h));
             }
             boolean on = s == active;
             int color = on ? Theme.TEXT : ColorUtil.lerp(Theme.SUBTEXT, 0xFFDADAE0, h);
             float iconX = narrow() ? width * 0.5f : px + 15f;
-            s.icon().paint(ctx, iconX, y + ROW * 0.5f, 11f, color);
+            s.icon().paint(ctx, iconX, y + row * 0.5f, 11f, color);
             if (!narrow()) {
                 TextDraw.draw(ctx, s.label(), FontStyle.SMALL_MEDIUM, px + 30f,
-                        TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, y + ROW * 0.5f), color);
+                        TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, y + row * 0.5f), color);
             } else if (over) {
                 screen.tooltip(s.label());
             }
@@ -104,7 +108,7 @@ public final class Sidebar {
 
     private boolean contains(int i, float mouseX, float mouseY) {
         float y = rowY(i);
-        return mouseX >= 7f && mouseX < width - 7f && mouseY >= y && mouseY < y + ROW;
+        return mouseX >= 7f && mouseX < width - 7f && mouseY >= y && mouseY < y + row;
     }
 
     /** @return the clicked section, or null. */

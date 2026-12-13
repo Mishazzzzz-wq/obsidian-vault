@@ -11,11 +11,13 @@ import net.minecraft.client.input.CharInput;
 import net.minecraft.client.input.KeyInput;
 
 /**
- * Inline color editor: saturation/value square, hue bar, alpha bar, hex input and a chroma
- * (rainbow) toggle. HSV is kept locally so the hue survives fully desaturated or black colors.
+ * Inline color editor: saturation/value square, hue bar, alpha bar, hex input, a chroma
+ * (rainbow) toggle and a row of saved swatches. HSV is kept locally so the hue survives fully desaturated or black colors.
  */
 public final class ColorPicker extends Widget {
-    public static final float HEIGHT = 150f;
+    public static final float HEIGHT = 174f;
+    private static final float SWATCH = 13f;
+    private static final int MAX_SWATCHES = 16;
     private static final float SV_HEIGHT = 78f;
     private static final float BAR = 8f;
     private static final float GAP = 9f;
@@ -123,6 +125,63 @@ public final class ColorPicker extends Widget {
         chroma.render(ctx, mouseX, mouseY, delta);
         FontStyle font = FontStyle.SMALL_MEDIUM;
         TextDraw.drawRight(ctx, "Chroma", font, toggleX - 8f, TextDraw.centerBaseline(font, cy + 10f), Theme.SUBTEXT);
+
+        // Saved swatches: "+" stores the current color, click applies, right-click removes.
+        float sy = swatchTop() + SWATCH * 0.5f;
+        float sx = x + SWATCH * 0.5f;
+        boolean overPlus = Math.abs(mouseX - sx) <= SWATCH * 0.5f && Math.abs(mouseY - sy) <= SWATCH * 0.5f;
+        Shapes.circle(ctx, sx, sy, SWATCH * 0.5f, overPlus ? Theme.CONTROL_HOVER : Theme.CONTROL);
+        Icons.plus(ctx, sx, sy, 6f, 1.3f, Theme.TEXT);
+        java.util.List<Integer> saved = dev.voidvisuals.VoidVisuals.config().ui().swatches;
+        for (int i = 0; i < saved.size(); i++) {
+            float cx = swatchX(i);
+            if (cx + SWATCH * 0.5f > x + width) {
+                break;
+            }
+            int c = saved.get(i);
+            Shapes.checker(ctx, cx - SWATCH * 0.5f, sy - SWATCH * 0.5f, SWATCH, SWATCH, SWATCH * 0.5f, 3f);
+            Shapes.circle(ctx, cx, sy, SWATCH * 0.5f, c);
+            Shapes.ring(ctx, cx, sy, SWATCH * 0.5f, 1f, c == setting.get() ? 0xFFFFFFFF : 0x22FFFFFF);
+        }
+    }
+
+    private float swatchTop() {
+        return y + SV_HEIGHT + GAP + BAR + GAP + BAR + GAP + 2f + 20f + GAP;
+    }
+
+    private float swatchX(int index) {
+        return x + SWATCH * 0.5f + (index + 1) * (SWATCH + 5f);
+    }
+
+    private boolean swatchClicked(float mouseX, float mouseY, int button) {
+        float top = swatchTop();
+        if (mouseY < top || mouseY > top + SWATCH) {
+            return false;
+        }
+        java.util.List<Integer> saved = dev.voidvisuals.VoidVisuals.config().ui().swatches;
+        if (button == 0 && mouseX >= x && mouseX <= x + SWATCH) {
+            Integer current = setting.get();
+            if (!saved.contains(current)) {
+                saved.add(0, current);
+                while (saved.size() > MAX_SWATCHES) {
+                    saved.remove(saved.size() - 1);
+                }
+                dev.voidvisuals.VoidVisuals.config().markDirty();
+            }
+            return true;
+        }
+        for (int i = 0; i < saved.size(); i++) {
+            if (Math.abs(mouseX - swatchX(i)) <= SWATCH * 0.5f + 1f) {
+                if (button == 1) {
+                    saved.remove(i);
+                    dev.voidvisuals.VoidVisuals.config().markDirty();
+                } else {
+                    setting.set(saved.get(i));
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     private static void knob(DrawContext ctx, float kx, float ky, int fill) {
@@ -137,6 +196,9 @@ public final class ColorPicker extends Widget {
             return true;
         }
         if (chroma.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
+        if (swatchClicked(mouseX, mouseY, button)) {
             return true;
         }
         if (button != 0 || mouseX < x - 4f || mouseX > x + width + 4f) {

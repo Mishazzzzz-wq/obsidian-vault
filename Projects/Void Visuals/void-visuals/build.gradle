@@ -34,6 +34,9 @@ loom {
             if (project.hasProperty("devMenu")) {
                 vmArg "-Dvoidvisuals.devOpenMenu=" + project.property("devMenu").toString()
             }
+            if (project.hasProperty("devWorld")) {
+                vmArg "-Dvoidvisuals.devWorld=true"
+            }
             if (project.hasProperty("quickPlay")) {
                 programArgs "--quickPlaySingleplayer", project.property("quickPlay").toString()
             }

@@ -140,7 +140,7 @@ public final class VVScreen extends Screen implements UiHost {
         float sh = height / uiScale;
         panelWidth = clamp(sw * 0.68f, Math.min(480f, sw * 0.96f), 800f);
         panelHeight = clamp(sh * 0.70f, Math.min(300f, sh * 0.94f), 500f);
-        sidebar.layout(panelWidth);
+        sidebar.layout(panelWidth, panelHeight);
         TextDraw.setPixelScale(mcScale * uiScale);
     }
 

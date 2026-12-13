@@ -56,9 +56,14 @@ public final class VoidVisuals {
                 Shockwaves.clear();
             }
             config.tick(modules);
+            dev.voidvisuals.cosmetic.Wardrobe.get().tick();
+            dev.voidvisuals.cosmetic.Emotes.tick(client.player);
             devOpenMenu(client);
         });
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> config.saveNow(modules));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            config.saveNow(modules);
+            dev.voidvisuals.cosmetic.Wardrobe.get().save();
+        });
         HudElementRegistry.addLast(Identifier.of(MOD_ID, "overlay"), (context, tickCounter) -> {
             Events.HudRender event = Events.HudRender.INSTANCE;
             event.context = context;
@@ -73,16 +78,45 @@ public final class VoidVisuals {
     }
 
     private static boolean devMenuOpened;
+    private static boolean devWorldStarted;
 
     /** Dev-only: with -Dvoidvisuals.devOpenMenu=SECTION the menu opens on the title screen once. */
     private static void devOpenMenu(net.minecraft.client.MinecraftClient client) {
         String section = System.getProperty("voidvisuals.devOpenMenu");
-        if (section == null || devMenuOpened || !(client.currentScreen instanceof net.minecraft.client.gui.screen.TitleScreen)) {
+        if (section == null || devMenuOpened) {
+            return;
+        }
+        boolean onTitle = client.currentScreen instanceof net.minecraft.client.gui.screen.TitleScreen;
+        if (onTitle && System.getProperty("voidvisuals.devWorld") != null && !devWorldStarted) {
+            // Dev only: create a fresh flat test world so in-world pages can be screenshotted.
+            devWorldStarted = true;
+            net.minecraft.resource.DataConfiguration data = net.minecraft.resource.DataConfiguration.SAFE_MODE;
+            net.minecraft.world.level.LevelInfo info = new net.minecraft.world.level.LevelInfo("VV Dev " + System.currentTimeMillis(),
+                    net.minecraft.world.GameMode.CREATIVE, false, net.minecraft.world.Difficulty.PEACEFUL, true,
+                    new net.minecraft.world.rule.GameRules(data.enabledFeatures()), data);
+            client.createIntegratedServerLoader().createAndStart(info.getLevelName(), info,
+                    net.minecraft.world.gen.GeneratorOptions.createTestWorld(),
+                    net.minecraft.world.gen.WorldPresets::createTestOptions, client.currentScreen);
+            return;
+        }
+        boolean title = onTitle && System.getProperty("voidvisuals.devWorld") == null;
+        boolean inWorld = client.player != null && client.currentScreen == null && client.player.age > 60;
+        if (!title && !inWorld) {
             return;
         }
         devMenuOpened = true;
+        if (section.startsWith("WORLD")) {
+            // Dev only: show the player from the front (WORLD) or back (WORLD_BACK) without the menu.
+            client.options.setPerspective(section.equals("WORLD_BACK")
+                    ? net.minecraft.client.option.Perspective.THIRD_PERSON_BACK
+                    : net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
+            client.options.hudHidden = true;
+            LOGGER.info("Opened menu for dev screenshot: {}", section);
+            return;
+        }
         config.ui().lastSection = section;
         client.setScreen(new dev.voidvisuals.ui.VVScreen());
+        LOGGER.info("Opened menu for dev screenshot: {}", section);
     }
 
     public static ModuleManager modules() {

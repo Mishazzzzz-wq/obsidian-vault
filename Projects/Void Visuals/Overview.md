@@ -25,6 +25,7 @@ It is fair-play: no through-wall rendering, no X-ray, no reach or hitbox changes
 | Right Shift | Open menu (rebindable) |
 | Esc | Back one page, then close |
 | Ctrl+F | Global search (in the menu) |
+| B (hold) | Emote wheel (rebindable in Visuals › Cosmetics) |
 
 ## Folders (inside `.minecraft/config/voidvisuals/`)
 | Folder | Purpose |
@@ -34,6 +35,12 @@ It is fair-play: no through-wall rendering, no X-ray, no reach or hitbox changes
 | `characters/` | `.bbmodel` / `.geo.json` + PNG characters |
 | `packs/` | resource pack `.zip` files to import |
 | `skins/` | Nameswitch skin cache |
+| `cosmetics.json` | wardrobe, styles, outfits |
+
+## Screenshots
+![[v2-visuals-menu.png]]
+![[v2-cosmetics-menu.png]]
+![[v2-cosmetics-world.png]]
 
 ## Source
 `Projects/Void Visuals/void-visuals/` (Gradle project). Build: `./gradlew build` → `build/libs/`.

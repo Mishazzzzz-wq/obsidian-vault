@@ -28,6 +28,8 @@ public final class UiSettings {
 
     /** Sidebar section the menu last showed; reopened next time. Not shown on the Settings page. */
     public String lastSection = "HOME";
+    /** Colors saved from any color picker (newest first). */
+    public final java.util.List<Integer> swatches = new java.util.ArrayList<>();
 
     private final List<Setting<?>> all = List.of(accent, blurStrength, animationSpeed, guiScale, menuKey);
 
@@ -63,6 +65,9 @@ public final class UiSettings {
             obj.add(s.name(), s.toJson());
         }
         obj.addProperty("lastSection", lastSection);
+        com.google.gson.JsonArray sw = new com.google.gson.JsonArray();
+        swatches.forEach(sw::add);
+        obj.add("swatches", sw);
         return obj;
     }
 
@@ -73,6 +78,14 @@ public final class UiSettings {
         JsonObject obj = json.getAsJsonObject();
         if (obj.has("lastSection") && obj.get("lastSection").isJsonPrimitive()) {
             lastSection = obj.get("lastSection").getAsString();
+        }
+        if (obj.has("swatches") && obj.get("swatches").isJsonArray()) {
+            swatches.clear();
+            for (JsonElement e : obj.getAsJsonArray("swatches")) {
+                if (e.isJsonPrimitive()) {
+                    swatches.add(e.getAsInt());
+                }
+            }
         }
         for (Setting<?> s : all) {
             if (obj.has(s.name())) {

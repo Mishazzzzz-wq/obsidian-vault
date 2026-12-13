@@ -7,3 +7,7 @@ tags: [voidvisuals, decisions]
 
 - **Source location:** the Gradle project lives in the vault repo at `Projects/Void Visuals/void-visuals/`, so every phase is committed and pushed and nothing is lost when a session ends.
 - **Vault folder:** the notes live in `Projects/Void Visuals/` next to the v1 notes, rather than in a new top-level `Void Visuals/` folder.
+- **Cosmetics are procedural world geometry, not model parts.** They are drawn in the world pass (`WorldRenderEvents.END_MAIN` → `WorldDraw`) from a per-frame `Pose` (head/body yaw, pitch, sneak, speed). This keeps them independent of entity-model internals and lets the same code draw into the menu preview through a projected `GuiMesh`.
+- **Menu player preview** uses `DrawContext.addEntity(state, scale, translation, rotation, …)` (public in 1.21.11) so the body can spin 360°; `InventoryScreen.drawEntity` only turns about ±30°.
+- **Custom capes** are sampled into a 12×18 color grid on load (no GPU texture), cropping 64×32 vanilla cape layouts to their front panel.
+- **Emotes** use a TAIL inject on `PlayerEntityModel.setAngles(PlayerEntityRenderState)`, matched to `state.id == client.player.getId()`, so only your own model is posed.
