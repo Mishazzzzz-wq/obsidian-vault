@@ -16,6 +16,7 @@ public final class Brush {
     private final Paint paint = new Paint();
     private Sink sink;
     private int face;
+    private boolean closed;
 
     // Scratch outputs of transform().
     private float ox;
@@ -27,6 +28,8 @@ public final class Brush {
         this.paint.begin(style, time);
         this.top = 0;
         this.face = 0;
+        this.closed = false;
+        sink.cull(false);
         identity(0);
         return this;
     }
@@ -139,6 +142,28 @@ public final class Brush {
         oz = stack[o + 8] * x + stack[o + 9] * y + stack[o + 10] * z + stack[o + 11];
     }
 
+    /**
+     * Declares that the next primitives are faces of closed shapes wound outward, so a sink
+     * without depth testing may skip faces turned away. Returns the previous value.
+     */
+    public boolean closed(boolean on) {
+        boolean was = closed;
+        if (was != on) {
+            closed = on;
+            sink.cull(on);
+        }
+        return was;
+    }
+
+    /** True when the current matrix mirrors (negative determinant), which flips winding. */
+    private boolean mirrored() {
+        int o = top * 12;
+        float a = stack[o], b = stack[o + 1], c = stack[o + 2];
+        float d = stack[o + 4], e = stack[o + 5], f = stack[o + 6];
+        float g = stack[o + 8], h = stack[o + 9], i = stack[o + 10];
+        return a * (e * i - f * h) - b * (d * i - f * g) + c * (d * h - e * g) < 0f;
+    }
+
     /** Approximate uniform scale of the current matrix (for sprite sizes). */
     private float currentScale() {
         int o = top * 12;
@@ -199,6 +224,11 @@ public final class Brush {
             if (e3) edge(cx, cy, cz, ax, ay, az, nx, ny, nz, c);
             return;
         }
+        if (closed && mirrored()) {
+            sink.triangle(ax, ay, az, cx, cy, cz, bx, by, bz,
+                    paint.color(u1, nx, ny, nz, ay, f), paint.color(u3, nx, ny, nz, cy, f), paint.color(u2, nx, ny, nz, by, f), add);
+            return;
+        }
         sink.triangle(ax, ay, az, bx, by, bz, cx, cy, cz,
                 paint.color(u1, nx, ny, nz, ay, f), paint.color(u2, nx, ny, nz, by, f), paint.color(u3, nx, ny, nz, cy, f), add);
     }
@@ -231,6 +261,11 @@ public final class Brush {
         transform(x3, y3, z3);
         float cx = ox, cy = oy, cz = oz;
         transform(x4, y4, z4);
+        if (closed && mirrored()) {
+            sink.triangle(ax, ay, az, cx, cy, cz, bx, by, bz, c1, c3, c2, additive);
+            sink.triangle(ax, ay, az, ox, oy, oz, cx, cy, cz, c1, c4, c3, additive);
+            return;
+        }
         sink.triangle(ax, ay, az, bx, by, bz, cx, cy, cz, c1, c2, c3, additive);
         sink.triangle(ax, ay, az, cx, cy, cz, ox, oy, oz, c1, c3, c4, additive);
     }
@@ -238,12 +273,14 @@ public final class Brush {
     /** Axis-aligned box centered at (cx, cy, cz) with half extents. */
     public void box(float cx, float cy, float cz, float hx, float hy, float hz, float u) {
         float x0 = cx - hx, x1 = cx + hx, y0 = cy - hy, y1 = cy + hy, z0 = cz - hz, z1 = cz + hz;
+        boolean was = closed(true);
         quad(x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, u, u, u, u);
         quad(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, u, u, u, u);
         quad(x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, u, u, u, u);
         quad(x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, u, u, u, u);
         quad(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, u, u, u, u);
         quad(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, u, u, u, u);
+        closed(was);
     }
 
     /** Cone with its base circle at y and apex at y + h (h may be negative). */

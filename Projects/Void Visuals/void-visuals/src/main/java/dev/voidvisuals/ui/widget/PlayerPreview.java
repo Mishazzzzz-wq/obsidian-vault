@@ -1,5 +1,8 @@
 package dev.voidvisuals.ui.widget;
 
+import dev.voidvisuals.character.CharacterModel;
+import dev.voidvisuals.character.CharacterRenderer;
+import dev.voidvisuals.character.Characters;
 import dev.voidvisuals.cosmetic.CosmeticRenderer;
 import dev.voidvisuals.cosmetic.GuiMesh;
 import dev.voidvisuals.render.gui.FontStyle;
@@ -34,13 +37,24 @@ public final class PlayerPreview extends Widget {
     private long lastInput;
     private long lastFrame = System.nanoTime();
     private final Vector2f tmp = new Vector2f();
+    /** When set and not the active character, the preview shows this character instead of you. */
+    private CharacterModel focus;
+
+    public PlayerPreview focus(CharacterModel character) {
+        this.focus = character;
+        return this;
+    }
 
     @Override
     public void render(DrawContext ctx, float mouseX, float mouseY, float delta) {
         long now = System.nanoTime();
         float dt = Math.min(0.1f, (now - lastFrame) / 1e9f);
         lastFrame = now;
-        if (!dragging) {
+        String devYaw = System.getProperty("voidvisuals.devPreviewYaw");
+        if (devYaw != null) {
+            // Dev screenshots: a fixed angle instead of the idle spin.
+            yaw = (float) Math.toRadians(Float.parseFloat(devYaw));
+        } else if (!dragging) {
             // Momentum after a drag, then a gentle idle spin.
             yaw += yawVelocity * dt;
             yawVelocity *= (float) Math.exp(-dt * 3.0);
@@ -62,15 +76,25 @@ public final class PlayerPreview extends Widget {
 
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
-        if (player != null) {
+        CharacterModel active = Characters.get().active();
+        boolean other = focus != null && focus != active;
+        boolean character = other || active != null;
+        if (player != null && !other) {
+            // With a character on, the vanilla body hides itself; armor still shows if kept.
             drawPlayer(ctx, player, feetX, feetY, scale);
-        } else {
+        } else if (!character) {
             TextDraw.drawCentered(ctx, "Join a world to see yourself", FontStyle.SMALL, feetX,
                     y + 18f, Theme.SUBTEXT);
         }
-        // Cosmetics: anything behind the body plane is hidden when the body is drawn over it.
-        mesh.begin(feetX, feetY, scale, yaw, TILT, player != null ? -0.16f : -1e9f);
-        CosmeticRenderer.renderPreview(mesh, UiClock.nowSeconds());
+        // Cosmetics: anything behind the body plane is hidden when the vanilla body is drawn over it.
+        float t = UiClock.nowSeconds();
+        mesh.begin(feetX, feetY, scale, yaw, TILT, player != null && !character ? -0.16f : -1e9f);
+        if (other) {
+            CharacterRenderer.renderStill(mesh, focus, t, true);
+        } else {
+            CharacterRenderer.renderPreview(mesh, t);
+        }
+        CosmeticRenderer.renderPreview(mesh, t);
         mesh.submit(ctx, (int) x, (int) y, (int) Math.ceil(x + width), (int) Math.ceil(y + height));
         TextDraw.drawCentered(ctx, "Drag · scroll to zoom", FontStyle.SMALL, feetX, y + height - 7f,
                 ColorUtil.fade(Theme.SUBTEXT, 0.8f));

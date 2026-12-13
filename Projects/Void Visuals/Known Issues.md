@@ -6,6 +6,11 @@ tags: [voidvisuals, issues]
 #voidvisuals · [[Roadmap]]
 
 - Untested from v1: crystal and anchor visuals, totem pops, Low Fire, Low Shield, Clear View, Damage Tint, Time and Weather Changer, Pale, wings and China hat, Sodium and Iris.
-- Emotes and the emote wheel compile but haven't been checked by eye (`cosmetic/Emotes.java`, `cosmetic/EmoteWheelScreen.java`).
+- The emote wheel hasn't been checked by eye; the Sit emote was checked on a character (`cosmetic/EmoteWheelScreen.java`).
 - In the menu preview, cosmetics are drawn over the player model and anything behind the body plane is culled; overlapping parts near the body can look slightly off (`ui/widget/PlayerPreview.java`).
 - The cosmetics follow the head and body, but not arm or leg swings (they are drawn in the world pass, not on model parts).
+- Characters stand upright while swimming, gliding or sleeping (vanilla tilts the whole body there; the character only follows part angles) (`character/CharacterRenderer.java`).
+- Cosmetics still anchor to vanilla proportions, so on short or tall characters hats can float or sink.
+- Characters are drawn without world fog and use a simple light factor instead of the lightmap.
+- Imported models: only cubes (no mesh elements); face UV rotation and up/down face orientation follow Blockbench's convention as far as it could be checked with generated test models, not real community models.
+- The first-person character arm follows the vanilla arm's pivot, so very differently shaped arms can sit off-center.

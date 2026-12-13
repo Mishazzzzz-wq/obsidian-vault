@@ -34,6 +34,12 @@ loom {
             if (project.hasProperty("devMenu")) {
                 vmArg "-Dvoidvisuals.devOpenMenu=" + project.property("devMenu").toString()
             }
+            if (project.hasProperty("devEmote")) {
+                vmArg "-Dvoidvisuals.devEmote=${project.property("devEmote")}"
+            }
+            if (project.hasProperty("devYaw")) {
+                vmArg "-Dvoidvisuals.devPreviewYaw=${project.property("devYaw")}"
+            }
             if (project.hasProperty("devWorld")) {
                 vmArg "-Dvoidvisuals.devWorld=true"
             }

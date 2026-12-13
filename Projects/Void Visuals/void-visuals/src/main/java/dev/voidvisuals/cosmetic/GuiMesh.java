@@ -1,5 +1,7 @@
 package dev.voidvisuals.cosmetic;
 
+import dev.voidvisuals.util.ColorUtil;
+
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
@@ -32,6 +34,7 @@ public final class GuiMesh implements Sink {
     private float cosTilt;
     private float sinTilt;
     private float cullDepth = -1e9f;
+    private boolean cullBack;
 
     /** @param feetX screen x of the player's feet, @param feetY screen y of the feet, @param pxPerBlock scale */
     public GuiMesh begin(float feetX, float feetY, float pxPerBlock, float yaw, float tilt, float cullBehind) {
@@ -44,6 +47,7 @@ public final class GuiMesh implements Sink {
         this.sinTilt = (float) Math.sin(tilt);
         this.cullDepth = cullBehind;
         this.count = 0;
+        this.cullBack = false;
         return this;
     }
 
@@ -61,9 +65,50 @@ public final class GuiMesh implements Sink {
         pd = rd;
     }
 
+    /** Triangles longer than this (blocks) are split so back-to-front sorting stays accurate. */
+    private static final float SPLIT = 0.22f;
+
     @Override
     public void triangle(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
                          int c1, int c2, int c3, boolean additive) {
+        split(x1, y1, z1, x2, y2, z2, x3, y3, z3, c1, c2, c3, additive, 3);
+    }
+
+    private void split(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
+                       int c1, int c2, int c3, boolean additive, int depth) {
+        float e1 = sq(x2 - x1, y2 - y1, z2 - z1);
+        float e2 = sq(x3 - x2, y3 - y2, z3 - z2);
+        float e3 = sq(x1 - x3, y1 - y3, z1 - z3);
+        float longest = Math.max(e1, Math.max(e2, e3));
+        if (depth <= 0 || additive || longest < SPLIT * SPLIT) {
+            emit(x1, y1, z1, x2, y2, z2, x3, y3, z3, c1, c2, c3, additive);
+            return;
+        }
+        // Halve the longest edge.
+        if (longest == e1) {
+            float mx = (x1 + x2) * 0.5f, my = (y1 + y2) * 0.5f, mz = (z1 + z2) * 0.5f;
+            int mc = ColorUtil.lerp(c1, c2, 0.5f);
+            split(x1, y1, z1, mx, my, mz, x3, y3, z3, c1, mc, c3, false, depth - 1);
+            split(mx, my, mz, x2, y2, z2, x3, y3, z3, mc, c2, c3, false, depth - 1);
+        } else if (longest == e2) {
+            float mx = (x2 + x3) * 0.5f, my = (y2 + y3) * 0.5f, mz = (z2 + z3) * 0.5f;
+            int mc = ColorUtil.lerp(c2, c3, 0.5f);
+            split(x1, y1, z1, x2, y2, z2, mx, my, mz, c1, c2, mc, false, depth - 1);
+            split(x1, y1, z1, mx, my, mz, x3, y3, z3, c1, mc, c3, false, depth - 1);
+        } else {
+            float mx = (x3 + x1) * 0.5f, my = (y3 + y1) * 0.5f, mz = (z3 + z1) * 0.5f;
+            int mc = ColorUtil.lerp(c3, c1, 0.5f);
+            split(x1, y1, z1, x2, y2, z2, mx, my, mz, c1, c2, mc, false, depth - 1);
+            split(mx, my, mz, x2, y2, z2, x3, y3, z3, mc, c2, c3, false, depth - 1);
+        }
+    }
+
+    private static float sq(float x, float y, float z) {
+        return x * x + y * y + z * z;
+    }
+
+    private void emit(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
+                      int c1, int c2, int c3, boolean additive) {
         if (count * FLOATS + FLOATS > data.length) {
             data = Arrays.copyOf(data, data.length * 2);
         }
@@ -84,11 +129,23 @@ public final class GuiMesh implements Sink {
         if (depth < cullDepth) {
             return;
         }
+        // Without a depth buffer, faces of closed shapes turned away would paint over the front.
+        if (cullBack && !additive) {
+            float cross = (data[o + 2] - data[o]) * (data[o + 5] - data[o + 1]) - (data[o + 3] - data[o + 1]) * (data[o + 4] - data[o]);
+            if (cross > 0f) {
+                return;
+            }
+        }
         data[o + 6] = depth;
         data[o + 7] = Float.intBitsToFloat(c1);
         data[o + 8] = Float.intBitsToFloat(c2);
         data[o + 9] = Float.intBitsToFloat(c3);
         count++;
+    }
+
+    @Override
+    public void cull(boolean closed) {
+        this.cullBack = closed;
     }
 
     @Override

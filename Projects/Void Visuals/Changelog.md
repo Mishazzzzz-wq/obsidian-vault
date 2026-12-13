@@ -5,6 +5,17 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-13 — Phase 3: Characters #phase3
+- New `character` package: `Rig` captures the six vanilla part angles after vanilla and emotes pose the model; `CharacterRenderer` hides your own vanilla body (`mixin/PlayerEntityModelMixin.java`) and draws the character in the world pass, the menu preview and as the first-person arm (`mixin/PlayerEntityRendererMixin.java`).
+- Six original built-in characters (`character/content/BuiltinCharacters.java`): Iron Tyrant, Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith. All use the cosmetic materials and colorways.
+- Importer (`character/ModelImporter.java`): `.bbmodel` (embedded or sibling PNG, inline or listed groups) and `.geo.json` + PNG (1.12+ and legacy format, box and per-face UV). The texture is baked into colored quads, so imported models also work in the menu and first person.
+- Bone mapping guessed from bone names, with an editor on the character's settings page.
+- Per-character settings: colorway, material and colors (built-in) or tint and tint strength (imported), glow, scale, keep vanilla armor (`mixin/ArmorFeatureRendererMixin.java`), first-person arm (character, vanilla or hidden). Saved to `config/voidvisuals/characters.json`.
+- Characters page with thumbnails, Reload and Open folder (`ui/page/CharactersPage.java`, `ui/page/CharacterSettingsPage.java`); new sidebar entry.
+- Menu 3D: closed shapes now cull faces turned away, and long triangles are split so back-to-front sorting holds (`cosmetic/Brush.java`, `cosmetic/GuiMesh.java`).
+- Checked in game with screenshots: built-in and both imported formats in the world, the menu and settings page, the first-person arm, and the Sit emote driving a character's limbs. Screenshots: `files/v2-characters-menu.png`, `files/v2-character-void-knight.png`, `files/v2-characters-imported.png`.
+- Commit: see the next entry's hash in [[Devlog/2026-12-13]].
+
 ## 2026-12-13 — Phase 2 (part 1): Cosmetics system #phase2
 - New `cosmetic` package: `Brush` (transform stack + primitives), `Paint` (9 materials: Solid, Metallic, Glass, Glow, Gradient, Rainbow, Galaxy, Holo, Outline), `Style`, `Colorways` (9 presets), `Wardrobe` (equipped, styles, outfits → `config/voidvisuals/cosmetics.json`).
 - Content (all original, procedural): 8 hats, 10 capes (incl. custom PNG from `config/voidvisuals/capes/`), 6 wings, 4 back items, 6 auras, 4 halos, 4 pets (smooth follow), 4 masks.

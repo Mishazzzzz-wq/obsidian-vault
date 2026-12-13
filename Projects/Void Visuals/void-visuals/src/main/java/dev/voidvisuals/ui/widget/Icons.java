@@ -146,6 +146,17 @@ public final class Icons {
         Shapes.outline(ctx, cx - s * 0.8f, cy + s * 0.15f, s * 1.6f, s * 0.85f, s * 0.42f, stroke(size), color);
     }
 
+    /** A standing figure: square head, body, arms and legs (Characters). */
+    public static void figure(DrawContext ctx, float cx, float cy, float size, int color) {
+        float s = size * 0.5f;
+        float st = stroke(size);
+        Shapes.outline(ctx, cx - s * 0.3f, cy - s, s * 0.6f, s * 0.6f, s * 0.12f, st, color);
+        Shapes.line(ctx, cx, cy - s * 0.4f, cx, cy + s * 0.3f, st, color);
+        Shapes.line(ctx, cx - s * 0.6f, cy - s * 0.15f, cx + s * 0.6f, cy - s * 0.15f, st, color);
+        Shapes.line(ctx, cx, cy + s * 0.3f, cx - s * 0.4f, cy + s, st, color);
+        Shapes.line(ctx, cx, cy + s * 0.3f, cx + s * 0.4f, cy + s, st, color);
+    }
+
     /** A four-point sparkle. */
     public static void sparkle(DrawContext ctx, float cx, float cy, float size, int color) {
         float s = size * 0.5f;

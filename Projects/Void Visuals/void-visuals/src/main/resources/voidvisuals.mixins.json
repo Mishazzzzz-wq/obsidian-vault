@@ -4,6 +4,7 @@
   "package": "dev.voidvisuals.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "ArmorFeatureRendererMixin",
     "ClientPlayNetworkHandlerMixin",
     "ClientPlayerInteractionManagerMixin",
     "EndCrystalEntityModelMixin",

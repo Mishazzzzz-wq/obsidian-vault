@@ -42,6 +42,7 @@ public final class VoidVisuals {
         Module.setToggleHook(config::markDirty);
 
         WorldRenderHub.init();
+        dev.voidvisuals.character.CharacterRenderer.init();
         CombatTracker.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world != null) {
@@ -105,6 +106,16 @@ public final class VoidVisuals {
             return;
         }
         devMenuOpened = true;
+        String emote = System.getProperty("voidvisuals.devEmote");
+        if (emote != null) {
+            dev.voidvisuals.cosmetic.Emotes.play(dev.voidvisuals.cosmetic.Emotes.Emote.valueOf(emote));
+        }
+        if (section.equals("FIRST")) {
+            // Dev only: first-person view (for the character arm).
+            client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+            LOGGER.info("Opened menu for dev screenshot: {}", section);
+            return;
+        }
         if (section.startsWith("WORLD")) {
             // Dev only: show the player from the front (WORLD) or back (WORLD_BACK) without the menu.
             client.options.setPerspective(section.equals("WORLD_BACK")
@@ -114,8 +125,21 @@ public final class VoidVisuals {
             LOGGER.info("Opened menu for dev screenshot: {}", section);
             return;
         }
+        String sub = null;
+        int colon = section.indexOf(':');
+        if (colon > 0) {
+            sub = section.substring(colon + 1);
+            section = section.substring(0, colon);
+        }
         config.ui().lastSection = section;
-        client.setScreen(new dev.voidvisuals.ui.VVScreen());
+        dev.voidvisuals.ui.VVScreen screen = new dev.voidvisuals.ui.VVScreen();
+        client.setScreen(screen);
+        if (sub != null) {
+            dev.voidvisuals.character.CharacterModel c = dev.voidvisuals.character.Characters.get().byId(sub);
+            if (c != null) {
+                screen.navigate(new dev.voidvisuals.ui.page.CharacterSettingsPage(screen, c));
+            }
+        }
         LOGGER.info("Opened menu for dev screenshot: {}", section);
     }
 
