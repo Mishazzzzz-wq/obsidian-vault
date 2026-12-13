@@ -1,0 +1,39 @@
+---
+tags: [voidvisuals, overview]
+---
+# Void Visuals: Overview
+
+#voidvisuals
+
+A client-side, purely cosmetic Fabric mod for **Minecraft 1.21.11** (Java 21, Fabric Loader 0.20.1+, Fabric API).
+It is fair-play: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send.
+
+- Roadmap: [[Roadmap]] · Changelog: [[Changelog]] · Decisions: [[Decisions]] · Known issues: [[Known Issues]]
+- v1 notes: [[Void Visuals]] · [[Void Visuals - README]] · [[Void Visuals - API uncertainties]]
+
+## Features (v2 target)
+- **UI:** sidebar menu (Home, Visuals, Cosmetics, Packs, Nameswitch, PvP, Configs, Settings), module cards, global search (Ctrl+F)
+- **Cosmetics:** hats, capes, wings, back items, auras, halos, pets, masks, emotes, outfits; material modes and colorways
+- **Characters:** original 3D player-model replacements and a `.bbmodel` / `.geo.json` importer
+- **Nameswitch:** shows another player's skin and name on your own player, locally only
+- **Packs:** generated original packs, a pack importer, and a tinter
+- **v1 modules:** sky, fog, particles, time and weather, glass hands, item view, chams, shockwave, PvP visuals, crosshair, configs
+
+## Keybinds
+| Key | Action |
+|---|---|
+| Right Shift | Open menu (rebindable) |
+| Esc | Back one page, then close |
+| Ctrl+F | Global search (in the menu) |
+
+## Folders (inside `.minecraft/config/voidvisuals/`)
+| Folder | Purpose |
+|---|---|
+| `modules.json`, `settings.json`, `configs.json` | autosaved state |
+| `capes/` | custom cape PNGs |
+| `characters/` | `.bbmodel` / `.geo.json` + PNG characters |
+| `packs/` | resource pack `.zip` files to import |
+| `skins/` | Nameswitch skin cache |
+
+## Source
+`Projects/Void Visuals/void-visuals/` (Gradle project). Build: `./gradlew build` → `build/libs/`.

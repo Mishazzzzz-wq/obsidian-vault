@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "voidvisuals",
+  "version": "${version}",
+  "name": "Void Visuals",
+  "description": "Purely visual client-side overhaul: sky, fog, effects, and a modern settings UI.",
+  "authors": ["Void Visuals contributors"],
+  "contact": {},
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.voidvisuals.client.VoidVisualsClient"]
+  },
+  "mixins": ["voidvisuals.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

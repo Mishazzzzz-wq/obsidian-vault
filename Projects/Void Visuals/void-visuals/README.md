@@ -1,0 +1,143 @@
+# Void Visuals
+
+A client-side visuals mod for Minecraft **1.21.11** (Fabric). It adds a custom sky, fog, color grading,
+world effects and PvP readability tweaks, with a settings menu and shareable configs.
+
+It changes only what you see. It works on vanilla servers and sends no packets a vanilla client
+wouldn't send.
+
+## Fair play
+
+Void Visuals is built so nothing in it can be used as an unfair advantage:
+
+- **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
+  markers, text) is depth-tested against the scene.
+- **Chams are depth-tested only.** The fill and outline cover only the parts of a player you can
+  already see. There is no through-walls option, and invisible players are skipped.
+- **No reach, hitbox or movement changes, and no automation.** Crystal and cart scaling change only
+  the drawn model.
+- **No extra packets.** The mod only *reads* what the client already receives (explosions, totem
+  pops, your own attacks).
+- **Time and weather changes are visual only.** The overrides apply only while a frame is being drawn
+  (and to rain splashes and sounds). Client-side gameplay checks, such as trident riptide
+  prediction, still see the server's real weather and time.
+- **Swing speed is animation only.** The swing packet is sent on every swing exactly as in vanilla.
+
+## Requirements
+
+| | Version |
+|---|---|
+| Minecraft | 1.21.11 |
+| Fabric Loader | 0.20.1 or newer |
+| Fabric API | 0.141.7+1.21.11 or newer |
+| Java | 21 |
+
+Optional: **Sodium** and **Iris** (see [Compatibility](#compatibility)).
+
+## Install
+
+1. Install Fabric Loader for 1.21.11 and put Fabric API in your `mods` folder.
+2. Put `void-visuals-1.0.0.jar` in `mods`.
+3. Start the game and press **Right Shift** to open the menu. You can rebind it under Settings.
+
+## Build from source
+
+```sh
+./gradlew build            # jar in build/libs/void-visuals-1.0.0.jar
+./gradlew runClient        # development client
+./gradlew runClient -PquickPlay="New World"   # join a singleplayer world directly
+```
+
+If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
+
+## The menu
+
+- **Home**: cards for Visuals, PvP, Configs and Settings, with how many modules are on.
+- **Visuals / PvP**: searchable module cards. Click a card to open its settings. Every module has
+  "Reset to default".
+- **Configs**: save the current setup under a name, load it later, or copy it as a share code that
+  others can paste in.
+- **Settings**: accent color, menu blur strength, animation speed, GUI scale and the menu key.
+
+The menu font is **Inter** (SIL Open Font License, see `OFL-Inter.txt`), drawn as SDF text so it stays
+sharp at any GUI scale. Panels are SDF rounded rectangles drawn by a custom shader. The background
+blur is vanilla's own screen blur pass (`DrawContext.applyBlur`), with its radius driven by the Blur
+Strength setting and faded in with the menu.
+
+Settings save automatically (debounced) to `config/voidvisuals/`:
+
+| File | Contents |
+|---|---|
+| `modules.json` | each module's on/off state and settings |
+| `settings.json` | menu settings |
+| `configs.json` | your saved configs |
+
+## Modules
+
+### Visuals
+
+| # | Module | What it does |
+|---|---|---|
+| 1 | Custom Sky | A shader sky that replaces the vanilla sky. Modes: Gradient, Aurora, Galaxy, Void. Presets: Galaxy, Sunset, Blood Moon, Ocean, Pale. Anti-aliased stars, sunset glow, optional sun, moon and clouds (color and height). Can tint the fog to match. |
+| 2 | Atmosphere | Fog color (Vanilla, Match Sky or Custom), start, end and density, with separate profiles for the Overworld, Nether and End. Also No Fog, distance fog blur, and water and lava fog overrides. Blindness, Darkness and powder snow fog are never changed. |
+| 3 | Ambient Particles | Dust, snow, fireflies or star motes around you. |
+| 4 | Time Changer | Visual time of day, with lock, speed and presets. |
+| 5 | Weather Changer | Visual clear, rain, snow or thunder, with intensity and a precipitation tint. |
+| 6 | Shader Skies | Sky bloom, tint, saturation and brightness. |
+| 7 | Glass Hands | Translucent first-person arms with a fresnel rim. |
+| 8 | Item View | Swing animation speed, item position, rotation and scale, "no equip dip", and presets. |
+| 9 | Chams | Depth-tested fill and outline on players (Others, Self, Hands), in Theme, Custom or Rainbow colors. |
+| 10 | Cosmetics | Halo, animated wings and a China hat on your own player, seen in third person. Only you see them. |
+| 11 | World Cubes | Floating glowing cubes and fireflies. |
+| 12 | Vibrant | Saturation, contrast, brightness, bloom and RGB balance, optionally leaving the HUD and menus untouched. Turns Pale off. |
+| 13 | Pale | Washed-out look: desaturation, white lift, whiter fog, cool, neutral or warm tint, and vignette. Turns Vibrant off. |
+| 14 | Shockwave | Expanding Ring, Disk, Sphere or Double Ring waves on hits, kills, landings, totem pops, crystal and TNT-cart explosions, or a key. Gradient, Theme or Rainbow colors, plus radius, speed, thickness, fade curve, glow, follow ground, a screen-space distortion ripple, camera shake and footstep ripples. |
+
+### PvP
+
+All PvP modules are off by default.
+
+| # | Module | What it does |
+|---|---|---|
+| 15 | Low Fire | Lowers and fades the first-person fire overlay. |
+| 16 | Low Shield | Lowers the first-person shield and moves off-hand items. |
+| 17 | Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
+| 18 | Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
+| 19 | Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
+| 20 | Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
+| 21 | Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
+| 22 | Diamond SMP Pack | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
+| 23 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
+| 24 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
+
+## Compatibility
+
+- **Sodium**: Void Visuals doesn't hook terrain rendering. Its hooks are in vanilla classes Sodium
+  leaves in place: sky, fog, weather, entity rendering through the command queue, HUD and particles.
+- **Iris**: when a shader pack is active, the shader pack owns the sky and post-processing. Custom Sky
+  then stands down, and Void Visuals' post effects (Shader Skies, fog blur, distortion ripple, Vibrant
+  and Pale grading, the damage vignette) switch off. Everything else keeps working. With Iris
+  installed but no pack enabled, all features work.
+- Detection runs through Fabric Loader (`isModLoaded`) plus a reflective Iris API check, so neither
+  mod is needed at compile time.
+
+## How it renders (short version)
+
+- **World geometry** (waves, particles, cubes, outlines, labels) is drawn at the end of the main world
+  pass (`WorldRenderEvents.END_MAIN`). It goes into the entity vertex consumers, so vanilla flushes it
+  with its own depth buffer.
+- **Post effects** run in three places:
+  - after the world but before the hand (sky bloom, fog blur, ripple);
+  - right before the GUI (Vibrant or Pale grading and the damage vignette);
+  - optionally after the GUI (grading with "Keep UI Unaffected" off).
+- They use the 1.21.11 `RenderPipeline` / `RenderPass` API with one std140 uniform block (`VVPost`).
+- **Custom Sky** replaces the vanilla sky disc with a fullscreen-triangle shader. View rays are rebuilt
+  from the inverse view-projection matrix, so it lines up with the camera and FOV.
+- **Chams** re-submit the player model through the command queue with two translucent layers:
+  - fill: depth-tested with a small depth bias;
+  - outline: an inverted hull that discards front faces.
+
+## License
+
+MIT for the code (see `LICENSE`). The Inter font is under the SIL Open Font License 1.1
+(`OFL-Inter.txt`).

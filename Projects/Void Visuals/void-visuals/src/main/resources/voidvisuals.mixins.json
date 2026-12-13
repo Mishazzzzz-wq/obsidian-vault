@@ -1,0 +1,33 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.voidvisuals.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientPlayNetworkHandlerMixin",
+    "ClientPlayerInteractionManagerMixin",
+    "EndCrystalEntityModelMixin",
+    "EndCrystalEntityRendererMixin",
+    "FogRendererMixin",
+    "GameOptionsMixin",
+    "GameRendererMixin",
+    "HeldItemRendererMixin",
+    "InGameHudMixin",
+    "InGameOverlayRendererMixin",
+    "KeyboardMixin",
+    "LivingEntityMixin",
+    "LivingEntityRenderStateMixin",
+    "LivingEntityRendererMixin",
+    "OverlayTextureAccessor",
+    "ParticleManagerMixin",
+    "PlayerEntityRendererMixin",
+    "SkyRenderingMixin",
+    "TntMinecartEntityMixin",
+    "WeatherRenderingMixin",
+    "WorldMixin",
+    "WorldRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

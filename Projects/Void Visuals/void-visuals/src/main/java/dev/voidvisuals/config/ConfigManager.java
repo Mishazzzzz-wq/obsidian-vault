@@ -1,0 +1,118 @@
+package dev.voidvisuals.config;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import dev.voidvisuals.module.Module;
+import dev.voidvisuals.module.ModuleManager;
+import dev.voidvisuals.setting.Setting;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.nio.file.Path;
+
+/**
+ * Owns the three config files under config/voidvisuals/:
+ * modules.json (module state), settings.json (UI settings), configs.json (saved configs).
+ * Changes call {@link #markDirty()}; the tick handler writes at most once per second.
+ */
+public final class ConfigManager {
+    private static final long SAVE_DELAY_MS = 1000L;
+
+    private final Path directory = FabricLoader.getInstance().getConfigDir().resolve("voidvisuals");
+    private final Path modulesFile = directory.resolve("modules.json");
+    private final Path settingsFile = directory.resolve("settings.json");
+    private final Path configsFile = directory.resolve("configs.json");
+
+    private final UiSettings uiSettings = new UiSettings();
+    private final SavedConfigs savedConfigs = new SavedConfigs();
+    private long dirtySince = -1L;
+    private Runnable saveListener = () -> { };
+
+    /** Called after every autosave (the menu shows a "Config saved" toast). */
+    public void onSaved(Runnable listener) {
+        this.saveListener = listener == null ? () -> { } : listener;
+    }
+
+    public UiSettings ui() {
+        return uiSettings;
+    }
+
+    public SavedConfigs saved() {
+        return savedConfigs;
+    }
+
+    public void loadAll(ModuleManager modules) {
+        JsonElement modulesJson = JsonFiles.read(modulesFile);
+        if (modulesJson != null && modulesJson.isJsonObject()) {
+            applyModules(modules, modulesJson.getAsJsonObject());
+        }
+        uiSettings.fromJson(JsonFiles.read(settingsFile));
+        uiSettings.apply();
+        savedConfigs.fromJson(JsonFiles.read(configsFile));
+    }
+
+    /** Schedules an autosave. Cheap; safe to call on every edit. */
+    public void markDirty() {
+        if (dirtySince < 0) {
+            dirtySince = System.currentTimeMillis();
+        }
+    }
+
+    /** Called every client tick: flushes pending changes once the debounce delay has passed. */
+    public void tick(ModuleManager modules) {
+        if (dirtySince >= 0 && System.currentTimeMillis() - dirtySince >= SAVE_DELAY_MS) {
+            saveNow(modules);
+        }
+    }
+
+    public void saveNow(ModuleManager modules) {
+        dirtySince = -1L;
+        JsonFiles.write(modulesFile, snapshotModules(modules));
+        JsonFiles.write(settingsFile, uiSettings.toJson());
+        JsonFiles.write(configsFile, savedConfigs.toJson());
+        saveListener.run();
+    }
+
+    /** Serializes every module's enabled flag and settings. */
+    public static JsonObject snapshotModules(ModuleManager manager) {
+        JsonObject root = new JsonObject();
+        for (Module module : manager.all()) {
+            JsonObject obj = new JsonObject();
+            obj.addProperty("enabled", module.isEnabled());
+            JsonObject values = new JsonObject();
+            for (Setting<?> setting : module.settings()) {
+                if (!setting.isTransient()) {
+                    values.add(setting.name(), setting.toJson());
+                }
+            }
+            obj.add("settings", values);
+            root.add(module.name(), obj);
+        }
+        return root;
+    }
+
+    /**
+     * Applies a snapshot. Settings are written before the enabled flag so onEnable sees final values.
+     * Modules missing from the snapshot are left untouched.
+     */
+    public static void applyModules(ModuleManager manager, JsonObject root) {
+        for (Module module : manager.all()) {
+            JsonElement entry = root.get(module.name());
+            if (entry == null || !entry.isJsonObject()) {
+                continue;
+            }
+            JsonObject obj = entry.getAsJsonObject();
+            if (obj.has("settings") && obj.get("settings").isJsonObject()) {
+                JsonObject values = obj.getAsJsonObject("settings");
+                for (Setting<?> setting : module.settings()) {
+                    if (!setting.isTransient() && values.has(setting.name())) {
+                        setting.fromJson(values.get(setting.name()));
+                    }
+                }
+            }
+            if (obj.has("enabled") && obj.get("enabled").isJsonPrimitive()) {
+                module.setEnabled(obj.get("enabled").getAsBoolean());
+            }
+            module.onSettingsLoaded();
+        }
+    }
+}

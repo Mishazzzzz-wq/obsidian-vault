@@ -1,0 +1,54 @@
+package dev.voidvisuals.module;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+
+/** Owns every module. Modules are registered explicitly in {@link #registerAll()}. */
+public final class ModuleManager {
+    private final List<Module> modules = new ArrayList<>();
+
+    public void registerAll() {
+        for (Module module : Modules.all()) {
+            register(module);
+        }
+    }
+
+    public void register(Module module) {
+        if (byName(module.name()).isPresent()) {
+            throw new IllegalStateException("Duplicate module name: " + module.name());
+        }
+        modules.add(module);
+    }
+
+    public List<Module> all() {
+        return Collections.unmodifiableList(modules);
+    }
+
+    public List<Module> inCategory(Category category) {
+        return modules.stream().filter(m -> m.category() == category).toList();
+    }
+
+    public Optional<Module> byName(String name) {
+        return modules.stream().filter(m -> m.name().equalsIgnoreCase(name)).findFirst();
+    }
+
+    /** Forwards a key press to every enabled module. */
+    public void onKey(int key) {
+        for (Module m : modules) {
+            if (m.isEnabled()) {
+                m.onKeyPressed(key);
+            }
+        }
+    }
+
+    /** Ticks every enabled module. Called from the client tick event. */
+    public void tick() {
+        for (Module m : modules) {
+            if (m.isEnabled()) {
+                m.onTick();
+            }
+        }
+    }
+}
