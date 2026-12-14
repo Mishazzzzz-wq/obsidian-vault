@@ -8,6 +8,8 @@ tags: [voidvisuals, changelog]
 ## 2026-12-14 — Showcase video tooling #dev
 - Dev only: `-PdevTimeScale=<0.05..1>` slows the UI clock (`ui/anim/UiClock.nanoTime()`). The preview, scroll, sliders, cosmetic and emote timing now read it instead of `System.nanoTime()`. With `/tick rate` slowed by the same factor, footage recorded with software rendering can be sped back up into smooth video. Always 1 in normal play.
 - Recorded a 1-minute showcase of cosmetics and texture packs, using an original mascot skin ("Voidy", worn through Nameswitch's cache). The recording scripts are not part of the mod.
+- Video: `files/void-visuals-showcase.mp4` (63 s, 1280×720, 30 fps). Rebuilt jar: `files/void-visuals-2.0.0.jar`.
+- Commit: `1de09ef`.
 
 ## 2026-12-14 — Spotify module #spotify
 - New **Spotify** module in Utility (`module/impl/utility/Spotify.java`, `spotify/SpotifyClient.java`).
