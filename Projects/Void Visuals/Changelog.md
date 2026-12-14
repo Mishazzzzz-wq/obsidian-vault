@@ -15,6 +15,7 @@ tags: [voidvisuals, changelog]
 - Dev: `-PdevSpotifyMock=1` shows a demo track without network.
 - Checked: the HUD card in game with the demo track, with the progress advancing; JSON parsing of a song, an ad and a podcast episode in a small test. **Not checked:** real linking and live data, because `accounts.spotify.com` and `api.spotify.com` are blocked in the dev container.
 - Screenshot: `files/v2-spotify-hud.png`.
+- Commit: `9f7d7ae`.
 
 ## 2026-12-14 — Staff Alert: more staff signals #phase8
 - **Chat Rank Signal** (new, on): reads received chat lines like `[Admin] Steve: hi`. The text before the first online player's name is their prefix; if it has a keyword, they count as staff until you switch server. Lines where the name comes after a `:` are ignored, so a name mentioned in someone else's message doesn't count.
