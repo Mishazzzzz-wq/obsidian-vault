@@ -22,7 +22,7 @@ tags: [voidvisuals, changelog]
   - F4 restored the exact view with the "Freecam OFF" toast.
   - With collision on, the camera stopped at the glass.
 - Screenshot: `files/v2-freecam.png`.
-- Commit: `PENDING`.
+- Commit: `9b6b019`.
 
 ## 2026-12-14 — Phase 7: Final pass, v2.0.0 #phase7
 - Performance audit:
