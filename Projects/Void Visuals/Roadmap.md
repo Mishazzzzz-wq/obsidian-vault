@@ -6,11 +6,13 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
-- Phase 8 in progress: 8A Freecam and 8B Staff Alert done; next 8C Lightweight pass.
-- Check on a real client: Sodium and Iris together with Void Visuals (they can't be downloaded in the dev container).
+- All phases (1–8) are done. The jar is `files/void-visuals-2.0.0.jar`.
+- Test on a real PC with a GPU: re-run the [[Performance]] checks there (Debug Overlay, Post Effects Quality Low vs High, Potato Mode).
+- Check on a real client: Sodium and Iris together with Void Visuals, including Freecam (they can't be downloaded in the dev container).
+- Check on a real server: Freecam block collision in multiplayer, and Staff Alert detection with real staff players.
 - Check on a real client: Packs with real community zips (only generated test zips were tried).
 - Check on a real client: a live Nameswitch lookup (Mojang hosts are blocked in the dev container).
-- Phase 8 waits until Phases 1–7 are done.
+- Check by eye: the v1 visuals listed in [[Known Issues]].
 
 ## Phases
 - [x] Phase 1: UI fix and upgrade #phase1
@@ -20,7 +22,7 @@ tags: [voidvisuals, roadmap]
 - [x] Phase 5: Packs #phase5
 - [x] Phase 6: Keep v1 modules working #phase6
 - [x] Phase 7: Final pass (performance, Sodium/Iris, README) #phase7
-- [ ] Phase 8: Freecam, Staff Alert, lightweight pass #phase8 (queued: start only once Phases 1–7 are ticked and the build passes)
+- [x] Phase 8: Freecam, Staff Alert, lightweight pass #phase8
   - [x] 8A: Freecam (Utility category, F4, tripod slots, input blocking, Sodium/Iris)
   - [x] 8B: Staff Alert (gamemode, keyword and list signals; edge flash and banner; per-server profiles)
-  - [ ] 8C: Lightweight pass (profile first, zero cost when off, no allocations, lazy loading, quality settings, Potato mode, `Performance.md`)
+  - [x] 8C: Lightweight pass (profile first, zero cost when off, no allocations, lazy loading, quality settings, Potato mode, `Performance.md`)

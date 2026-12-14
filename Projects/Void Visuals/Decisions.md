@@ -23,3 +23,7 @@ tags: [voidvisuals, decisions]
 - **Freecam is a camera entity, not a moved player.** The real player stays put and gets no input, so nothing about it changes for the server. Collision is forced on in multiplayer so freecam can't be used to look through walls, which keeps the fair-play rule.
 - **Freecam is our own code.** No code was taken from the Freecam mod on Modrinth, so no `LICENSE-THIRDPARTY` entry is needed.
 - **Staff Alert only reads what the client already has** (tab list, teams, loaded players). It shows nothing in the world, so it doesn't break the no-through-walls rule.
+- **Lightweight pass defaults:** Post Effects Quality defaults to High, so nothing looks different out of the box; Low and Potato Mode are opt-in. Measurements were taken with software rendering in the container, so [[Performance]] compares runs only with each other.
+- **Off means off:** the event bus resolves each listener's owning module once (the subscribing class, found at subscribe time) and skips it while the module is disabled, instead of every listener checking for itself.
+- **Pack disk cache** keys on a hash of the recipe and the source image bytes, so changing a pack below or a setting makes a new entry instead of serving a stale image.
+- **Font subset:** Latin, Greek, Cyrillic, IPA, punctuation and symbols, without shaping tables (Minecraft's TTF loader doesn't shape). Anything else falls back to the Minecraft font.

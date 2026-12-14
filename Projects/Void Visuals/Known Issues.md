@@ -24,3 +24,7 @@ tags: [voidvisuals, issues]
 - Freecam: multiplayer collision was checked in singleplayer with the collision option on, not on a real server.
 - Freecam with Sodium/Iris is untested (they can't be downloaded here). Culling follows the camera entity, so it should work.
 - Staff Alert: detection of other players hasn't been tested on a real server (singleplayer has nobody else); only the alert visuals and keyword matching were checked. Vanished staff (not sent to the client) can't be detected.
+- Performance was only measured with software rendering in the dev container; real-GPU numbers are still to do ([[Performance]]).
+- The menu redraws every frame (only text measuring is cached), and textures stay loaded once seen; see "Not done" in [[Performance]].
+- Characters outside the font subset (e.g. CJK) render in the Minecraft font instead of Inter.
+- Freecam multiplayer collision and Staff Alert detection weren't tested on a real server.

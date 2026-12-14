@@ -5,6 +5,21 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Phase 8C: Lightweight pass #phase8
+- Profiling: `perf/Perf.java` with **Settings → Debug Overlay**. The overlay shows FPS, frame time, the mod's total time and the top labels: each module's tick and event listeners, plus the Post FX, Custom Sky and Menu UI hooks. The probes cost nothing while the overlay is off.
+- Zero cost when off: `event/EventBus.java` finds each listener's owning module once and skips listeners of disabled modules.
+- New Performance settings in `config/UiSettings.java`:
+  - Potato Mode;
+  - Post Effects Quality (Low / Medium / High; Low is quarter resolution with one blur pass; `render/post/PostFx.java`);
+  - Particle Density (`AmbientParticles`, `GlowParticles`).
+- Disk cache for generated pack textures (`packs/DiskCache.java`, `config/voidvisuals/cache/packs/`, 14-day prune), used by `packs/RecolorPack.java`. Pack work at startup went from 380 ms to about 90 ms on a warm cache.
+- UI: cached text widths and ellipsized labels, with a binary-search ellipsis (`render/gui/TextDraw.java`). `ui/VVScreen.java` has a Menu UI probe.
+- Jar: Inter fonts subset (1.67 MB → 0.63 MB); jar 1,464,243 B → 1,029,182 B.
+- Dev: `-PdevBench=1` logs startup, pack work, FPS and heap; `-PdevMenu=SETTINGS:<label>` scrolls Settings to a row.
+- Numbers and method in [[Performance]].
+- Screenshots: `files/v2-debug-overlay.png`, `files/v2-performance-settings.png`.
+- Commit: `2a489ce`.
+
 ## 2026-12-14 — Phase 8B: Staff Alert #phase8
 - New `Staff Alert` module in Utility (`module/impl/utility/StaffAlert.java`).
 - Signals, each with its own toggle:

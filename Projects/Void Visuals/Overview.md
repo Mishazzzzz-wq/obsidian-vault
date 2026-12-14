@@ -8,7 +8,7 @@ tags: [voidvisuals, overview]
 A client-side, purely cosmetic Fabric mod for **Minecraft 1.21.11** (Java 21, Fabric Loader 0.20.1+, Fabric API).
 It is fair-play: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send.
 
-- Roadmap: [[Roadmap]] · Changelog: [[Changelog]] · Decisions: [[Decisions]] · Known issues: [[Known Issues]]
+- Roadmap: [[Roadmap]] · Changelog: [[Changelog]] · Decisions: [[Decisions]] · Known issues: [[Known Issues]] · Performance: [[Performance]]
 - v1 notes: [[Void Visuals]] · [[Void Visuals - README]] · [[Void Visuals - API uncertainties]]
 
 ## Features (v2 target)
