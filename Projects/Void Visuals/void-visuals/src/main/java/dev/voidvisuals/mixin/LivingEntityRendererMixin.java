@@ -37,11 +37,15 @@ public abstract class LivingEntityRendererMixin {
                     target = "Lnet/minecraft/client/render/command/OrderedRenderCommandQueue;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/RenderLayer;IIILnet/minecraft/client/texture/Sprite;ILnet/minecraft/client/render/command/ModelCommandRenderer$CrumblingOverlayCommand;)V"))
     private void vv$chams(LivingEntityRenderState state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState camera,
                           CallbackInfo ci) {
-        if (!Modules.CHAMS.isEnabled() || state.invisible) {
+        if (state.invisible) {
             return;
         }
         int kind = ((ChamsKindHolder) state).vv$chamsKind();
-        if (Modules.CHAMS.appliesTo(kind)) {
+        if (kind == Chams.KIND_STAFF) {
+            ChamsRenderer.staffOutline(queue, model, state, matrices, getTexture(state), state.light);
+            return;
+        }
+        if (Modules.CHAMS.isEnabled() && Modules.CHAMS.appliesTo(kind)) {
             ChamsRenderer.model(queue, model, state, matrices, getTexture(state), state.light);
         }
     }
@@ -51,7 +55,8 @@ public abstract class LivingEntityRendererMixin {
     private void vv$chamsKind(LivingEntity entity, LivingEntityRenderState state, float tickProgress, CallbackInfo ci) {
         int kind = Chams.KIND_NONE;
         if (entity instanceof PlayerEntity) {
-            kind = entity == MinecraftClient.getInstance().player ? Chams.KIND_SELF : Chams.KIND_OTHER;
+            kind = Modules.STAFF_ALERT.outlines(entity.getUuid()) ? Chams.KIND_STAFF
+                    : entity == MinecraftClient.getInstance().player ? Chams.KIND_SELF : Chams.KIND_OTHER;
         }
         ((ChamsKindHolder) state).vv$setChamsKind(kind);
     }

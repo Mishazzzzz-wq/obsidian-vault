@@ -5,6 +5,14 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Staff Alert: red outline on staff #phase8
+- New **Outline Staff** setting in Staff Alert (on by default), with Outline Color (default red) and Outline Width (default 0.05). Every loaded player the signals flag gets a red outline, refreshed with the 5-tick scan.
+- It reuses the Chams inverted-hull outline (`render/ChamsRenderer.staffOutline`), so it is depth-tested: walls hide it, as checked with a stone wall in front of the player. It works whether or not Chams is on.
+- Files: `module/impl/utility/StaffAlert.java`, `module/impl/visuals/Chams.java` (`KIND_STAFF`), `mixin/LivingEntityRendererMixin.java`, `render/ChamsRenderer.java`.
+- Dev: `-PdevStaffSelf=1` outlines your own player so the look can be checked without other players.
+- This was also the first in-game check of the Chams outline path, which works.
+- Screenshots: `files/v2-staff-outline.png`, `files/v2-staff-outline-wall.png`.
+
 ## 2026-12-14 — Phase 8C: Lightweight pass #phase8
 - Profiling: `perf/Perf.java` with **Settings → Debug Overlay**. The overlay shows FPS, frame time, the mod's total time and the top labels: each module's tick and event listeners, plus the Post FX, Custom Sky and Menu UI hooks. The probes cost nothing while the overlay is off.
 - Zero cost when off: `event/EventBus.java` finds each listener's owning module once and skips listeners of disabled modules.

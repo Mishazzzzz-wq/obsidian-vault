@@ -31,6 +31,14 @@ public final class ChamsRenderer {
         }
     }
 
+    /** Staff Alert's outline: the same depth-tested inverted hull as the chams outline, in its own color. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    public static void staffOutline(OrderedRenderCommandQueue queue, Model model, Object state, MatrixStack matrices, Identifier texture,
+                                    int light) {
+        queue.submitModel(model, state, matrices, VVLayers.chamsOutline(texture), light, Modules.STAFF_ALERT.outlineOverlay(),
+                Modules.STAFF_ALERT.outlineColor(), null, 0, null);
+    }
+
     public static void part(OrderedRenderCommandQueue queue, ModelPart part, MatrixStack matrices, Identifier texture, int light) {
         Chams chams = Modules.CHAMS;
         if (chams.fill()) {

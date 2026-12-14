@@ -18,6 +18,8 @@ public final class Chams extends Module {
     public static final int KIND_NONE = 0;
     public static final int KIND_OTHER = 1;
     public static final int KIND_SELF = 2;
+    /** A player Staff Alert flags: gets the staff outline, whether or not Chams is on. */
+    public static final int KIND_STAFF = 3;
     private static final List<String> COLOR_MODES = List.of(ColorUtil.MODE_THEME, ColorUtil.MODE_CUSTOM, ColorUtil.MODE_RAINBOW);
 
     private final BooleanSetting others = addSetting(new BooleanSetting("Others", "Apply to other players", true));

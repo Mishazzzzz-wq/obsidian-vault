@@ -83,13 +83,23 @@ public final class StaffAlert extends Module {
             .visibleWhen(() -> !sound.get().equals("None")));
     private final ModeSetting position = addSetting(new ModeSetting("Banner Position", "Where the banner shows", "Top", POSITIONS));
     private final BooleanSetting chat = addSetting(new BooleanSetting("Chat Line", "Also add a chat line only you see", false));
+    private final BooleanSetting outline = addSetting(new BooleanSetting("Outline Staff",
+            "Red outline on staff you can see (never through walls)", true));
+    private final ColorSetting outlineColor = addSetting(new ColorSetting("Outline Color", "Staff outline color", 0xFFFF2A3A)
+            .visibleWhen(outline::get));
+    private final NumberSetting outlineWidth = addSetting(new NumberSetting("Outline Width", "Staff outline thickness",
+            0.05, 0.005, 0.08, 0.005).visibleWhen(outline::get));
     private final ActionSetting test = addSetting(new ActionSetting("Test", "Show an alert for yourself", "Test",
             this::testAlert));
 
     /** Per-player state: inside the radius now, and when they were last alerted. */
+    /** Dev only: outline yourself, to check the look without other players. */
+    private static final boolean DEV_STAFF_SELF = System.getProperty("voidvisuals.devStaffSelf") != null;
     private final Map<UUID, Long> lastAlert = new HashMap<>();
     private final Set<UUID> inside = new java.util.HashSet<>();
     private final Set<UUID> seen = new java.util.HashSet<>();
+    /** Staff currently loaded in the world, for the outline (refreshed every scan). */
+    private final Set<UUID> outlined = new java.util.HashSet<>();
     private final Path file = FabricLoader.getInstance().getConfigDir().resolve("voidvisuals").resolve("staff_alert.json");
     private JsonObject profiles;
     private String server = "default";
@@ -222,6 +232,21 @@ public final class StaffAlert extends Module {
     @Override
     protected void onDisable() {
         alertStart = -1L;
+        outlined.clear();
+    }
+
+    /** Whether this player gets the staff outline. Read on the render thread while building render states. */
+    public boolean outlines(UUID id) {
+        return isEnabled() && outline.get() && !outlined.isEmpty() && outlined.contains(id);
+    }
+
+    public int outlineColor() {
+        return outlineColor.get();
+    }
+
+    /** Outline width in thousandths of a block, packed where the chams outline shader reads it. */
+    public int outlineOverlay() {
+        return Math.round(outlineWidth.get().floatValue() * 1000f) & 0xFFFF;
     }
 
     @Override
@@ -245,6 +270,10 @@ public final class StaffAlert extends Module {
         double r = radius.get();
         double rOut = r + 4.0;
         long now = System.currentTimeMillis();
+        outlined.clear();
+        if (DEV_STAFF_SELF) {
+            outlined.add(me.getUuid());
+        }
         for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
             if (p == me) {
                 continue;
@@ -254,6 +283,7 @@ public final class StaffAlert extends Module {
             if (!isStaff(p, entry)) {
                 continue;
             }
+            outlined.add(id);
             double d = Math.sqrt(p.squaredDistanceTo(me));
             boolean firstSight = seen.add(id);
             boolean trigger = false;
