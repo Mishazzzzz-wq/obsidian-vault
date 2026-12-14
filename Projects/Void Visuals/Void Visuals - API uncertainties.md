@@ -77,3 +77,9 @@ Back to [[Void Visuals]].
 - **Item Studio**: same styles for own held items (first + third person).
 - **Lightning Sky**: purple (or custom) bolts at night, frequency/size/brightness.
 - 27 modules total. Visual only, local only.
+
+## Studio update 2
+- Armor Studio: Color Mode Single / Per Piece (helmet, chest, legs, boots) / Per Material (leather, chainmail, copper, iron, gold, diamond, turtle, netherite). Paint layer. Hide each piece. Trim color + glow.
+- Netherite looks: Molten, Gilded, Ancient, Void, Frost, Blood, Emerald, Obsidian, Rainbow, Custom. Finish, strength, paint, pulse + speed, shine.
+- Elytra: Original / Same as Armor / Tint / Glass / Glow / Rainbow / Hidden, own color, opacity, shine.
+- Item Studio: color per tool (sword, axe, pickaxe, shovel, hoe, spear, mace, trident, bow, crossbow, blocks, other). Tools-only toggle. Netherite tools match the netherite armor look.
