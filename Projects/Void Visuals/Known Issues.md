@@ -5,7 +5,7 @@ tags: [voidvisuals, issues]
 
 #voidvisuals · [[Roadmap]]
 
-- Untested from v1: crystal and anchor visuals, totem pops, Low Fire, Low Shield, Clear View, Damage Tint, Time and Weather Changer, Pale, wings and China hat, Sodium and Iris.
+- Still not checked by eye from v1: crystal and anchor visuals, totem pops, Low Shield, Clear View, Shockwave, Chams, wings and China hat. (Low Fire, Damage Tint, Time Changer, Pale, Custom Sky, Atmosphere, Ambient Particles and the crosshair were checked in Phase 6.)
 - The emote wheel hasn't been checked by eye; the Sit emote was checked on a character (`cosmetic/EmoteWheelScreen.java`).
 - In the menu preview, cosmetics are drawn over the player model and anything behind the body plane is culled; overlapping parts near the body can look slightly off (`ui/widget/PlayerPreview.java`).
 - The cosmetics follow the head and body, but not arm or leg swings (they are drawn in the world pass, not on model parts).

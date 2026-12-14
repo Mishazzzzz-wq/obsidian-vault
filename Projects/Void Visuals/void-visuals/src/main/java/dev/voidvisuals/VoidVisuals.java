@@ -123,6 +123,46 @@ public final class VoidVisuals {
                 client.player.networkHandler.sendChatCommand("give @s " + item.trim());
             }
         }
+        String cmds = System.getProperty("voidvisuals.devCmd");
+        if (cmds != null && client.player != null) {
+            // Dev only: run commands (time, weather, effects) for screenshots.
+            for (String c : cmds.split(";")) {
+                client.player.networkHandler.sendChatCommand(c.trim());
+            }
+        }
+        String mods = System.getProperty("voidvisuals.devModules");
+        if (mods != null) {
+            // Dev only: turn modules on by name; "Name.Setting=value" sets a setting.
+            for (String m : mods.split(",")) {
+                String name = m.trim();
+                String setting = null;
+                String value = null;
+                int eq = name.indexOf('=');
+                int dot = name.indexOf('.');
+                if (eq > 0 && dot > 0 && dot < eq) {
+                    setting = name.substring(dot + 1, eq);
+                    value = name.substring(eq + 1);
+                    name = name.substring(0, dot);
+                }
+                String settingName = setting;
+                String settingValue = value;
+                modules.byName(name).ifPresent(mod -> {
+                    mod.setEnabled(true);
+                    if (settingName != null) {
+                        for (dev.voidvisuals.setting.Setting<?> st : mod.settings()) {
+                            if (st.name().equalsIgnoreCase(settingName)) {
+                                com.google.gson.JsonElement json = settingValue.matches("-?[0-9.]+")
+                                        ? new com.google.gson.JsonPrimitive(Double.parseDouble(settingValue))
+                                        : settingValue.equals("true") || settingValue.equals("false")
+                                        ? new com.google.gson.JsonPrimitive(Boolean.parseBoolean(settingValue))
+                                        : new com.google.gson.JsonPrimitive(settingValue);
+                                st.fromJson(json);
+                            }
+                        }
+                    }
+                });
+            }
+        }
         if (section.equals("FIRST")) {
             // Dev only: first-person view (for the character arm).
             client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);

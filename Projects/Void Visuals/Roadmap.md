@@ -6,7 +6,7 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
-- Phase 6 is next: check every v1 module still works and is reachable (sky, fog, particles, time/weather, glass hands, item view, chams, shockwave, vibrant, pale, hit color, totem pops, cart/crystal, crosshair, low-HP vignette, configs).
+- Phase 7 is next: performance pass, Sodium/Iris checks, README, final build.
 - Check on a real client: Packs with real community zips (only generated test zips were tried).
 - Check on a real client: a live Nameswitch lookup (Mojang hosts are blocked in the dev container).
 - Phase 8 waits until Phases 1–7 are done.
@@ -17,7 +17,7 @@ tags: [voidvisuals, roadmap]
 - [x] Phase 3: Characters #phase3
 - [x] Phase 4: Nameswitch #phase4
 - [x] Phase 5: Packs #phase5
-- [ ] Phase 6: Keep v1 modules working #phase6
+- [x] Phase 6: Keep v1 modules working #phase6
 - [ ] Phase 7: Final pass (performance, Sodium/Iris, README) #phase7
 - [ ] Phase 8: Freecam, Staff Alert, lightweight pass #phase8 (queued: start only once Phases 1–7 are ticked and the build passes)
   - [ ] 8A: Freecam (Utility category, F4, tripod slots, input blocking, Sodium/Iris)

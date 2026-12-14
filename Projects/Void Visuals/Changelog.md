@@ -5,6 +5,23 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Phase 6: v1 modules #phase6
+- Every v1 module is still registered, saved in `modules.json` and reachable:
+  - Visuals list: Custom Sky (Gradient, Aurora, Galaxy and Void, all colors customizable), Atmosphere, Ambient Particles, Time and Weather Changer, Glass Hands, Item View, Chams, Shockwave, Vibrant and Pale.
+  - PvP list: Low Fire, Low Shield, Clear View, Hit Color, Totem Pop Visuals, Cart and Crystal Visuals, Custom Crosshair, and Damage Tint with the low-HP vignette.
+  - Configs page: save, share codes and per-config keybinds.
+- Chams are still depth-tested only (no through-walls mode).
+- Dev hooks for checks:
+  - `-PdevCmd=cmd;cmd` runs commands in the test world.
+  - `-PdevModules=Name,Name.Setting=value` turns modules on.
+- Checked in game:
+  - Galaxy sky at night with Atmosphere and Ambient Particles.
+  - Pale, the Custom Crosshair, and the low-HP vignette (max health set to 2.5 hearts).
+  - Low Fire, compared against a run with it off: on, the flame overlay is mostly gone; off, the full flame shows.
+  - The PvP list now has 9 modules, with the old Diamond SMP preset moved to the Packs page.
+- Screenshots: `files/v2-phase6-galaxy-sky.png`, `files/v2-phase6-lowhp-lowfire.png`.
+- Commit: `PENDING`.
+
 ## 2026-12-14 — Phase 5: Packs #phase5
 - New `packs` package. Built-in packs are generated at load time from the game's own textures: no art from other creators is shipped.
   - Themes: Neon Pop, Monochrome, Pastel, Void, Ice and Inferno (`packs/BuiltinPacks.java`). They recolor weapons, armor, particles, glint, the end crystal, the shield and the hotbar; recoloring blocks is optional.
