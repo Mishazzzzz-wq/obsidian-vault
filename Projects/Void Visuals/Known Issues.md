@@ -23,3 +23,4 @@ tags: [voidvisuals, issues]
 - Freecam: vanilla only draws the hotbar and hearts for a player camera, so they disappear while flying even with Hide HUD off.
 - Freecam: multiplayer collision was checked in singleplayer with the collision option on, not on a real server.
 - Freecam with Sodium/Iris is untested (they can't be downloaded here). Culling follows the camera entity, so it should work.
+- Staff Alert: detection of other players hasn't been tested on a real server (singleplayer has nobody else); only the alert visuals and keyword matching were checked. Vanished staff (not sent to the client) can't be detected.

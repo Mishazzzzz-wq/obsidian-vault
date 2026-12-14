@@ -22,3 +22,4 @@ tags: [voidvisuals, decisions]
 - **v2 ships as 2.0.0** next to the v1 jar in `files/`, so the old download link keeps working.
 - **Freecam is a camera entity, not a moved player.** The real player stays put and gets no input, so nothing about it changes for the server. Collision is forced on in multiplayer so freecam can't be used to look through walls, which keeps the fair-play rule.
 - **Freecam is our own code.** No code was taken from the Freecam mod on Modrinth, so no `LICENSE-THIRDPARTY` entry is needed.
+- **Staff Alert only reads what the client already has** (tab list, teams, loaded players). It shows nothing in the world, so it doesn't break the no-through-walls rule.

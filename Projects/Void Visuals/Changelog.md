@@ -5,6 +5,24 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Phase 8B: Staff Alert #phase8
+- New `Staff Alert` module in Utility (`module/impl/utility/StaffAlert.java`).
+- Signals, each with its own toggle:
+  - Creative or Spectator gamemode from the tab list (`PlayerListEntry.getGameMode()`).
+  - Keywords in the tab name or team prefix/suffix, editable. Default `owner, admin, mod, helper, staff, op, dev, [A], [M]`. Matching works at word level: "mod" matches "Moderator", "op" doesn't match "Toppy", and bracketed keywords match anywhere.
+  - Your staff list, with tools to import from the clipboard, add nearby Creative/Spectator players, or clear it.
+- Trigger: entering the radius (8–128, default 32, with 4 blocks of hysteresis so it fires once per approach), or optionally on sight. Per-player cooldown, default 30 s. Scans every 5 ticks. Ignores you.
+- Alert:
+  - A screen-edge flash in the alert color with adjustable intensity: quick fade in, hold, fade out.
+  - A pill banner with a warning sign, skin head, name and live distance, at the top, center or bottom.
+  - Optional vanilla sound (Bell, Note Bell, Note Pling, Chime, Experience, Anvil) with volume, and an optional local chat line.
+  - Duration from 0.5 to 5 s.
+- Per-server profiles: keywords and staff list per server address in `config/voidvisuals/staff_alert.json`. New servers start from the default profile.
+- Dev: `-PdevStaffTest=1` shows a test alert. There's also a Test button in the settings.
+- Checked in game with the test alert (flash, banner, head, chat line). Real detection needs other players, so it was only checked by logic, including a small keyword-matching test.
+- Screenshot: `files/v2-staff-alert.png`.
+- Commit: `PENDING`.
+
 ## 2026-12-14 — Phase 8A: Freecam #phase8
 - New Utility sidebar section and `Freecam` module (`module/impl/utility/Freecam.java`).
   - The camera is a client-only `MarkerEntity`, never added to the world, set with `MinecraftClient.setCameraEntity`. Chunk culling (vanilla, and Sodium's) follows the camera with no extra hook.

@@ -6,7 +6,7 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
-- Phase 8 in progress: 8A Freecam done; next 8B Staff Alert, then 8C Lightweight pass.
+- Phase 8 in progress: 8A Freecam and 8B Staff Alert done; next 8C Lightweight pass.
 - Check on a real client: Sodium and Iris together with Void Visuals (they can't be downloaded in the dev container).
 - Check on a real client: Packs with real community zips (only generated test zips were tried).
 - Check on a real client: a live Nameswitch lookup (Mojang hosts are blocked in the dev container).
@@ -22,5 +22,5 @@ tags: [voidvisuals, roadmap]
 - [x] Phase 7: Final pass (performance, Sodium/Iris, README) #phase7
 - [ ] Phase 8: Freecam, Staff Alert, lightweight pass #phase8 (queued: start only once Phases 1–7 are ticked and the build passes)
   - [x] 8A: Freecam (Utility category, F4, tripod slots, input blocking, Sodium/Iris)
-  - [ ] 8B: Staff Alert (gamemode, keyword and list signals; edge flash and banner; per-server profiles)
+  - [x] 8B: Staff Alert (gamemode, keyword and list signals; edge flash and banner; per-server profiles)
   - [ ] 8C: Lightweight pass (profile first, zero cost when off, no allocations, lazy loading, quality settings, Potato mode, `Performance.md`)

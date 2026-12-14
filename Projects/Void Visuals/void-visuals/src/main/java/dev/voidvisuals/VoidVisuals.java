@@ -163,6 +163,9 @@ public final class VoidVisuals {
                 });
             }
         }
+        if (System.getProperty("voidvisuals.devStaffTest") != null) {
+            dev.voidvisuals.module.Modules.STAFF_ALERT.testAlert();
+        }
         if (section.equals("FIRST")) {
             // Dev only: first-person view (for the character arm).
             client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);

@@ -100,6 +100,14 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - It turns off on death, dimension change or disconnect.
   - In multiplayer the camera always collides with blocks, so it can't be used to look through walls. In singleplayer, collision is optional.
   - Own implementation; no code from other freecam mods.
+- **Utility → Staff Alert**: warns when a *likely* staff member comes near.
+  - The client can't see permission levels, so it uses signals you can switch on and off:
+    - Creative or Spectator in the tab list;
+    - tab name or team prefix keywords (default `owner, admin, mod, helper, staff, op, dev, [A], [M]`);
+    - your own staff list (add names, import from the clipboard, or add nearby Creative/Spectator players).
+  - It alerts within a radius (8–128 blocks, default 32), or optionally as soon as they come into view. There is a cooldown per player.
+  - The alert is a screen-edge flash plus a banner with their head, name and distance. Options: color and intensity, duration, sound and volume, banner position, and a chat line only you see.
+  - Keywords and the staff list are kept per server in `config/voidvisuals/staff_alert.json`. It only uses what the client already receives.
 - **Nameswitch**: type a username to wear that player's skin and cape (looked up from Mojang and
   cached). History, favorites, and an optional local nametag.
 - **Visuals / PvP**: searchable module cards. Click a card to open its settings. Every module has

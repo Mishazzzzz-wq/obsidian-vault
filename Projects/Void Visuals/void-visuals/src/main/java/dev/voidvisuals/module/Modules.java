@@ -7,6 +7,7 @@ import dev.voidvisuals.module.impl.pvp.CustomCrosshair;
 import dev.voidvisuals.module.impl.pvp.DamageTint;
 import dev.voidvisuals.module.impl.pvp.PvpPreset;
 import dev.voidvisuals.module.impl.utility.Freecam;
+import dev.voidvisuals.module.impl.utility.StaffAlert;
 import dev.voidvisuals.module.impl.pvp.HitColor;
 import dev.voidvisuals.module.impl.pvp.LowFire;
 import dev.voidvisuals.module.impl.pvp.LowShield;
@@ -57,6 +58,7 @@ public final class Modules {
     public static final PvpPreset PVP_PRESET = new PvpPreset();
 
     public static final Freecam FREECAM = new Freecam();
+    public static final StaffAlert STAFF_ALERT = new StaffAlert();
 
     private Modules() {
     }
@@ -66,6 +68,6 @@ public final class Modules {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM, STAFF_ALERT);
     }
 }
