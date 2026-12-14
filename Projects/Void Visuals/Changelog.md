@@ -5,6 +5,17 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Spotify module #spotify
+- New **Spotify** module in Utility (`module/impl/utility/Spotify.java`, `spotify/SpotifyClient.java`).
+- Linking: Authorization Code with PKCE (Client ID only, no secret), browser login, and a one-shot callback server on `127.0.0.1:43821`. The refresh token is in `config/voidvisuals/spotify.json`; access tokens stay in memory and refresh automatically. A revoked token unlinks.
+- HUD card: cover, title, artist, a pulsing green dot while playing, and a progress bar advanced locally between polls. Settings: corner, scale, offsets, cover, progress, hide when paused, opacity. Fades in.
+- Polling: on one background thread, every 3 s while playing (sooner when a song ends), 6 s paused, 8 s idle. Respects `Retry-After` on 429, with exponential backoff (5 s to 5 min) when offline. It only runs while the module is on.
+- Covers: Spotify serves JPEG, so they're decoded with ImageIO, scaled to 128 px or less, uploaded as a texture and cached as PNG in `config/voidvisuals/cache/spotify/`.
+- Controls: Play/Pause, Next and Previous keys (unbound; need Premium, with clear messages for 403 and no active device).
+- Dev: `-PdevSpotifyMock=1` shows a demo track without network.
+- Checked: the HUD card in game with the demo track, with the progress advancing; JSON parsing of a song, an ad and a podcast episode in a small test. **Not checked:** real linking and live data, because `accounts.spotify.com` and `api.spotify.com` are blocked in the dev container.
+- Screenshot: `files/v2-spotify-hud.png`.
+
 ## 2026-12-14 — Staff Alert: more staff signals #phase8
 - **Chat Rank Signal** (new, on): reads received chat lines like `[Admin] Steve: hi`. The text before the first online player's name is their prefix; if it has a keyword, they count as staff until you switch server. Lines where the name comes after a `:` are ignored, so a name mentioned in someone else's message doesn't count.
 - **Hidden From Tab Signal** (new, on): a player entity you can see with no tab-list entry (a common vanish sign). Version-2 UUIDs (Citizens NPCs) are skipped.

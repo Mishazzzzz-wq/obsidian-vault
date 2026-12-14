@@ -100,6 +100,16 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - It turns off on death, dimension change or disconnect.
   - In multiplayer the camera always collides with blocks, so it can't be used to look through walls. In singleplayer, collision is optional.
   - Own implementation; no code from other freecam mods.
+- **Utility → Spotify**: a small HUD card with the song playing on your Spotify account: cover, title, artist and a live progress bar.
+  - One-time setup (Spotify needs every app to have its own Client ID):
+    1. Go to `developer.spotify.com/dashboard`, log in and press **Create app**.
+    2. Use any name and description. Set the Redirect URI to exactly `http://127.0.0.1:43821/callback` and tick **Web API**.
+    3. Copy the app's **Client ID** into Spotify → Client ID in the menu.
+    4. Press **Run** next to Account → Link account, then press **Agree** on the Spotify page that opens in your browser.
+  - Settings: corner, scale, offsets, cover, progress bar, hide when paused, card opacity.
+  - Optional Play/Pause, Next and Previous keys (unbound by default). Spotify only allows these with Premium.
+  - It reads your Spotify every 3 s while music plays and backs off when offline or rate limited. Nothing goes to the Minecraft server. Covers are cached in `config/voidvisuals/cache/spotify/`.
+  - The app stays in Spotify's development mode: your own account works, and other people need to be added under User Management in the dashboard.
 - **Utility → Staff Alert**: warns when a *likely* staff member comes near.
   - The client can't see permission levels, so it uses signals you can switch on and off:
     - Creative or Spectator in the tab list;
@@ -148,6 +158,7 @@ Settings save automatically (debounced) to `config/voidvisuals/`:
 | `characters.json` | active character and per-character settings |
 | `packs.json` | pack order and per-pack settings (which packs are on lives in the game's options) |
 | `nameswitch.json` | current skin, history and favorites |
+| `spotify.json` | your Spotify Client ID and login (refresh) token; don't share this file |
 
 Folders you can drop files into (all under `config/voidvisuals/`):
 

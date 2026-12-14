@@ -6,6 +6,7 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
+- Test the Spotify module with a real account: link, live song, cover, and keys with Premium.
 - All phases (1–8) are done. The jar is `files/void-visuals-2.0.0.jar`.
 - Test on a real PC with a GPU: re-run the [[Performance]] checks there (Debug Overlay, Post Effects Quality Low vs High, Potato Mode).
 - Check on a real client: Sodium and Iris together with Void Visuals, including Freecam (they can't be downloaded in the dev container).
@@ -26,3 +27,4 @@ tags: [voidvisuals, roadmap]
   - [x] 8A: Freecam (Utility category, F4, tripod slots, input blocking, Sodium/Iris)
   - [x] 8B: Staff Alert (gamemode, keyword and list signals; edge flash and banner; per-server profiles)
   - [x] 8C: Lightweight pass (profile first, zero cost when off, no allocations, lazy loading, quality settings, Potato mode, `Performance.md`)
+- [x] Extra: Spotify now-playing module #spotify

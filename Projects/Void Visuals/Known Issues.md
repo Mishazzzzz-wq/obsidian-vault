@@ -29,3 +29,4 @@ tags: [voidvisuals, issues]
 - Characters outside the font subset (e.g. CJK) render in the Minecraft font instead of Inter.
 - Freecam multiplayer collision and Staff Alert detection weren't tested on a real server.
 - Staff Alert can't see permissions (LuckPerms `/ban`, `/vanish`) or fully vanished players; it relies on ranks shown in tab, name tags or chat. Hidden From Tab can flag NPC plugins that don't use version-2 UUIDs; turn that signal off on such servers.
+- Spotify: real linking and live now-playing weren't tested (Spotify hosts are blocked in the dev container). Only the demo track and the JSON parsing were checked.

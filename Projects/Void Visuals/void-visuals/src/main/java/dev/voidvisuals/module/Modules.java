@@ -59,6 +59,7 @@ public final class Modules {
 
     public static final Freecam FREECAM = new Freecam();
     public static final StaffAlert STAFF_ALERT = new StaffAlert();
+    public static final dev.voidvisuals.module.impl.utility.Spotify SPOTIFY = new dev.voidvisuals.module.impl.utility.Spotify();
 
     private Modules() {
     }
@@ -68,6 +69,6 @@ public final class Modules {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM, STAFF_ALERT);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM, STAFF_ALERT, SPOTIFY);
     }
 }
