@@ -5,6 +5,20 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Phase 7: Final pass, v2.0.0 #phase7
+- Performance audit:
+  - Particles, shockwaves and ambient particles already used fixed pools, and events skip disabled modules.
+  - The v2 render paths (cosmetics, characters, chams, sky) were scanned for per-frame allocations. The first-person character arm allocated a matrix and a sink every frame; it now reuses them (`character/CharacterRenderer.java`).
+  - Packs only do work at resource reload, plus a folder check every 2 s.
+- Sodium/Iris:
+  - The render-pipeline hooks moved to `voidvisuals.render.mixins.json`, where they are optional: fog, game renderer, sky, weather, world renderer, particles, overlays and held items. If another mod rewrites one of those methods, that effect is skipped instead of crashing, and `compat/RenderMixinPlugin.java` logs which one.
+  - The existing Iris shader-pack checks (Custom Sky and post effects step aside) are kept.
+  - `fabric.mod.json` suggests Sodium and Iris.
+  - Checked that every hook still applies without them (sky screenshot, no warnings in the log).
+- README: v2 features, a keybind table, every config file and drop-in folder (`capes/`, `characters/`, `packs/`), build steps. Synced to [[Void Visuals - README]].
+- Version is now 2.0.0. Jar: `void-visuals/build/libs/void-visuals-2.0.0.jar`, copied to `files/void-visuals-2.0.0.jar`.
+- Commit: `PENDING`.
+
 ## 2026-12-14 — Phase 6: v1 modules #phase6
 - Every v1 module is still registered, saved in `modules.json` and reachable:
   - Visuals list: Custom Sky (Gradient, Aurora, Galaxy and Void, all colors customizable), Atmosphere, Ambient Particles, Time and Weather Changer, Glass Hands, Item View, Chams, Shockwave, Vibrant and Pale.

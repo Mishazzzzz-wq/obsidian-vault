@@ -211,10 +211,11 @@ public final class CharacterRenderer {
         final float shade = lightFactor(MinecraftClient.getInstance(), light, prefs.style.glow);
         final float time = (System.nanoTime() / 1_000_000L % 3_600_000L) / 1000f;
         queue.submitCustom(matrices, VVLayers.COLOR, (entry, vc) -> {
-            Matrix4f m = new Matrix4f(entry.getPositionMatrix()).translate(ox, oy, oz)
+            // Reused scratch objects: the callback runs on the render thread, one at a time.
+            ARM_SINK.m.set(entry.getPositionMatrix()).translate(ox, oy, oz)
                     .rotateZYX(roll, yaw, pitch).scale(1f, -1f, -1f);
-            MatrixSink sink = new MatrixSink(m, vc);
-            SHADE.begin(sink, shade);
+            ARM_SINK.vc = vc;
+            SHADE.begin(ARM_SINK, shade);
             Brush b = begin(SHADE, c, prefs, time);
             c.drawPart(b, part, prefs);
         });
@@ -222,7 +223,12 @@ public final class CharacterRenderer {
     }
 
     /** Writes pose-space triangles straight into a vertex consumer through a matrix. */
-    private record MatrixSink(Matrix4f m, VertexConsumer vc) implements Sink {
+    private static final MatrixSink ARM_SINK = new MatrixSink();
+
+    private static final class MatrixSink implements Sink {
+        final Matrix4f m = new Matrix4f();
+        VertexConsumer vc;
+
         @Override
         public void triangle(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
                              int c1, int c2, int c3, boolean additive) {

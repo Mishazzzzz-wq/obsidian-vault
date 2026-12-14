@@ -1,7 +1,9 @@
 # Void Visuals
 
 A client-side visuals mod for Minecraft **1.21.11** (Fabric). It adds a custom sky, fog, color grading,
-world effects and PvP readability tweaks, with a settings menu and shareable configs.
+world effects and PvP readability tweaks, plus cosmetics, playable characters, a skin switcher and
+generated resource packs, all in one settings menu with shareable configs. Everything it adds is
+visible only on your own screen.
 
 It changes only what you see. It works on vanilla servers and sends no packets a vanilla client
 wouldn't send.
@@ -22,6 +24,10 @@ Void Visuals is built so nothing in it can be used as an unfair advantage:
   (and to rain splashes and sounds). Client-side gameplay checks, such as trident riptide
   prediction, still see the server's real weather and time.
 - **Swing speed is animation only.** The swing packet is sent on every swing exactly as in vanilla.
+- **Cosmetics, characters and Nameswitch are local.** Only you see them; your real skin and name
+  stay the same for everyone else, and nothing about them is sent to the server.
+- **Pack PvP tweaks are textures only** (shorter sword sprites, small totem, cleaner hit particles).
+  Reach and hitboxes are untouched.
 
 ## Requirements
 
@@ -37,22 +43,53 @@ Optional: **Sodium** and **Iris** (see [Compatibility](#compatibility)).
 ## Install
 
 1. Install Fabric Loader for 1.21.11 and put Fabric API in your `mods` folder.
-2. Put `void-visuals-1.0.0.jar` in `mods`.
+2. Put `void-visuals-2.0.0.jar` in `mods`.
 3. Start the game and press **Right Shift** to open the menu. You can rebind it under Settings.
 
 ## Build from source
 
+Needs JDK 21. The first build downloads Minecraft and the mappings.
+
 ```sh
-./gradlew build            # jar in build/libs/void-visuals-1.0.0.jar
+./gradlew build            # jar in build/libs/void-visuals-2.0.0.jar
 ./gradlew runClient        # development client
 ./gradlew runClient -PquickPlay="New World"   # join a singleplayer world directly
 ```
 
 If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 
+## Keybinds
+
+| Key | Action |
+|---|---|
+| **Right Shift** | Open or close the menu (Settings → Menu Key) |
+| **B** (hold) | Emote wheel (Cosmetics module → Emote Wheel Key) |
+| **Ctrl+F** in the menu | Search |
+| **Backspace** in the menu | Back |
+| Any key you set | Load a saved config (Configs page, per config) |
+
 ## The menu
 
 - **Home**: cards for Visuals, PvP, Configs and Settings, with how many modules are on.
+- **Cosmetics**: hats, capes, wings, back items, auras, halos, pets and masks, all original and
+  procedural. Each has materials (solid, metallic, glass, glow, gradient, rainbow, galaxy, holo,
+  outline) and colorways. Save outfits, and use emotes from the wheel.
+- **Characters**: play as a 3D character instead of your skin. Six built-in originals (Iron Tyrant,
+  Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith), or import your own Blockbench
+  `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors, scale, armor, first-person arm and a
+  bone-mapping editor.
+- **Packs**:
+  - Built-in packs generated from the game's own textures:
+    - six themes: Neon Pop, Monochrome, Pastel, Void, Ice and Inferno;
+    - Weapon Colors;
+    - SpearMace, with outlined weapons and bright wind-charge and sweep particles.
+  - Import any resource-pack `.zip`. Packs stack (the top wins), can be reordered, and reload live
+    when you change the folder. The tinter can make any pack Vibrant (up to 5× saturation) or Pale,
+    or shift its hue.
+  - The **PvP Preset** row applies the PvP module tweaks in one click and undoes them when you turn
+    it off.
+- **Nameswitch**: type a username to wear that player's skin and cape (looked up from Mojang and
+  cached). History, favorites, and an optional local nametag.
 - **Visuals / PvP**: searchable module cards. Click a card to open its settings. Every module has
   "Reset to default".
 - **Configs**: save the current setup under a name, load it later, or copy it as a share code that
@@ -71,6 +108,21 @@ Settings save automatically (debounced) to `config/voidvisuals/`:
 | `modules.json` | each module's on/off state and settings |
 | `settings.json` | menu settings |
 | `configs.json` | your saved configs |
+| `cosmetics.json` | equipped cosmetics, styles and outfits |
+| `characters.json` | active character and per-character settings |
+| `packs.json` | pack order and per-pack settings (which packs are on lives in the game's options) |
+| `nameswitch.json` | current skin, history and favorites |
+
+Folders you can drop files into (all under `config/voidvisuals/`):
+
+| Folder | What goes in it |
+|---|---|
+| `capes/` | PNG capes (64×32 vanilla layout or any image) for the Custom Cape cosmetic |
+| `characters/` | `.bbmodel`, or `.geo.json` with its `.png`, for imported characters |
+| `packs/` | resource-pack `.zip` files |
+| `nameswitch/cache/` | cached skins (managed by the mod) |
+
+The Characters and Packs pages each have an **Open folder** button.
 
 ## Modules
 
@@ -112,6 +164,10 @@ All PvP modules are off by default.
 
 ## Compatibility
 
+- The hooks into rendering classes (sky, fog, weather, world, particles, overlays, held items) are
+  in a separate mixin config, `voidvisuals.render.mixins.json`, where they are optional. If another
+  mod has rewritten one of those methods, only that effect is skipped, and the log names it. The
+  game does not crash.
 - **Sodium**: Void Visuals doesn't hook terrain rendering. Its hooks are in vanilla classes Sodium
   leaves in place: sky, fog, weather, entity rendering through the command queue, HUD and particles.
 - **Iris**: when a shader pack is active, the shader pack owns the sky and post-processing. Custom Sky
