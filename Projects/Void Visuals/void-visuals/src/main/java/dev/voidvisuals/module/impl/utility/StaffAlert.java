@@ -62,6 +62,10 @@ public final class StaffAlert extends Module {
             "Tab name or team prefix contains a keyword", true));
     private final TextSetting keywords = addSetting(new TextSetting("Keywords", "Comma-separated, kept per server",
             DEFAULT_KEYWORDS, 400).visibleWhen(byKeyword::get));
+    private final BooleanSetting byChat = addSetting(new BooleanSetting("Chat Rank Signal",
+            "Their chat prefix (e.g. a LuckPerms rank) contains a keyword", true).visibleWhen(byKeyword::get));
+    private final BooleanSetting byHidden = addSetting(new BooleanSetting("Hidden From Tab Signal",
+            "Players you can see who aren't in the tab list, a common vanish sign (NPCs skipped)", true));
     private final BooleanSetting byList = addSetting(new BooleanSetting("Staff List Signal", "Names on your staff list", true));
     private final TextSetting staff = addSetting(new TextSetting("Staff List", "Comma-separated names, kept per server",
             "", 2000).visibleWhen(byList::get));
@@ -93,7 +97,7 @@ public final class StaffAlert extends Module {
             this::testAlert));
 
     /** Per-player state: inside the radius now, and when they were last alerted. */
-    /** Dev only: outline yourself, to check the look without other players. */
+    /** Dev only: run the staff check on yourself too, to check signals and the look without other players. */
     private static final boolean DEV_STAFF_SELF = System.getProperty("voidvisuals.devStaffSelf") != null;
     private final Map<UUID, Long> lastAlert = new HashMap<>();
     private final Set<UUID> inside = new java.util.HashSet<>();
@@ -107,6 +111,8 @@ public final class StaffAlert extends Module {
     private int scanTimer;
     private List<String> keywordList = List.of();
     private Set<String> staffSet = Set.of();
+    /** Names whose chat prefix matched a keyword on this server (lowercase), until you switch server. */
+    private final Set<String> chatStaff = new java.util.HashSet<>();
 
     // Current alert.
     private long alertStart = -1L;
@@ -115,6 +121,13 @@ public final class StaffAlert extends Module {
 
     public StaffAlert() {
         super("Staff Alert", "Warns when likely staff come near", Category.UTILITY);
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+            if (!overlay) {
+                readChatRank(message.getString(), null);
+            }
+        });
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register((message, signed, sender, params, time) ->
+                readChatRank(message.getString(), sender == null ? null : sender.name()));
         VoidVisuals.events().subscribe(Events.HudRender.class, e -> {
             if (alertStart >= 0) {
                 render(e.context);
@@ -143,6 +156,7 @@ public final class StaffAlert extends Module {
     /** Loads the keywords and staff list for this server (new servers start from the default profile). */
     private void switchServer(String key) {
         server = key;
+        chatStaff.clear();
         JsonObject all = profiles();
         JsonObject p = all.has(key) && all.get(key).isJsonObject() ? all.getAsJsonObject(key)
                 : all.has("default") && all.get("default").isJsonObject() ? all.getAsJsonObject("default") : null;
@@ -271,7 +285,7 @@ public final class StaffAlert extends Module {
         double rOut = r + 4.0;
         long now = System.currentTimeMillis();
         outlined.clear();
-        if (DEV_STAFF_SELF) {
+        if (DEV_STAFF_SELF && isStaff(me, mc.getNetworkHandler().getPlayerListEntry(me.getUuid()))) {
             outlined.add(me.getUuid());
         }
         for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
@@ -311,29 +325,32 @@ public final class StaffAlert extends Module {
     }
 
     private boolean isStaff(AbstractClientPlayerEntity p, PlayerListEntry entry) {
-        String name = p.getGameProfile().name();
-        if (byList.get() && staffSet.contains(name.toLowerCase(Locale.ROOT))) {
+        String lower = p.getGameProfile().name().toLowerCase(Locale.ROOT);
+        if (byList.get() && staffSet.contains(lower)) {
             return true;
         }
-        if (entry == null) {
-            return false;
+        if (byKeyword.get() && byChat.get() && chatStaff.contains(lower)) {
+            return true;
         }
-        if (byGamemode.get()) {
+        if (entry != null && byGamemode.get()) {
             GameMode g = entry.getGameMode();
             if (g == GameMode.CREATIVE || g == GameMode.SPECTATOR) {
                 return true;
             }
         }
         if (byKeyword.get() && !keywordList.isEmpty()) {
+            // Everything the server shows about their rank: tab name, team prefix/suffix and team name
+            // (plugins like LuckPerms + TAB put the rank there), and the name tag text.
             StringBuilder text = new StringBuilder();
-            Text display = entry.getDisplayName();
-            if (display != null) {
-                text.append(display.getString()).append(' ');
+            if (entry != null && entry.getDisplayName() != null) {
+                text.append(entry.getDisplayName().getString()).append(' ');
             }
-            Team team = entry.getScoreboardTeam();
+            Team team = entry != null && entry.getScoreboardTeam() != null ? entry.getScoreboardTeam() : p.getScoreboardTeam();
             if (team != null) {
-                text.append(team.getPrefix().getString()).append(' ').append(team.getSuffix().getString());
+                text.append(team.getPrefix().getString()).append(' ').append(team.getSuffix().getString()).append(' ')
+                        .append(team.getName()).append(' ');
             }
+            text.append(p.getDisplayName().getString());
             String hay = text.toString().toLowerCase(Locale.ROOT).replaceAll("§.", "");
             for (String k : keywordList) {
                 if (matches(hay, k)) {
@@ -341,7 +358,74 @@ public final class StaffAlert extends Module {
                 }
             }
         }
-        return false;
+        // Vanish plugins usually drop the tab entry first. Citizens-style NPCs use version-2 UUIDs and
+        // are never in the tab list, so they are skipped.
+        return entry == null && byHidden.get() && p.getUuid().version() != 2;
+    }
+
+    /**
+     * Chat lines like "[Admin] Steve: hi" (LuckPerms prefixes via a chat plugin): the text before the
+     * first online player's name is their prefix. Only the received message is read.
+     */
+    private void readChatRank(String message, String senderName) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (!isEnabled() || !byKeyword.get() || !byChat.get() || keywordList.isEmpty() || mc.getNetworkHandler() == null) {
+            return;
+        }
+        String msg = message.replaceAll("§.", "");
+        String lowerMsg = msg.toLowerCase(Locale.ROOT);
+        String name = null;
+        int at = Integer.MAX_VALUE;
+        if (senderName != null) {
+            int i = indexOfWord(lowerMsg, senderName.toLowerCase(Locale.ROOT));
+            if (i >= 0) {
+                name = senderName;
+                at = i;
+            }
+        } else {
+            for (PlayerListEntry e : mc.getNetworkHandler().getPlayerList()) {
+                String n = e.getProfile().name();
+                int i = indexOfWord(lowerMsg, n.toLowerCase(Locale.ROOT));
+                if (i >= 0 && i < at) {
+                    at = i;
+                    name = n;
+                }
+            }
+        }
+        if (name == null || at == 0 || at > 48) {
+            return;
+        }
+        String prefix = lowerMsg.substring(0, at);
+        if (prefix.indexOf(':') >= 0) {
+            return; // the name is inside the message body, not the sender part
+        }
+        for (String k : keywordList) {
+            if (matches(prefix, k)) {
+                chatStaff.add(name.toLowerCase(Locale.ROOT));
+                return;
+            }
+        }
+    }
+
+    private static int indexOfWord(String hay, String word) {
+        int from = 0;
+        while (true) {
+            int i = hay.indexOf(word, from);
+            if (i < 0) {
+                return -1;
+            }
+            int end = i + word.length();
+            boolean startOk = i == 0 || !isNameChar(hay.charAt(i - 1));
+            boolean endOk = end >= hay.length() || !isNameChar(hay.charAt(end));
+            if (startOk && endOk) {
+                return i;
+            }
+            from = i + 1;
+        }
+    }
+
+    private static boolean isNameChar(char c) {
+        return Character.isLetterOrDigit(c) || c == '_';
     }
 
     /**

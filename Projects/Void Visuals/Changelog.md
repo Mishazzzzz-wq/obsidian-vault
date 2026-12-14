@@ -5,6 +5,14 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Staff Alert: more staff signals #phase8
+- **Chat Rank Signal** (new, on): reads received chat lines like `[Admin] Steve: hi`. The text before the first online player's name is their prefix; if it has a keyword, they count as staff until you switch server. Lines where the name comes after a `:` are ignored, so a name mentioned in someone else's message doesn't count.
+- **Hidden From Tab Signal** (new, on): a player entity you can see with no tab-list entry (a common vanish sign). Version-2 UUIDs (Citizens NPCs) are skipped.
+- The keyword check now also reads the team name and the name tag text, and falls back to the entity's own team when there's no tab entry.
+- Permissions (LuckPerms `/ban`, `/vanish`) can't be detected: servers don't send other players' permissions. Fully vanished players aren't sent at all; invisible ones still never get the outline.
+- Checked in game on my own player with `-PdevStaffSelf=1` (which now runs the real staff check) and the gamemode signal off: no signal gave no outline, an `[Admin]` team prefix gave an outline, and a `[Mod]` chat line gave an outline. Hidden From Tab could only be checked by logic (singleplayer always lists you).
+- Screenshots: `files/v2-staff-signal-team.png`, `files/v2-staff-signal-chat.png`.
+
 ## 2026-12-14 — Staff Alert: red outline on staff #phase8
 - New **Outline Staff** setting in Staff Alert (on by default), with Outline Color (default red) and Outline Width (default 0.05). Every loaded player the signals flag gets a red outline, refreshed with the 5-tick scan.
 - It reuses the Chams inverted-hull outline (`render/ChamsRenderer.staffOutline`), so it is depth-tested: walls hide it, as checked with a stone wall in front of the player. It works whether or not Chams is on.

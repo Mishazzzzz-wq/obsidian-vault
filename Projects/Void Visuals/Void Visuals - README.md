@@ -113,6 +113,14 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
     - your own staff list (add names, import from the clipboard, or add nearby Creative/Spectator players).
   - It alerts within a radius (8–128 blocks, default 32), or optionally as soon as they come into view. There is a cooldown per player.
   - The alert is a screen-edge flash plus a banner with their head, name and distance. Options: color and intensity, duration, sound and volume, banner position, and a chat line only you see.
+  - **What counts as staff.** Only information the server already sends you is used:
+    - rank text in the tab list, team prefix, suffix or team name, or the name tag (LuckPerms ranks usually show up here);
+    - **Chat Rank Signal**: the prefix in front of a player's name in chat, e.g. `[Admin] Steve: hi`;
+    - **Hidden From Tab Signal**: a player you can see who isn't in the tab list, a common vanish sign (Citizens-style NPCs are skipped);
+    - Creative or Spectator gamemode;
+    - your own staff list.
+  - It can't read permissions such as LuckPerms `/ban` or `/vanish`: servers never send other players' permissions to your client.
+  - A fully vanished player isn't sent to your client at all, so nothing can show them; invisible players never get the outline.
   - **Outline Staff** (on by default): a red outline around players it flags, in a color and width you choose. It is depth-tested like Chams, so walls hide it: it never shows anyone through walls.
   - Keywords and the staff list are kept per server in `config/voidvisuals/staff_alert.json`. It only uses what the client already receives.
 - **Nameswitch**: type a username to wear that player's skin and cape (looked up from Mojang and
