@@ -12,6 +12,7 @@ tags: [voidvisuals, changelog]
 - Dev: `-PdevStaffSelf=1` outlines your own player so the look can be checked without other players.
 - This was also the first in-game check of the Chams outline path, which works.
 - Screenshots: `files/v2-staff-outline.png`, `files/v2-staff-outline-wall.png`.
+- Commit: `f342277`.
 
 ## 2026-12-14 — Phase 8C: Lightweight pass #phase8
 - Profiling: `perf/Perf.java` with **Settings → Debug Overlay**. The overlay shows FPS, frame time, the mod's total time and the top labels: each module's tick and event listeners, plus the Post FX, Custom Sky and Menu UI hooks. The probes cost nothing while the overlay is off.
