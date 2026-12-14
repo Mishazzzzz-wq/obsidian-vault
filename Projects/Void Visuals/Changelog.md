@@ -28,7 +28,7 @@ tags: [voidvisuals, changelog]
   - A hue tint on a zip works.
   - A zip added while the game runs appears with its thumbnail.
 - Screenshots: `files/v2-packs.png`, `files/v2-packs-weapons-hotbar.png`, `files/v2-packs-weapon-settings.png`.
-- Commit: `PENDING`.
+- Commit: `d2b9cec`.
 
 ## 2026-12-14 — Phase 4: Nameswitch #phase4
 - New `nameswitch` package: `SkinFetcher` looks names up with the Mojang API (`api.mojang.com` → `sessionserver.mojang.com` textures → PNGs) on Java's async HTTP client; `Nameswitch` caches profiles and PNGs in `config/voidvisuals/nameswitch/cache/`, keeps history (24) and favorites in `config/voidvisuals/nameswitch.json`, and restores the last choice on start.
