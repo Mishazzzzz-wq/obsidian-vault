@@ -44,6 +44,7 @@ public final class VoidVisuals {
         WorldRenderHub.init();
         dev.voidvisuals.character.CharacterRenderer.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> dev.voidvisuals.nameswitch.Nameswitch.get().tick());
+        ClientTickEvents.END_CLIENT_TICK.register(client -> dev.voidvisuals.packs.Packs.get().tick());
         CombatTracker.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world != null) {
@@ -115,6 +116,13 @@ public final class VoidVisuals {
         if (emote != null) {
             dev.voidvisuals.cosmetic.Emotes.play(dev.voidvisuals.cosmetic.Emotes.Emote.valueOf(emote));
         }
+        String give = System.getProperty("voidvisuals.devGive");
+        if (give != null && client.player != null) {
+            // Dev only: put items in the hotbar for texture screenshots.
+            for (String item : give.split(",")) {
+                client.player.networkHandler.sendChatCommand("give @s " + item.trim());
+            }
+        }
         if (section.equals("FIRST")) {
             // Dev only: first-person view (for the character arm).
             client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
@@ -143,6 +151,12 @@ public final class VoidVisuals {
             dev.voidvisuals.character.CharacterModel c = dev.voidvisuals.character.Characters.get().byId(sub);
             if (c != null) {
                 screen.navigate(new dev.voidvisuals.ui.page.CharacterSettingsPage(screen, c));
+            }
+            for (dev.voidvisuals.packs.Packs.Entry e : dev.voidvisuals.packs.Packs.get().list()) {
+                if (e.id.endsWith(sub)) {
+                    screen.navigate(new dev.voidvisuals.ui.page.PackSettingsPage(screen, e));
+                    break;
+                }
             }
         }
         LOGGER.info("Opened menu for dev screenshot: {}", section);

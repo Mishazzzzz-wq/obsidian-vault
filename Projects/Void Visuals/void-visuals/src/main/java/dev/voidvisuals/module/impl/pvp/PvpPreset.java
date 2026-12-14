@@ -17,11 +17,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One-click PvP preset for diamond SMP play. Turning it on snapshots every setting it is about to
+ * One-click PvP preset (shown on the Packs page). Turning it on snapshots every setting it is about to
  * touch, then applies the preset; turning it off restores the snapshot exactly. The "Changes" row
  * lists what it does before you enable it.
  */
-public final class DiamondSmpPack extends Module {
+public final class PvpPreset extends Module {
     private record Change(String module, Map<String, JsonElement> values, String summary) {
     }
 
@@ -36,16 +36,16 @@ public final class DiamondSmpPack extends Module {
             change("Custom Crosshair", "Custom Crosshair on: Plus Dot with hit marker", "Style", "Plus Dot", "Hit Indicator", true),
             change("Damage Tint", "Damage Tint on: hurt flash and low HP vignette", "Hurt Flash", true, "Low HP Vignette", true));
 
-    private final ActionSetting preview = addSetting(new ActionSetting("Changes", "What enabling this pack does",
+    private final ActionSetting preview = addSetting(new ActionSetting("Changes", "What enabling the preset does",
             CHANGES.stream().map(Change::summary).toList(), "Show", this::showChange));
-    private final ActionSetting undo = addSetting(new ActionSetting("Undo", "Restore everything this pack changed", "Undo",
+    private final ActionSetting undo = addSetting(new ActionSetting("Undo", "Restore everything the preset changed", "Undo",
             () -> setEnabled(false)));
     /** JSON snapshot of the touched modules before the pack was applied; empty when not applied. */
     private final TextSetting snapshot = addSetting(new TextSetting("Snapshot", "Saved state for undo", "", 1 << 16)
             .visibleWhen(() -> false));
 
-    public DiamondSmpPack() {
-        super("Diamond SMP Pack", "One-click PvP preset; turn off to undo", Category.PVP);
+    public PvpPreset() {
+        super("PvP Preset", "One-click PvP preset; turn off to undo", Category.PACKS);
     }
 
     private static Change change(String module, String summary, Object... pairs) {
@@ -117,7 +117,7 @@ public final class DiamondSmpPack extends Module {
             m.setEnabled(true);
             applied++;
         }
-        Notifications.push("Diamond SMP Pack applied: " + applied + " modules. Turn it off to undo.");
+        Notifications.push("PvP Preset applied: " + applied + " modules. Turn it off to undo.");
     }
 
     @Override
@@ -146,9 +146,9 @@ public final class DiamondSmpPack extends Module {
                     m.setEnabled(data.get("enabled").getAsBoolean());
                 }
             }
-            Notifications.push("Diamond SMP Pack undone.");
+            Notifications.push("PvP Preset undone.");
         } catch (RuntimeException e) {
-            VoidVisuals.LOGGER.warn("Diamond SMP Pack snapshot was unreadable; nothing restored", e);
+            VoidVisuals.LOGGER.warn("PvP Preset snapshot was unreadable; nothing restored", e);
         }
         snapshot.set("");
     }

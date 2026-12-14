@@ -5,7 +5,7 @@ import dev.voidvisuals.module.impl.pvp.ClearView;
 import dev.voidvisuals.module.impl.pvp.CrystalVisuals;
 import dev.voidvisuals.module.impl.pvp.CustomCrosshair;
 import dev.voidvisuals.module.impl.pvp.DamageTint;
-import dev.voidvisuals.module.impl.pvp.DiamondSmpPack;
+import dev.voidvisuals.module.impl.pvp.PvpPreset;
 import dev.voidvisuals.module.impl.pvp.HitColor;
 import dev.voidvisuals.module.impl.pvp.LowFire;
 import dev.voidvisuals.module.impl.pvp.LowShield;
@@ -53,7 +53,7 @@ public final class Modules {
     public static final CrystalVisuals CRYSTAL_VISUALS = new CrystalVisuals();
     public static final CustomCrosshair CROSSHAIR = new CustomCrosshair();
     public static final DamageTint DAMAGE_TINT = new DamageTint();
-    public static final DiamondSmpPack DIAMOND_SMP = new DiamondSmpPack();
+    public static final PvpPreset PVP_PRESET = new PvpPreset();
 
     private Modules() {
     }
@@ -63,6 +63,6 @@ public final class Modules {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                DIAMOND_SMP, CROSSHAIR, DAMAGE_TINT);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT);
     }
 }

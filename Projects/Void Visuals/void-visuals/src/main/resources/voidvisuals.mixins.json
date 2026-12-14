@@ -20,6 +20,7 @@
     "LivingEntityMixin",
     "LivingEntityRenderStateMixin",
     "LivingEntityRendererMixin",
+    "MinecraftClientMixin",
     "OverlayTextureAccessor",
     "ParticleManagerMixin",
     "PlayerEntityModelMixin",

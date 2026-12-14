@@ -43,6 +43,9 @@ loom {
             if (project.hasProperty("devYaw")) {
                 vmArg "-Dvoidvisuals.devPreviewYaw=${project.property("devYaw")}"
             }
+            if (project.hasProperty("devGive")) {
+                vmArg "-Dvoidvisuals.devGive=${project.property("devGive")}"
+            }
             if (project.hasProperty("devWorld")) {
                 vmArg "-Dvoidvisuals.devWorld=true"
             }

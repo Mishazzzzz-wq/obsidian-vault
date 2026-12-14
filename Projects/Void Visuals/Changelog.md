@@ -5,6 +5,31 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Phase 5: Packs #phase5
+- New `packs` package. Built-in packs are generated at load time from the game's own textures: no art from other creators is shipped.
+  - Themes: Neon Pop, Monochrome, Pastel, Void, Ice and Inferno (`packs/BuiltinPacks.java`). They recolor weapons, armor, particles, glint, the end crystal, the shield and the hotbar; recoloring blocks is optional.
+  - PvP tweaks on by default, done with textures: swords at 80%, a smaller totem, smaller hit particles and a glass hotbar (`packs/Recipes.java`).
+  - Weapon Colors: per-weapon color for the sword, axe, mace, spear, totem, shield and crystal; wooden handles keep their color.
+  - SpearMace: outlined spear, mace, sword and axe silhouettes, and brighter wind-charge, gust and sweep particles.
+- Image pipeline: `packs/Img.java` (shrink per frame, outline, glass), `packs/Grade.java` (gradient map, saturation up to 5×, hue, pale) and `packs/Png.java` (encoder).
+- `packs/RecolorPack.java` serves recolored textures as a normal resource pack and caches them.
+- `packs/LowerStack.java` makes built-in packs recolor whatever the packs below them provide, so effects chain: for example, SpearMace outlines on top of Weapon Colors, or a theme on top of an imported zip.
+- Importer (`packs/Packs.java`):
+  - Zips go in `config/voidvisuals/packs/`. Each pack shows its `pack.png` thumbnail and description.
+  - Packs can be enabled, disabled and reordered, and they stack with the top one winning. The folder is polled every 2 s, so dropped zips appear and reload without a restart.
+  - Packs are registered with the game's pack manager (`mixin/MinecraftClientMixin.java`), so the vanilla pack screen sees them too. Order and per-pack settings are saved in `config/voidvisuals/packs.json`.
+- Tinter on any pack: Vibrant (2×, 3.5× or 5×), Pale and Very Pale presets, plus Saturation, Hue Shift and White Lift sliders (`ui/page/PackSettingsPage.java`). Changes regenerate the pack shortly after you stop dragging.
+- Packs page (`ui/page/PacksPage.java`): a list with thumbnails, toggles, up/down arrows and settings.
+- The v1 "Diamond SMP Pack" module became the **PvP Preset** row at the top of the Packs page (`module/impl/pvp/PvpPreset.java`). It is no longer in the PvP module list.
+- Dev: `-PdevGive=item,item` gives items for texture screenshots, and `-PdevMenu=PACKS:<pack>` opens a pack's settings page.
+- Checked in game with generated test zips:
+  - Neon Pop recolors.
+  - Weapon Colors and SpearMace stack.
+  - A hue tint on a zip works.
+  - A zip added while the game runs appears with its thumbnail.
+- Screenshots: `files/v2-packs.png`, `files/v2-packs-weapons-hotbar.png`, `files/v2-packs-weapon-settings.png`.
+- Commit: `PENDING`.
+
 ## 2026-12-14 — Phase 4: Nameswitch #phase4
 - New `nameswitch` package: `SkinFetcher` looks names up with the Mojang API (`api.mojang.com` → `sessionserver.mojang.com` textures → PNGs) on Java's async HTTP client; `Nameswitch` caches profiles and PNGs in `config/voidvisuals/nameswitch/cache/`, keeps history (24) and favorites in `config/voidvisuals/nameswitch.json`, and restores the last choice on start.
 - Errors: invalid name, not found, rate limit (exponential backoff from 30 s to 10 min, uses the saved skin meanwhile), offline (uses the saved skin). Cached skins are reused for 6 hours without a lookup.

@@ -16,3 +16,6 @@ tags: [voidvisuals, issues]
 - The first-person character arm follows the vanilla arm's pivot, so very differently shaped arms can sit off-center.
 - Nameswitch: a live lookup against Mojang hasn't been tested (the dev container blocks those hosts); only cached skins and the offline error were checked.
 - Nameswitch: other mods that read the skin from the network profile directly won't see the switched skin.
+- Packs: only tried with generated test zips, not real community packs. Very large packs with a tint generate every texture at reload, which can make that reload slow.
+- Packs: the PvP tweaks shrink the sword and totem textures, which also makes them look smaller in the inventory; the v1 module tweaks (Item View, Totem Pop) are the per-hand alternative.
+- Packs: reordering in the vanilla pack screen is allowed, but our page puts Void Visuals packs back on top in its own order the next time you change something there.

@@ -17,7 +17,7 @@ public enum Section {
     VISUALS("Visuals", Icons::eye, s -> new ModuleListPage(s, Category.VISUALS)),
     COSMETICS("Cosmetics", Icons::shirt, dev.voidvisuals.ui.page.CosmeticsPage::new),
     CHARACTERS("Characters", Icons::figure, dev.voidvisuals.ui.page.CharactersPage::new),
-    PACKS("Packs", Icons::layers, s -> PlaceholderPage.packs(s)),
+    PACKS("Packs", Icons::layers, dev.voidvisuals.ui.page.PacksPage::new),
     NAMESWITCH("Nameswitch", Icons::user, dev.voidvisuals.ui.page.NameswitchPage::new),
     PVP("PvP", Icons::sword, s -> new ModuleListPage(s, Category.PVP)),
     CONFIGS("Configs", Icons::sliders, ConfigsPage::new),
