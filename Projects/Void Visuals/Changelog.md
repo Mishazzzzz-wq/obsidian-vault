@@ -5,6 +5,25 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Phase 8A: Freecam #phase8
+- New Utility sidebar section and `Freecam` module (`module/impl/utility/Freecam.java`).
+  - The camera is a client-only `MarkerEntity`, never added to the world, set with `MinecraftClient.setCameraEntity`. Chunk culling (vanilla, and Sodium's) follows the camera with no extra hook.
+  - F4 toggles it (rebindable; handled in `input/KeyHandler.java`, so it also works with the card off). It never stays on across restarts.
+  - Settings: horizontal and vertical speed, scroll to change speed while flying, sprint to double it, smooth acceleration, show your own body, hide hand, hide HUD, an ON/OFF toast, a return key, and three tripods (save with Shift + key or from the settings row; loading freezes the camera until you move).
+  - Collision: always on in multiplayer, optional in singleplayer. The camera moves in 0.15-block steps against block collisions, so it can't tunnel.
+  - Turns off on death, dimension change or disconnect.
+- Input blocking:
+  - `mixin/FreecamInputMixin.java`: no movement input.
+  - `mixin/FreecamClientMixin.java`: no attack, use, break or pick; hotbar, drop, swap-hands, perspective and toolbar keys are drained.
+  - `mixin/FreecamMouseMixin.java`: mouse look goes to the camera; scroll changes speed.
+  - `mixin/FreecamRenderMixin.java` (hand) and `mixin/FreecamEntityRenderMixin.java` (own body) are in the optional render config.
+- Checked in game with simulated keys:
+  - Flew back, up and sideways while the player stayed by a glass wall.
+  - F4 restored the exact view with the "Freecam OFF" toast.
+  - With collision on, the camera stopped at the glass.
+- Screenshot: `files/v2-freecam.png`.
+- Commit: `PENDING`.
+
 ## 2026-12-14 — Phase 7: Final pass, v2.0.0 #phase7
 - Performance audit:
   - Particles, shockwaves and ambient particles already used fixed pools, and events skip disabled modules.

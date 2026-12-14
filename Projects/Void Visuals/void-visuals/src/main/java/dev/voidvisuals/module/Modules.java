@@ -6,6 +6,7 @@ import dev.voidvisuals.module.impl.pvp.CrystalVisuals;
 import dev.voidvisuals.module.impl.pvp.CustomCrosshair;
 import dev.voidvisuals.module.impl.pvp.DamageTint;
 import dev.voidvisuals.module.impl.pvp.PvpPreset;
+import dev.voidvisuals.module.impl.utility.Freecam;
 import dev.voidvisuals.module.impl.pvp.HitColor;
 import dev.voidvisuals.module.impl.pvp.LowFire;
 import dev.voidvisuals.module.impl.pvp.LowShield;
@@ -55,6 +56,8 @@ public final class Modules {
     public static final DamageTint DAMAGE_TINT = new DamageTint();
     public static final PvpPreset PVP_PRESET = new PvpPreset();
 
+    public static final Freecam FREECAM = new Freecam();
+
     private Modules() {
     }
 
@@ -63,6 +66,6 @@ public final class Modules {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM);
     }
 }

@@ -30,6 +30,8 @@ Void Visuals is built so nothing in it can be used as an unfair advantage:
   (and to rain splashes and sounds). Client-side gameplay checks, such as trident riptide
   prediction, still see the server's real weather and time.
 - **Swing speed is animation only.** The swing packet is sent on every swing exactly as in vanilla.
+- **Freecam collides with blocks in multiplayer** (it can't pass through walls), and your real
+  player sends nothing while it's on.
 - **Cosmetics, characters and Nameswitch are local.** Only you see them; your real skin and name
   stay the same for everyone else, and nothing about them is sent to the server.
 - **Pack PvP tweaks are textures only** (shorter sword sprites, small totem, cleaner hit particles).
@@ -70,6 +72,9 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 |---|---|
 | **Right Shift** | Open or close the menu (Settings → Menu Key) |
 | **B** (hold) | Emote wheel (Cosmetics module → Emote Wheel Key) |
+| **F4** | Freecam on/off (Utility → Freecam → Toggle Key) |
+| Scroll (in freecam) | Freecam speed |
+| Unbound by default | Freecam: return camera to player, tripods 1–3 (Shift + key saves) |
 | **Ctrl+F** in the menu | Search |
 | **Backspace** in the menu | Back |
 | Any key you set | Load a saved config (Configs page, per config) |
@@ -94,6 +99,13 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
     or shift its hue.
   - The **PvP Preset** row applies the PvP module tweaks in one click and undoes them when you turn
     it off.
+- **Utility → Freecam**: fly the camera while your player stays where it is.
+  - The camera is a client-only entity, never added to the world or sent to the server.
+  - While it's on, your real player gets no movement, attacks, item use, block breaking, picking, dropping or slot changes.
+  - Settings: horizontal and vertical speed (scroll to change it while flying), smooth acceleration, show your own body, hide hand or HUD, a return key, three tripod slots and an ON/OFF toast.
+  - It turns off on death, dimension change or disconnect.
+  - In multiplayer the camera always collides with blocks, so it can't be used to look through walls. In singleplayer, collision is optional.
+  - Own implementation; no code from other freecam mods.
 - **Nameswitch**: type a username to wear that player's skin and cape (looked up from Mojang and
   cached). History, favorites, and an optional local nametag.
 - **Visuals / PvP**: searchable module cards. Click a card to open its settings. Every module has

@@ -35,7 +35,12 @@ public final class KeyHandler {
                 break;
             }
         }
+        if (client.world != null && key == dev.voidvisuals.module.Modules.FREECAM.toggleKey.get()) {
+            dev.voidvisuals.module.Modules.FREECAM.toggle();
+            return true;
+        }
         if (client.world != null) {
+            dev.voidvisuals.module.Modules.FREECAM.key(key);
             VoidVisuals.modules().onKey(key);
         }
         return false;

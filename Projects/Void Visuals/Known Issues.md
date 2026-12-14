@@ -20,3 +20,6 @@ tags: [voidvisuals, issues]
 - Packs: the PvP tweaks shrink the sword and totem textures, which also makes them look smaller in the inventory; the v1 module tweaks (Item View, Totem Pop) are the per-hand alternative.
 - Packs: reordering in the vanilla pack screen is allowed, but our page puts Void Visuals packs back on top in its own order the next time you change something there.
 - Sodium and Iris haven't been run with Void Visuals: Modrinth isn't reachable from the dev container. The render hooks are optional so a clash shouldn't crash, but an effect could silently be off; check the log for "did not hook".
+- Freecam: vanilla only draws the hotbar and hearts for a player camera, so they disappear while flying even with Hide HUD off.
+- Freecam: multiplayer collision was checked in singleplayer with the collision option on, not on a real server.
+- Freecam with Sodium/Iris is untested (they can't be downloaded here). Culling follows the camera entity, so it should work.

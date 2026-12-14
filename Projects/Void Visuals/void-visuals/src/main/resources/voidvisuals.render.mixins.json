@@ -12,7 +12,9 @@
     "WorldRendererMixin",
     "ParticleManagerMixin",
     "InGameOverlayRendererMixin",
-    "HeldItemRendererMixin"
+    "HeldItemRendererMixin",
+    "FreecamRenderMixin",
+    "FreecamEntityRenderMixin"
   ],
   "injectors": {
     "defaultRequire": 0

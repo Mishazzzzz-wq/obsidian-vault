@@ -20,3 +20,5 @@ tags: [voidvisuals, decisions]
 - **Our packs are normal resource-pack profiles** (ids start with `voidvisuals/`), added to the client's pack manager. The game's own options keep which packs are enabled; `packs.json` keeps their order and settings. This means the vanilla pack screen and our page agree.
 - **Render hooks are optional, everything else is required.** Hooks into classes that Sodium and Iris also change live in a second mixin config with `defaultRequire: 0`, so a clash turns off one effect instead of crashing the game. Hooks on our own features (menu, packs, skins, characters) stay required, so a broken mapping fails loudly in development.
 - **v2 ships as 2.0.0** next to the v1 jar in `files/`, so the old download link keeps working.
+- **Freecam is a camera entity, not a moved player.** The real player stays put and gets no input, so nothing about it changes for the server. Collision is forced on in multiplayer so freecam can't be used to look through walls, which keeps the fair-play rule.
+- **Freecam is our own code.** No code was taken from the Freecam mod on Modrinth, so no `LICENSE-THIRDPARTY` entry is needed.

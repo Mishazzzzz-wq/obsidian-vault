@@ -20,6 +20,7 @@ public enum Section {
     PACKS("Packs", Icons::layers, dev.voidvisuals.ui.page.PacksPage::new),
     NAMESWITCH("Nameswitch", Icons::user, dev.voidvisuals.ui.page.NameswitchPage::new),
     PVP("PvP", Icons::sword, s -> new ModuleListPage(s, Category.PVP)),
+    UTILITY("Utility", Icons::crosshair, s -> new ModuleListPage(s, Category.UTILITY)),
     CONFIGS("Configs", Icons::sliders, ConfigsPage::new),
     SETTINGS("Settings", Icons::gear, SettingsPage::new);
 
