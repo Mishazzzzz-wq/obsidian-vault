@@ -19,7 +19,7 @@ public final class ScrollView {
     private final Animation barAlpha = new Animation(0f, 220f, Easing.EASE_OUT_QUAD);
     private float content;
     private float viewport;
-    private long lastFrame = System.nanoTime();
+    private long lastFrame = dev.voidvisuals.ui.anim.UiClock.nanoTime();
     private long lastActivity;
 
     public void setSizes(float contentHeight, float viewportHeight) {
@@ -58,7 +58,7 @@ public final class ScrollView {
 
     /** Advances the smoothing; call once per frame before reading {@link #offset()}. */
     public void update() {
-        long now = System.nanoTime();
+        long now = dev.voidvisuals.ui.anim.UiClock.nanoTime();
         float dt = Math.min(0.1f, (now - lastFrame) / 1_000_000_000f);
         lastFrame = now;
         offset.update(dt);

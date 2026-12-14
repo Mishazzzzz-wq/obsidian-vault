@@ -22,7 +22,7 @@ public final class CosmeticRenderer {
     private static double petY;
     private static double petZ;
     private static float petYaw;
-    private static long lastNanos = System.nanoTime();
+    private static long lastNanos = dev.voidvisuals.ui.anim.UiClock.nanoTime();
 
     private CosmeticRenderer() {
     }
@@ -31,7 +31,7 @@ public final class CosmeticRenderer {
     public static void renderWorld(WorldDraw draw) {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
-        long now = System.nanoTime();
+        long now = dev.voidvisuals.ui.anim.UiClock.nanoTime();
         float dt = Math.min(0.1f, (now - lastNanos) / 1e9f);
         lastNanos = now;
         if (player == null || player.isInvisible()) {

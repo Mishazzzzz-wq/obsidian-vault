@@ -24,7 +24,7 @@ public final class SliderControl extends Widget {
     private final Animation hover = new Animation(0f, 120f, Easing.EASE_OUT_QUAD);
     private final Animation grab = new Animation(0f, 120f, Easing.EASE_OUT_CUBIC);
     private boolean dragging;
-    private long lastFrame = System.nanoTime();
+    private long lastFrame = dev.voidvisuals.ui.anim.UiClock.nanoTime();
 
     public SliderControl(NumberSetting setting) {
         this.setting = setting;
@@ -43,7 +43,7 @@ public final class SliderControl extends Widget {
 
     @Override
     public void render(DrawContext ctx, float mouseX, float mouseY, float delta) {
-        long now = System.nanoTime();
+        long now = dev.voidvisuals.ui.anim.UiClock.nanoTime();
         float dt = Math.min(0.1f, (now - lastFrame) / 1_000_000_000f);
         lastFrame = now;
         position.setTarget(setting.fraction());

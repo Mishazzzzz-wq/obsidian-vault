@@ -27,3 +27,4 @@ tags: [voidvisuals, decisions]
 - **Off means off:** the event bus resolves each listener's owning module once (the subscribing class, found at subscribe time) and skips it while the module is disabled, instead of every listener checking for itself.
 - **Pack disk cache** keys on a hash of the recipe and the source image bytes, so changing a pack below or a setting makes a new entry instead of serving a stale image.
 - **Font subset:** Latin, Greek, Cyrillic, IPA, punctuation and symbols, without shaping tables (Minecraft's TTF loader doesn't shape). Anything else falls back to the Minecraft font.
+- **Showcase footage is recorded in slow motion.** The container renders in software at about 10–12 fps, so a dev-only time scale slows the UI clock and `/tick rate` slows the world by the same factor; the recording is sped back up afterwards. The video wears an original mascot skin rather than a copyrighted character.

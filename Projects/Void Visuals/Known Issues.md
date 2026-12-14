@@ -30,3 +30,4 @@ tags: [voidvisuals, issues]
 - Freecam multiplayer collision and Staff Alert detection weren't tested on a real server.
 - Staff Alert can't see permissions (LuckPerms `/ban`, `/vanish`) or fully vanished players; it relies on ranks shown in tab, name tags or chat. Hidden From Tab can flag NPC plugins that don't use version-2 UUIDs; turn that signal off on such servers.
 - Spotify: real linking and live now-playing weren't tested (Spotify hosts are blocked in the dev container). Only the demo track and the JSON parsing were checked.
+- Cosmetics preview: zooming out (scroll on the preview) shrinks the player body but leaves the cosmetics misplaced, e.g. the crown at the waist (`ui/widget/PlayerPreview.java`; the GUI entity renderer and the cosmetic mesh use different pivots when zoom != 1). Zoom 1 is correct. Found while recording the showcase; not fixed yet.

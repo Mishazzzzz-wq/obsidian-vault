@@ -6,6 +6,7 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
+- Fix the cosmetics preview zoom: cosmetics are misplaced when the preview is zoomed (see [[Known Issues]]).
 - Test the Spotify module with a real account: link, live song, cover, and keys with Premium.
 - All phases (1–8) are done. The jar is `files/void-visuals-2.0.0.jar`.
 - Test on a real PC with a GPU: re-run the [[Performance]] checks there (Debug Overlay, Post Effects Quality Low vs High, Potato Mode).

@@ -52,6 +52,9 @@ loom {
             if (project.hasProperty("devBench")) {
                 vmArg "-Dvoidvisuals.devBench=true"
             }
+            if (project.hasProperty("devTimeScale")) {
+                vmArg "-Dvoidvisuals.devTimeScale=${project.property("devTimeScale")}"
+            }
             if (project.hasProperty("devSpotifyMock")) {
                 vmArg "-Dvoidvisuals.devSpotifyMock=true"
             }

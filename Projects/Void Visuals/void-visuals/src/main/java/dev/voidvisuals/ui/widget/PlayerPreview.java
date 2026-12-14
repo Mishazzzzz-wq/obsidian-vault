@@ -35,7 +35,7 @@ public final class PlayerPreview extends Widget {
     private boolean dragging;
     private float lastDragX;
     private long lastInput;
-    private long lastFrame = System.nanoTime();
+    private long lastFrame = dev.voidvisuals.ui.anim.UiClock.nanoTime();
     private final Vector2f tmp = new Vector2f();
     /** When set and not the active character, the preview shows this character instead of you. */
     private CharacterModel focus;
@@ -47,7 +47,7 @@ public final class PlayerPreview extends Widget {
 
     @Override
     public void render(DrawContext ctx, float mouseX, float mouseY, float delta) {
-        long now = System.nanoTime();
+        long now = dev.voidvisuals.ui.anim.UiClock.nanoTime();
         float dt = Math.min(0.1f, (now - lastFrame) / 1e9f);
         lastFrame = now;
         String devYaw = System.getProperty("voidvisuals.devPreviewYaw");

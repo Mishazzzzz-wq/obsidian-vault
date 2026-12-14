@@ -34,7 +34,7 @@ public final class Emotes {
 
     public static void play(Emote emote) {
         current = emote;
-        startNanos = System.nanoTime();
+        startNanos = dev.voidvisuals.ui.anim.UiClock.nanoTime();
     }
 
     public static void stop() {
@@ -46,7 +46,7 @@ public final class Emotes {
     }
 
     private static float elapsed() {
-        return (System.nanoTime() - startNanos) / 1e9f;
+        return (dev.voidvisuals.ui.anim.UiClock.nanoTime() - startNanos) / 1e9f;
     }
 
     /** Called each client tick: timed emotes end, and sitting ends when you move. */
