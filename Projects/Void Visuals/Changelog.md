@@ -12,6 +12,7 @@ tags: [voidvisuals, changelog]
 - Permissions (LuckPerms `/ban`, `/vanish`) can't be detected: servers don't send other players' permissions. Fully vanished players aren't sent at all; invisible ones still never get the outline.
 - Checked in game on my own player with `-PdevStaffSelf=1` (which now runs the real staff check) and the gamemode signal off: no signal gave no outline, an `[Admin]` team prefix gave an outline, and a `[Mod]` chat line gave an outline. Hidden From Tab could only be checked by logic (singleplayer always lists you).
 - Screenshots: `files/v2-staff-signal-team.png`, `files/v2-staff-signal-chat.png`.
+- Commit: `28743de`.
 
 ## 2026-12-14 — Staff Alert: red outline on staff #phase8
 - New **Outline Staff** setting in Staff Alert (on by default), with Outline Color (default red) and Outline Width (default 0.05). Every loaded player the signals flag gets a red outline, refreshed with the 5-tick scan.
