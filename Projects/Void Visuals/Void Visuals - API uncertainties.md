@@ -71,3 +71,9 @@ These are the places most likely to break on another Yarn build, a hotfix, or al
   - Diamond SMP Pack apply and undo, which restores exact values.
 
 Back to [[Void Visuals]].
+
+## Studio update (2026-12-14)
+- **Armor Studio**: Tint / Glass / Glow / Rainbow / Hidden, color, strength, opacity, shine. Own armor only.
+- **Item Studio**: same styles for own held items (first + third person).
+- **Lightning Sky**: purple (or custom) bolts at night, frequency/size/brightness.
+- 27 modules total. Visual only, local only.
