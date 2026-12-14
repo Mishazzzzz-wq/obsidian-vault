@@ -17,7 +17,7 @@ tags: [voidvisuals, changelog]
   - Checked that every hook still applies without them (sky screenshot, no warnings in the log).
 - README: v2 features, a keybind table, every config file and drop-in folder (`capes/`, `characters/`, `packs/`), build steps. Synced to [[Void Visuals - README]].
 - Version is now 2.0.0. Jar: `void-visuals/build/libs/void-visuals-2.0.0.jar`, copied to `files/void-visuals-2.0.0.jar`.
-- Commit: `PENDING`.
+- Commit: `467aed4`.
 
 ## 2026-12-14 — Phase 6: v1 modules #phase6
 - Every v1 module is still registered, saved in `modules.json` and reachable:
