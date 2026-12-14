@@ -20,7 +20,7 @@ tags: [voidvisuals, changelog]
   - Low Fire, compared against a run with it off: on, the flame overlay is mostly gone; off, the full flame shows.
   - The PvP list now has 9 modules, with the old Diamond SMP preset moved to the Packs page.
 - Screenshots: `files/v2-phase6-galaxy-sky.png`, `files/v2-phase6-lowhp-lowfire.png`.
-- Commit: `PENDING`.
+- Commit: `bec689e`.
 
 ## 2026-12-14 — Phase 5: Packs #phase5
 - New `packs` package. Built-in packs are generated at load time from the game's own textures: no art from other creators is shipped.
