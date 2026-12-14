@@ -21,7 +21,7 @@ tags: [voidvisuals, changelog]
 - Dev: `-PdevStaffTest=1` shows a test alert. There's also a Test button in the settings.
 - Checked in game with the test alert (flash, banner, head, chat line). Real detection needs other players, so it was only checked by logic, including a small keyword-matching test.
 - Screenshot: `files/v2-staff-alert.png`.
-- Commit: `PENDING`.
+- Commit: `0bfbca1`.
 
 ## 2026-12-14 — Phase 8A: Freecam #phase8
 - New Utility sidebar section and `Freecam` module (`module/impl/utility/Freecam.java`).
