@@ -53,7 +53,19 @@ public final class PostFx {
     }
 
     /** Effects that need world depth. Called just before vanilla clears depth for the hand. */
+    private static final int PERF_POST = dev.voidvisuals.perf.Perf.id("Post FX");
+    private static final int PERF_SKY = dev.voidvisuals.perf.Perf.id("Custom Sky");
+
     public static void worldStage() {
+        long perf = dev.voidvisuals.perf.Perf.start();
+        try {
+            worldStageImpl();
+        } finally {
+            dev.voidvisuals.perf.Perf.end(PERF_POST, perf);
+        }
+    }
+
+    private static void worldStageImpl() {
         if (Compat.shaderPackActive()) {
             return;
         }
@@ -99,6 +111,15 @@ public final class PostFx {
 
     /** Grade and vignettes that belong under the HUD. Called just before the GUI is drawn. */
     public static void beforeGui() {
+        long perf = dev.voidvisuals.perf.Perf.start();
+        try {
+            beforeGuiImpl();
+        } finally {
+            dev.voidvisuals.perf.Perf.end(PERF_POST, perf);
+        }
+    }
+
+    private static void beforeGuiImpl() {
         if (!FrameState.worldFrame || Compat.shaderPackActive()) {
             return;
         }
@@ -173,6 +194,15 @@ public final class PostFx {
 
     /** Ping-pong separable blur on HALF_A (result ends in HALF_A). */
     private static void blur(float spread, int iterations) {
+        int q = dev.voidvisuals.VoidVisuals.config().ui().postQualityLevel();
+        if (q < 2 && iterations > 1) {
+            // Fewer passes with a wider spread give nearly the same softness.
+            spread *= (float) Math.sqrt(iterations);
+            iterations = 1;
+        }
+        if (q == 0) {
+            spread *= 0.5f;
+        }
         float tx = spread / HALF_A.width;
         float ty = spread / HALF_A.height;
         for (int i = 0; i < iterations; i++) {
@@ -231,6 +261,15 @@ public final class PostFx {
 
     /** Draws the custom sky (see {@code post/sky.fsh}) over the main framebuffer. */
     public static void drawSky(float[] params) {
+        long perf = dev.voidvisuals.perf.Perf.start();
+        try {
+            drawSkyImpl(params);
+        } finally {
+            dev.voidvisuals.perf.Perf.end(PERF_SKY, perf);
+        }
+    }
+
+    private static void drawSkyImpl(float[] params) {
         System.arraycopy(params, 0, P, 0, 32);
         Framebuffer fb = MinecraftClient.getInstance().getFramebuffer();
         GpuBuffer ubo = skyUbo();
@@ -280,6 +319,10 @@ public final class PostFx {
     private static void begin(Framebuffer fb) {
         uboCursor = 0;
         SCENE.ensure(fb.textureWidth, fb.textureHeight);
+        // Post Effects Quality: Low blurs at quarter resolution, Medium and High at half.
+        int div = dev.voidvisuals.VoidVisuals.config().ui().postQualityLevel() == 0 ? 4 : 2;
+        HALF_A.divisor = div;
+        HALF_B.divisor = div;
         HALF_A.ensure(fb.textureWidth, fb.textureHeight);
         HALF_B.ensure(fb.textureWidth, fb.textureHeight);
     }
@@ -287,7 +330,7 @@ public final class PostFx {
     /** An offscreen color image, recreated when the window size changes. */
     private static final class Target {
         private final String label;
-        private final int divisor;
+        int divisor;
         GpuTexture texture;
         GpuTextureView view;
         int width;

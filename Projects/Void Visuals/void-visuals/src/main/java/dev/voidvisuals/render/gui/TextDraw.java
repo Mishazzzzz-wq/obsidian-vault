@@ -38,10 +38,50 @@ public final class TextDraw {
         return OrderedText.styledForwardsVisitedString(text, style.style(oversample()));
     }
 
+    /** Width cache per (oversample, style); measuring walks every glyph, and menus re-measure the same labels each frame. */
+    @SuppressWarnings("unchecked")
+    private static final java.util.HashMap<String, Float>[][] WIDTHS =
+            new java.util.HashMap[FontStyle.MAX_OVERSAMPLE + 1][FontStyle.values().length];
+    @SuppressWarnings("unchecked")
+    private static final java.util.HashMap<String, Ellipsized>[][] ELLIPSIZED =
+            new java.util.HashMap[FontStyle.MAX_OVERSAMPLE + 1][FontStyle.values().length];
+    private static final int CACHE_LIMIT = 2048;
+
+    private record Ellipsized(float maxWidth, String result) {
+    }
+
+    /** Drops cached measurements, e.g. after a font reload. */
+    public static void clearCache() {
+        for (java.util.HashMap<String, Float>[] row : WIDTHS) {
+            java.util.Arrays.fill(row, null);
+        }
+        for (java.util.HashMap<String, Ellipsized>[] row : ELLIPSIZED) {
+            java.util.Arrays.fill(row, null);
+        }
+    }
+
     public static float width(String text, FontStyle style) {
         if (text.isEmpty()) {
             return 0f;
         }
+        int os = oversample();
+        java.util.HashMap<String, Float> map = WIDTHS[os][style.ordinal()];
+        if (map == null) {
+            map = WIDTHS[os][style.ordinal()] = new java.util.HashMap<>();
+        }
+        Float cached = map.get(text);
+        if (cached != null) {
+            return cached;
+        }
+        float w = measure(text, style);
+        if (map.size() >= CACHE_LIMIT) {
+            map.clear();
+        }
+        map.put(text, w);
+        return w;
+    }
+
+    private static float measure(String text, FontStyle style) {
         return renderer().getTextHandler().getWidth(ordered(text, style));
     }
 
@@ -77,12 +117,33 @@ public final class TextDraw {
         if (width(text, style) <= maxWidth) {
             return text;
         }
-        float ellipsis = width(ELLIPSIS, style);
-        int end = text.length();
-        while (end > 0 && width(text.substring(0, end), style) + ellipsis > maxWidth) {
-            end--;
+        int os = oversample();
+        java.util.HashMap<String, Ellipsized> map = ELLIPSIZED[os][style.ordinal()];
+        if (map == null) {
+            map = ELLIPSIZED[os][style.ordinal()] = new java.util.HashMap<>();
         }
-        return text.substring(0, end).stripTrailing() + ELLIPSIS;
+        Ellipsized cached = map.get(text);
+        if (cached != null && cached.maxWidth == maxWidth) {
+            return cached.result;
+        }
+        float ellipsis = width(ELLIPSIS, style);
+        // Binary search the longest prefix that fits; prefixes are measured directly so they don't fill the cache.
+        int lo = 0;
+        int hi = text.length();
+        while (lo < hi) {
+            int mid = (lo + hi + 1) >>> 1;
+            if (measure(text.substring(0, mid), style) + ellipsis <= maxWidth) {
+                lo = mid;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        String result = text.substring(0, lo).stripTrailing() + ELLIPSIS;
+        if (map.size() >= CACHE_LIMIT) {
+            map.clear();
+        }
+        map.put(text, new Ellipsized(maxWidth, result));
+        return result;
     }
 
     /**

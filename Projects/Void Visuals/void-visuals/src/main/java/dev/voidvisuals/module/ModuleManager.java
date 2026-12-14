@@ -45,9 +45,16 @@ public final class ModuleManager {
 
     /** Ticks every enabled module. Called from the client tick event. */
     public void tick() {
+        boolean timing = dev.voidvisuals.perf.Perf.on;
         for (Module m : modules) {
             if (m.isEnabled()) {
-                m.onTick();
+                if (timing) {
+                    long t = System.nanoTime();
+                    m.onTick();
+                    dev.voidvisuals.perf.Perf.end(dev.voidvisuals.perf.Perf.id(m.name()), t);
+                } else {
+                    m.onTick();
+                }
             }
         }
     }

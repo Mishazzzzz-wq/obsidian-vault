@@ -114,7 +114,14 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   "Reset to default".
 - **Configs**: save the current setup under a name, load it later, or copy it as a share code that
   others can paste in.
-- **Settings**: accent color, menu blur strength, animation speed, GUI scale and the menu key.
+- **Settings**: accent color, menu blur strength, animation speed, GUI scale and the menu key, plus
+  the performance options:
+  - **Potato Mode**: the lowest quality for every effect, keeping the look as close as possible.
+  - **Post Effects Quality** (Low / Medium / High): resolution and passes of the blur and bloom
+    (sky glow, fog blur). Low renders them at quarter resolution with a single pass.
+  - **Particle Density**: scales Ambient Particles and glow particles (25–100%).
+  - **Debug Overlay**: a top-left panel with FPS, frame time, and the time each module and render
+    hook takes per frame. It costs nothing while off.
 
 The menu font is **Inter** (SIL Open Font License, see `OFL-Inter.txt`), drawn as SDF text so it stays
 sharp at any GUI scale. Panels are SDF rounded rectangles drawn by a custom shader. The background
@@ -141,6 +148,7 @@ Folders you can drop files into (all under `config/voidvisuals/`):
 | `characters/` | `.bbmodel`, or `.geo.json` with its `.png`, for imported characters |
 | `packs/` | resource-pack `.zip` files |
 | `nameswitch/cache/` | cached skins (managed by the mod) |
+| `cache/packs/` | generated pack textures, reused on the next start; safe to delete, unused files are pruned after 14 days |
 
 The Characters and Packs pages each have an **Open folder** button.
 
@@ -181,6 +189,17 @@ All PvP modules are off by default.
 | 22 | Diamond SMP Pack | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
 | 23 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
 | 24 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
+
+## Performance
+
+- A module that is off costs nothing: its event listeners are skipped and its render hooks return
+  before doing any work.
+- Generated pack textures are cached on disk (`config/voidvisuals/cache/packs/`), so restarts with
+  the same packs skip most of the recoloring work.
+- The menu caches text widths, and the bundled fonts are subset to the scripts Minecraft can show
+  (Latin, Greek, Cyrillic, IPA, punctuation and symbols), which cut the jar from 1.46 MB to 1.03 MB.
+- If frames drop, turn on **Settings → Debug Overlay** to see which module costs time, then lower
+  **Post Effects Quality** or turn on **Potato Mode**.
 
 ## Compatibility
 

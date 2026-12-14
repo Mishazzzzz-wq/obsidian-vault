@@ -61,6 +61,7 @@ public final class VoidVisuals {
             config.tick(modules);
             dev.voidvisuals.cosmetic.Wardrobe.get().tick();
             dev.voidvisuals.cosmetic.Emotes.tick(client.player);
+            devBench(client);
             devOpenMenu(client);
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -76,12 +77,53 @@ public final class VoidVisuals {
             if (!(net.minecraft.client.MinecraftClient.getInstance().currentScreen instanceof dev.voidvisuals.ui.VVScreen)) {
                 Notifications.render(context);
             }
+            dev.voidvisuals.perf.Perf.frame();
+            dev.voidvisuals.perf.Perf.render(context);
         });
         LOGGER.info("Void Visuals initialized with {} modules", modules.all().size());
     }
 
     private static boolean devMenuOpened;
     private static boolean devWorldStarted;
+
+    private static boolean benchStartupLogged;
+    private static long benchStart = -1L;
+    private static int benchFrames;
+    private static long benchFpsSum;
+
+    /** Dev-only: with -Dvoidvisuals.devBench, logs startup time, then FPS and RAM in the world. */
+    private static void devBench(net.minecraft.client.MinecraftClient client) {
+        if (System.getProperty("voidvisuals.devBench") == null) {
+            return;
+        }
+        if (!benchStartupLogged && client.getOverlay() == null) {
+            benchStartupLogged = true;
+            long start = java.lang.management.ManagementFactory.getRuntimeMXBean().getStartTime();
+            LOGGER.info("VVBENCH startup_ms={} pack_work_ms={} generated={} disk_hits={}", System.currentTimeMillis() - start,
+                    dev.voidvisuals.packs.RecolorPack.WORK_NANOS.get() / 1_000_000, dev.voidvisuals.packs.RecolorPack.GENERATED.get(),
+                    dev.voidvisuals.packs.RecolorPack.DISK_HITS.get());
+        }
+        if (!devMenuOpened || client.player == null) {
+            return;
+        }
+        if (benchStart < 0) {
+            benchStart = System.currentTimeMillis();
+            return;
+        }
+        long t = System.currentTimeMillis() - benchStart;
+        // Warm up 8 s, then sample once per second for 20 s.
+        if (t > 8000 && t <= 28000 && client.player.age % 20 == 0) {
+            benchFrames++;
+            benchFpsSum += client.getCurrentFps();
+        }
+        if (t > 28000 && benchFrames > 0) {
+            Runtime rt = Runtime.getRuntime();
+            System.gc();
+            long used = (rt.totalMemory() - rt.freeMemory()) / (1024 * 1024);
+            LOGGER.info("VVBENCH fps_avg={} samples={} heap_used_mb={}", benchFpsSum / (double) benchFrames, benchFrames, used);
+            benchFrames = -1_000_000;
+        }
+    }
 
     /** Dev-only: with -Dvoidvisuals.devOpenMenu=SECTION the menu opens on the title screen once. */
     private static void devOpenMenu(net.minecraft.client.MinecraftClient client) {
@@ -190,6 +232,10 @@ public final class VoidVisuals {
         config.ui().lastSection = section;
         dev.voidvisuals.ui.VVScreen screen = new dev.voidvisuals.ui.VVScreen();
         client.setScreen(screen);
+        if (sub != null && section.equals("SETTINGS")) {
+            screen.navigate(new dev.voidvisuals.ui.page.SettingsPage(screen).focus(sub));
+            sub = null;
+        }
         if (sub != null) {
             dev.voidvisuals.character.CharacterModel c = dev.voidvisuals.character.Characters.get().byId(sub);
             if (c != null) {

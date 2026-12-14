@@ -80,7 +80,7 @@ public final class AmbientParticles extends Module {
         ticks++;
         Vec3d c = client.gameRenderer.getCamera().getCameraPos();
         float r = radius.get().floatValue();
-        int target = amount.get().intValue();
+        int target = (int) (amount.get().intValue() * dev.voidvisuals.VoidVisuals.config().ui().particleShare());
         while (active < target) {
             spawn(active++, c, r, false);
         }

@@ -26,15 +26,38 @@ public final class UiSettings {
     public final KeybindSetting menuKey = new KeybindSetting("Menu Key",
             "Opens this menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
 
+    // Performance.
+    public final dev.voidvisuals.setting.BooleanSetting potato = new dev.voidvisuals.setting.BooleanSetting("Potato Mode",
+            "Lowest quality for every effect; the look stays as close as possible", false);
+    public final dev.voidvisuals.setting.ModeSetting postQuality = new dev.voidvisuals.setting.ModeSetting("Post Effects Quality",
+            "Blur and bloom resolution (sky glow, fog blur, Vibrant bloom)", "High", List.of("Low", "Medium", "High"));
+    public final NumberSetting particleDensity = new NumberSetting("Particle Density",
+            "Share of ambient and glow particles that are drawn", 1.0, 0.25, 1.0, 0.05).suffix("x");
+    public final dev.voidvisuals.setting.BooleanSetting debugOverlay = new dev.voidvisuals.setting.BooleanSetting("Debug Overlay",
+            "Frame time per module and render system (top left)", false);
+
     /** Sidebar section the menu last showed; reopened next time. Not shown on the Settings page. */
     public String lastSection = "HOME";
     /** Colors saved from any color picker (newest first). */
     public final java.util.List<Integer> swatches = new java.util.ArrayList<>();
 
-    private final List<Setting<?>> all = List.of(accent, blurStrength, animationSpeed, guiScale, menuKey);
+    private final List<Setting<?>> all = List.of(accent, blurStrength, animationSpeed, guiScale, menuKey,
+            potato, postQuality, particleDensity, debugOverlay);
 
     public UiSettings() {
         animationSpeed.setOwnerListener(this::apply);
+        debugOverlay.setOwnerListener(this::apply);
+    }
+
+    /** 0 = Low, 1 = Medium, 2 = High; Potato Mode forces Low. */
+    public int postQualityLevel() {
+        return potato.get() ? 0 : postQuality.index();
+    }
+
+    /** Particle share, 0.25 to 1; Potato Mode caps it at 0.35. */
+    public float particleShare() {
+        float d = particleDensity.get().floatValue();
+        return potato.get() ? Math.min(d, 0.35f) : d;
     }
 
     public List<Setting<?>> all() {
@@ -48,6 +71,7 @@ public final class UiSettings {
     /** Pushes values that live outside this object (animation clock) after load or edit. */
     public void apply() {
         UiClock.setSpeed(animationSpeed.get().floatValue());
+        dev.voidvisuals.perf.Perf.on = debugOverlay.get();
     }
 
     public void resetToDefaults() {
@@ -56,6 +80,10 @@ public final class UiSettings {
         animationSpeed.set(1.0);
         guiScale.set(0.0);
         menuKey.set(GLFW.GLFW_KEY_RIGHT_SHIFT);
+        potato.set(false);
+        postQuality.set("High");
+        particleDensity.set(1.0);
+        debugOverlay.set(false);
         apply();
     }
 

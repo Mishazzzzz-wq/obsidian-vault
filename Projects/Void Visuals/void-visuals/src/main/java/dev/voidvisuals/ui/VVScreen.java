@@ -116,6 +116,8 @@ public final class VVScreen extends Screen implements UiHost {
     @Override
     protected void init() {
         if (!started) {
+            // Fonts may have changed with a resource reload since the menu was last open.
+            dev.voidvisuals.render.gui.TextDraw.clearCache();
             started = true;
             open.snap(0f);
             open.animateTo(1f);
@@ -174,8 +176,19 @@ public final class VVScreen extends Screen implements UiHost {
         ctx.fill(0, 0, width, height, ColorUtil.fade(0x5A050507, p));
     }
 
+    private static final int PERF_ID = dev.voidvisuals.perf.Perf.id("Menu UI");
+
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        long perfStart = dev.voidvisuals.perf.Perf.start();
+        try {
+            renderImpl(ctx, mouseX, mouseY, delta);
+        } finally {
+            dev.voidvisuals.perf.Perf.end(PERF_ID, perfStart);
+        }
+    }
+
+    private void renderImpl(DrawContext ctx, int mouseX, int mouseY, float delta) {
         Shapes.resetAlpha();
         computeLayout();
         float p = open.get();

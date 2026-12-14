@@ -49,6 +49,9 @@ loom {
             if (project.hasProperty("devModules")) {
                 vmArg "-Dvoidvisuals.devModules=${project.property("devModules")}"
             }
+            if (project.hasProperty("devBench")) {
+                vmArg "-Dvoidvisuals.devBench=true"
+            }
             if (project.hasProperty("devStaffTest")) {
                 vmArg "-Dvoidvisuals.devStaffTest=true"
             }

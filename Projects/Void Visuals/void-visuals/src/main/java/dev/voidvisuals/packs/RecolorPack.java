@@ -25,7 +25,6 @@ import java.util.Optional;
  */
 public final class RecolorPack implements ResourcePack {
     private static final Map<String, byte[]> CACHE = new ConcurrentHashMap<>();
-    private static final byte[] FAILED = new byte[0];
 
     private final ResourcePackInfo info;
     private final ResourcePack base;
@@ -45,6 +44,11 @@ public final class RecolorPack implements ResourcePack {
         this.icon = icon;
         this.sourceKey = sourceKey;
     }
+
+    /** Time spent producing textures (generation or disk-cache reads), and how many came from disk. */
+    public static final java.util.concurrent.atomic.AtomicLong WORK_NANOS = new java.util.concurrent.atomic.AtomicLong();
+    public static final java.util.concurrent.atomic.AtomicInteger DISK_HITS = new java.util.concurrent.atomic.AtomicInteger();
+    public static final java.util.concurrent.atomic.AtomicInteger GENERATED = new java.util.concurrent.atomic.AtomicInteger();
 
     public static void clearCache() {
         CACHE.clear();
@@ -93,20 +97,27 @@ public final class RecolorPack implements ResourcePack {
         String key = info.id() + "|" + sourceKey + "|" + recipe.key() + "|" + id;
         byte[] cached = CACHE.get(key);
         if (cached == null) {
+            byte[] source;
             try (InputStream in = src.get()) {
-                Img img = Img.read(in);
-                cached = recipe.apply(id.getPath(), img).png();
-            } catch (Exception e) {
-                VoidVisuals.LOGGER.warn("Could not recolor {}: {}", id, e.toString());
-                cached = FAILED;
+                source = in.readAllBytes();
             }
+            long t0 = System.nanoTime();
+            cached = DiskCache.get(key, source);
+            if (cached != null) {
+                DISK_HITS.incrementAndGet();
+            } else {
+                GENERATED.incrementAndGet();
+                try {
+                    Img img = Img.read(new ByteArrayInputStream(source));
+                    cached = recipe.apply(id.getPath(), img).png();
+                    DiskCache.put(key, source, cached);
+                } catch (Exception e) {
+                    VoidVisuals.LOGGER.warn("Could not recolor {}: {}", id, e.toString());
+                    cached = source;
+                }
+            }
+            WORK_NANOS.addAndGet(System.nanoTime() - t0);
             CACHE.put(key, cached);
-        }
-        if (cached == FAILED) {
-            // Hand back the untouched texture.
-            try (InputStream in = src.get()) {
-                return in.readAllBytes();
-            }
         }
         return cached;
     }

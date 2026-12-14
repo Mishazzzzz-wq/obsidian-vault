@@ -30,7 +30,18 @@ public final class GlowParticles {
     }
 
     /** Adds one particle; when the pool is full the oldest slot is reused. Life is in ticks. */
+    private static float densityCarry;
+
     public static void spawn(double x, double y, double z, float vx, float vy, float vz, float life, float size, int color, float gravity) {
+        // Particle Density / Potato Mode: keep an even share of spawns.
+        float share = dev.voidvisuals.VoidVisuals.config() == null ? 1f : dev.voidvisuals.VoidVisuals.config().ui().particleShare();
+        if (share < 1f) {
+            densityCarry += share;
+            if (densityCarry < 1f) {
+                return;
+            }
+            densityCarry -= 1f;
+        }
         int i;
         if (count < MAX) {
             i = count++;
