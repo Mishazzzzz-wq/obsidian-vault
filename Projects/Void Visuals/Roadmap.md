@@ -6,14 +6,15 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
-- Phase 4 (Nameswitch) is next: username field, async Mojang profile and skin fetch with disk cache, history and favorites, local nametag option, "Reset to my skin". Mojang hosts are blocked in this dev container, so the live fetch can only be tested on a real client.
+- Phase 5 (Packs) is next: built-in runtime-generated original packs (Neon Pop, Monochrome, Pastel, Void, Ice, Inferno) with PvP tweaks, weapon/SpearMace presets, zip importer with `pack.png` thumbnails, live reload and stacking, and a tinter. Replace the v1 "Diamond SMP" preset.
+- Check on a real client: a live Nameswitch lookup (Mojang hosts are blocked in the dev container).
 - Phase 8 waits until Phases 1–7 are done.
 
 ## Phases
 - [x] Phase 1: UI fix and upgrade #phase1
 - [x] Phase 2: Cosmetics system #phase2
 - [x] Phase 3: Characters #phase3
-- [ ] Phase 4: Nameswitch #phase4
+- [x] Phase 4: Nameswitch #phase4
 - [ ] Phase 5: Packs #phase5
 - [ ] Phase 6: Keep v1 modules working #phase6
 - [ ] Phase 7: Final pass (performance, Sodium/Iris, README) #phase7

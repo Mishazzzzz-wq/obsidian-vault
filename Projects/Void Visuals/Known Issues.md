@@ -14,3 +14,5 @@ tags: [voidvisuals, issues]
 - Characters are drawn without world fog and use a simple light factor instead of the lightmap.
 - Imported models: only cubes (no mesh elements); face UV rotation and up/down face orientation follow Blockbench's convention as far as it could be checked with generated test models, not real community models.
 - The first-person character arm follows the vanilla arm's pivot, so very differently shaped arms can sit off-center.
+- Nameswitch: a live lookup against Mojang hasn't been tested (the dev container blocks those hosts); only cached skins and the offline error were checked.
+- Nameswitch: other mods that read the skin from the network profile directly won't see the switched skin.

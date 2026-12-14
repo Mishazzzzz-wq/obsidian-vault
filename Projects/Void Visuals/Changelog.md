@@ -5,6 +5,15 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-14 — Phase 4: Nameswitch #phase4
+- New `nameswitch` package: `SkinFetcher` looks names up with the Mojang API (`api.mojang.com` → `sessionserver.mojang.com` textures → PNGs) on Java's async HTTP client; `Nameswitch` caches profiles and PNGs in `config/voidvisuals/nameswitch/cache/`, keeps history (24) and favorites in `config/voidvisuals/nameswitch.json`, and restores the last choice on start.
+- Errors: invalid name, not found, rate limit (exponential backoff from 30 s to 10 min, uses the saved skin meanwhile), offline (uses the saved skin). Cached skins are reused for 6 hours without a lookup.
+- Your player, first-person hand and tab-list head wear the skin (`mixin/AbstractClientPlayerEntityMixin.java`, `mixin/PlayerListEntryMixin.java`); slim/classic and cape follow the profile; legacy 64×32 skins are upgraded like vanilla does.
+- Optional local nametag (third person) and tab-list name, labelled "Only you can see this" (`mixin/PlayerEntityRendererNameMixin.java`, `mixin/PlayerListHudMixin.java`).
+- Nameswitch page: username field, Apply, Reset to my skin, status line, history with head icons, favorites (heart), right-click to remove (`ui/page/NameswitchPage.java`).
+- Checked in game with planted cache entries (generated test skins): skin on the player in the world and the preview, head icons, favorites, the local nametag, and the offline error path (the dev container can't reach Mojang). Screenshots: `files/v2-nameswitch.png`, `files/v2-nameswitch-nametag.png`.
+- Commit: see [[Devlog/2026-12-14]].
+
 ## 2026-12-13 — Phase 3: Characters #phase3
 - New `character` package: `Rig` captures the six vanilla part angles after vanilla and emotes pose the model; `CharacterRenderer` hides your own vanilla body (`mixin/PlayerEntityModelMixin.java`) and draws the character in the world pass, the menu preview and as the first-person arm (`mixin/PlayerEntityRendererMixin.java`).
 - Six original built-in characters (`character/content/BuiltinCharacters.java`): Iron Tyrant, Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith. All use the cosmetic materials and colorways.

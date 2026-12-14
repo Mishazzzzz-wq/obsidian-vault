@@ -43,6 +43,7 @@ public final class VoidVisuals {
 
         WorldRenderHub.init();
         dev.voidvisuals.character.CharacterRenderer.init();
+        ClientTickEvents.END_CLIENT_TICK.register(client -> dev.voidvisuals.nameswitch.Nameswitch.get().tick());
         CombatTracker.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world != null) {
@@ -106,6 +107,10 @@ public final class VoidVisuals {
             return;
         }
         devMenuOpened = true;
+        String lookup = System.getProperty("voidvisuals.devNameswitch");
+        if (lookup != null) {
+            dev.voidvisuals.nameswitch.Nameswitch.get().apply(lookup);
+        }
         String emote = System.getProperty("voidvisuals.devEmote");
         if (emote != null) {
             dev.voidvisuals.cosmetic.Emotes.play(dev.voidvisuals.cosmetic.Emotes.Emote.valueOf(emote));
@@ -118,10 +123,10 @@ public final class VoidVisuals {
         }
         if (section.startsWith("WORLD")) {
             // Dev only: show the player from the front (WORLD) or back (WORLD_BACK) without the menu.
-            client.options.setPerspective(section.equals("WORLD_BACK")
+            client.options.setPerspective(section.startsWith("WORLD_BACK")
                     ? net.minecraft.client.option.Perspective.THIRD_PERSON_BACK
                     : net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
-            client.options.hudHidden = true;
+            client.options.hudHidden = !section.endsWith("_HUD");
             LOGGER.info("Opened menu for dev screenshot: {}", section);
             return;
         }
