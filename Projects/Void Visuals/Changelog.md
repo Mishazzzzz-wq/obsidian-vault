@@ -12,7 +12,7 @@ tags: [voidvisuals, changelog]
 - Optional local nametag (third person) and tab-list name, labelled "Only you can see this" (`mixin/PlayerEntityRendererNameMixin.java`, `mixin/PlayerListHudMixin.java`).
 - Nameswitch page: username field, Apply, Reset to my skin, status line, history with head icons, favorites (heart), right-click to remove (`ui/page/NameswitchPage.java`).
 - Checked in game with planted cache entries (generated test skins): skin on the player in the world and the preview, head icons, favorites, the local nametag, and the offline error path (the dev container can't reach Mojang). Screenshots: `files/v2-nameswitch.png`, `files/v2-nameswitch-nametag.png`.
-- Commit: see [[Devlog/2026-12-14]].
+- Commit: `2a474d9`.
 
 ## 2026-12-13 — Phase 3: Characters #phase3
 - New `character` package: `Rig` captures the six vanilla part angles after vanilla and emotes pose the model; `CharacterRenderer` hides your own vanilla body (`mixin/PlayerEntityModelMixin.java`) and draws the character in the world pass, the menu preview and as the first-person arm (`mixin/PlayerEntityRendererMixin.java`).
