@@ -83,3 +83,7 @@ Back to [[Void Visuals]].
 - Netherite looks: Molten, Gilded, Ancient, Void, Frost, Blood, Emerald, Obsidian, Rainbow, Custom. Finish, strength, paint, pulse + speed, shine.
 - Elytra: Original / Same as Armor / Tint / Glass / Glow / Rainbow / Hidden, own color, opacity, shine.
 - Item Studio: color per tool (sword, axe, pickaxe, shovel, hoe, spear, mace, trident, bow, crossbow, blocks, other). Tools-only toggle. Netherite tools match the netherite armor look.
+
+## Glow update
+- Armor Studio: Netherite Glow (off by default) + Netherite Glow Strength. Works with any netherite look.
+- Item Studio: Netherite Tools Brighten (0 = off), Netherite Tools Glow (off by default) + strength.
