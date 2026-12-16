@@ -5,6 +5,19 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-16 — Hit Effects + Void Config #pvp
+- New **Hit Effects** module in PvP (`module/impl/pvp/HitEffects.java`), a purple "Void" take on the user's second reference clip:
+  - **Ripple:** a ring wave where the hit lands, facing you, easing outward.
+  - **Hit Splash:** a bright flash, glowing blobs and falling sparks.
+  - **Crit Stars:** spinning four-point stars on critical hits (or every hit, via Stars On). Crits use vanilla's rule, read before the attack, for visuals only.
+  - **Afterglow:** a soft glow pooled under the target, with rising embers.
+  - **Kill Beam:** a pillar of light, ground glow and rising particles on the final hit.
+  - Color Mode: Void (purple gradient), Theme, Custom (two colors) or Rainbow; Size and Amount.
+- **Void Config** (button in Hit Effects): turns on all of the above, a purple Hit Color tint, the Violet Storm sky (clouds off) and purple petals in one click.
+- Fair play: drawn locally from your own attacks; attacks, reach and hitboxes are untouched and nothing is sent.
+- Checked in game (first person, slowed tick rate): ripple, splash and afterglow on a normal hit; stars only on a jump crit; kill beam after a kill. Screenshot: `files/v2-hit-effects.png`.
+- Commit: `61fbfa4`.
+
 ## 2026-12-16 — Scene looks from the "This or That" clip #visuals #cosmetics
 - Original look-alikes of the effects in the user's reference clip (no assets or branding copied):
   - Custom Sky: new **Storm** mode, glowing smoke tendrils from a domain-warped noise field (`shaders/post/sky.fsh`). New presets: Teal Storm, Gold Storm, Violet Storm, Grey Smoke, Dusk, Snowfall, Pink Mist.

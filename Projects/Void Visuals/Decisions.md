@@ -33,3 +33,5 @@ tags: [voidvisuals, decisions]
 - **Panels is a second menu, not a replacement:** module settings, cosmetics and the other pages stay in the classic menu, which Panels opens on right click or from the Client panel. One menu key; Settings > Menu Style picks which opens.
 - **Reference clips become original effects.** For the "This or That" clip, the swirl skies, mist, petals, crown, wings and trail were rebuilt as procedural shaders and geometry in existing modules (Custom Sky, Atmosphere, Ambient Particles, Cosmetics), not copied assets, and nothing carries the other client's name.
 - **Storm sky is not tied to the day cycle** (like Galaxy and Void), so the swirl looks the same at any time; Gradient and Aurora still dim at night.
+- **Hit Effects is a separate module from Hit Color.** Hit Color keeps the hurt tint and small sparks; Hit Effects adds the bigger ripple, splash, stars, afterglow and kill beam. Void Config sets both, plus the sky and petals.
+- **Crit Stars read vanilla's crit rule on the client** at the start of your attack (cooldown, falling, not on ground, no water, ladder, blindness, vehicle or sprint). It only picks which visual to show.

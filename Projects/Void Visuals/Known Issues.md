@@ -33,3 +33,5 @@ tags: [voidvisuals, issues]
 - Panels menu: picking a color in the classic Accent Color picker keeps the last gradient theme's end color for gradients; pick a theme again (or reset settings) to match.
 - Glow cosmetics (Light Crown, Spirit Trail) wash out to white against very bright skies such as Pink Mist, because they are drawn additively.
 - The Storm sky costs more GPU time than the other sky modes (about 30 noise samples per sky pixel); not yet timed on a real GPU (see [[Performance]]).
+- Void Config has no undo; it changes Hit Color, Custom Sky and Ambient Particles settings directly (turn those off by hand to go back).
+- Hit Effects were only tried on a villager in singleplayer; on servers the hit visuals show on every click on an entity, even if the server rejects the hit (the kill beam needs the death to be seen).
