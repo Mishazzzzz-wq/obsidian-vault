@@ -51,6 +51,7 @@ public final class Modules {
     public static final ClearView CLEAR_VIEW = new ClearView();
     public static final HitColor HIT_COLOR = new HitColor();
     public static final dev.voidvisuals.module.impl.pvp.HitEffects HIT_EFFECTS = new dev.voidvisuals.module.impl.pvp.HitEffects();
+    public static final dev.voidvisuals.module.impl.pvp.NoHurtCam NO_HURT_CAM = new dev.voidvisuals.module.impl.pvp.NoHurtCam();
     public static final TotemPopVisuals TOTEM_POPS = new TotemPopVisuals();
     public static final CartVisuals CART_VISUALS = new CartVisuals();
     public static final CrystalVisuals CRYSTAL_VISUALS = new CrystalVisuals();
@@ -70,7 +71,7 @@ public final class Modules {
     public static List<Module> all() {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
-                LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
+                LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
                 PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
     }
 }
