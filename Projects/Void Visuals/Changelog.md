@@ -5,6 +5,11 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-16 — Packs leave armor vanilla #packs
+- Theme packs (Pastel, Void, Ice, Inferno, Neon Pop, PvP) and the tint on imported zips no longer recolor worn armor, armor trims or armor item icons (`packs/Recipes.isArmor`). Weapon Colors and SpearMace never touched armor.
+- Built; not checked in game. Jar: `files/void-visuals-2.0.0.jar`.
+- Commit: `719a9f5`.
+
 ## 2026-12-14 — Showcase video tooling #dev
 - Dev only: `-PdevTimeScale=<0.05..1>` slows the UI clock (`ui/anim/UiClock.nanoTime()`). The preview, scroll, sliders, cosmetic and emote timing now read it instead of `System.nanoTime()`. With `/tick rate` slowed by the same factor, footage recorded with software rendering can be sped back up into smooth video. Always 1 in normal play.
 - Recorded a 1-minute showcase of cosmetics and texture packs, using an original mascot skin ("Voidy", worn through Nameswitch's cache). The recording scripts are not part of the mod.
