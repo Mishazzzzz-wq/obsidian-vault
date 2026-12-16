@@ -17,7 +17,6 @@ tags: [voidvisuals, issues]
 - Nameswitch: a live lookup against Mojang hasn't been tested (the dev container blocks those hosts); only cached skins and the offline error were checked.
 - Nameswitch: other mods that read the skin from the network profile directly won't see the switched skin.
 - Packs: only tried with generated test zips, not real community packs. Very large packs with a tint generate every texture at reload, which can make that reload slow.
-- Packs: the PvP tweaks shrink the sword and totem textures, which also makes them look smaller in the inventory; the v1 module tweaks (Item View, Totem Pop) are the per-hand alternative.
 - Packs: reordering in the vanilla pack screen is allowed, but our page puts Void Visuals packs back on top in its own order the next time you change something there.
 - Sodium and Iris haven't been run with Void Visuals: Modrinth isn't reachable from the dev container. The render hooks are optional so a clash shouldn't crash, but an effect could silently be off; check the log for "did not hook".
 - Freecam: vanilla only draws the hotbar and hearts for a player camera, so they disappear while flying even with Hide HUD off.

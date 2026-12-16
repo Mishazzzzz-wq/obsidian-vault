@@ -5,6 +5,12 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-16 — Built-in packs and Keep Armor removed #packs #characters
+- Removed the built-in texture packs (Neon Pop, Monochrome, Pastel, Void, Ice, Inferno, Weapon Colors, SpearMace) on request. The Packs page now holds imported zips (tinter, order, live reload) and the PvP Preset row.
+- Removed the character **Keep Armor** setting and `ArmorFeatureRendererMixin`: your vanilla armor always draws over a character.
+- Checked: build and tests pass; the Packs page in game shows only PvP Preset and the imported test zip.
+- Jar: `files/void-visuals-2.0.0.jar`. Commit: `d2f92dd`.
+
 ## 2026-12-16 — Packs leave armor vanilla #packs
 - Theme packs (Pastel, Void, Ice, Inferno, Neon Pop, PvP) and the tint on imported zips no longer recolor worn armor, armor trims or armor item icons (`packs/Recipes.isArmor`). Weapon Colors and SpearMace never touched armor.
 - Built; not checked in game. Jar: `files/void-visuals-2.0.0.jar`.
