@@ -6,6 +6,7 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
+- HUD Widgets: maybe hide the vanilla effect icons (top right) while the Potions widget is on, and let widgets be dragged.
 - Fix the cosmetics preview zoom: cosmetics are misplaced when the preview is zoomed (see [[Known Issues]]).
 - Test the Spotify module with a real account: link, live song, cover, and keys with Premium.
 - All phases (1–8) are done. The jar is `files/void-visuals-2.0.0.jar`.
@@ -29,3 +30,4 @@ tags: [voidvisuals, roadmap]
   - [x] 8B: Staff Alert (gamemode, keyword and list signals; edge flash and banner; per-server profiles)
   - [x] 8C: Lightweight pass (profile first, zero cost when off, no allocations, lazy loading, quality settings, Potato mode, `Performance.md`)
 - [x] Extra: Spotify now-playing module #spotify
+- [x] Extra: HUD Widgets #hud

@@ -29,3 +29,4 @@ tags: [voidvisuals, decisions]
 - **Font subset:** Latin, Greek, Cyrillic, IPA, punctuation and symbols, without shaping tables (Minecraft's TTF loader doesn't shape). Anything else falls back to the Minecraft font.
 - **Showcase footage is recorded in slow motion.** The container renders in software at about 10–12 fps, so a dev-only time scale slows the UI clock and `/tick rate` slows the world by the same factor; the recording is sped back up afterwards. The video wears an original mascot skin rather than a copyrighted character.
 - **No built-in texture packs** (user request, superseding "Packs are generated, not shipped"): Void Visuals only manages packs you import. Armor is never recolored or hidden.
+- **HUD Widgets take only the look from the reference clip** (a cheat client). None of its combat or movement features were copied; the target card only shows health the client already receives.

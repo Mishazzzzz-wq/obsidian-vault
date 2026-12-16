@@ -5,6 +5,17 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-16 — HUD Widgets #hud
+- New **HUD Widgets** module in Utility (`module/impl/utility/HudWidgets.java`), styled after a reference clip the user sent:
+  - Watermark bar at the top: Void Visuals, username, FPS, ping, time; separator Dot/Slash/Dash/Arrow/None; each part can be hidden.
+  - Dynamic Island above it: clock, name and ping bars; pops up with "<Module> enabled/disabled" (green/red dot) for 1.6 s after a toggle (`Module.addToggleListener`).
+  - Keybinds list (menu key plus every bound module key; the key pill is lit while the module is on).
+  - Potions list with the effect icon, level, and time left in the effect color.
+  - Target HUD: head (skin face for players), name, health bar and absorption for the entity you last hit, shown for 4 s.
+  - Settings: each widget on/off, Use Theme (accent color), Scale, Background.
+- Checked in game: all five widgets, the island popping on Freecam toggles, and the target card on a hit villager. Screenshots: `files/v2-hud-widgets.png`, `files/v2-hud-island.png`.
+- Commit: `a26bfcf`.
+
 ## 2026-12-16 — Built-in packs and Keep Armor removed #packs #characters
 - Removed the built-in texture packs (Neon Pop, Monochrome, Pastel, Void, Ice, Inferno, Weapon Colors, SpearMace) on request. The Packs page now holds imported zips (tinter, order, live reload) and the PvP Preset row.
 - Removed the character **Keep Armor** setting and `ArmorFeatureRendererMixin`: your vanilla armor always draws over a character.
