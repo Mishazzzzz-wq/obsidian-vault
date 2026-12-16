@@ -37,6 +37,9 @@ loom {
             if (project.hasProperty("devLookup")) {
                 vmArg "-Dvoidvisuals.devNameswitch=${project.property("devLookup")}"
             }
+            if (project.hasProperty("devEquip")) {
+                vmArg "-Dvoidvisuals.devEquip=${project.property("devEquip")}"
+            }
             if (project.hasProperty("devEmote")) {
                 vmArg "-Dvoidvisuals.devEmote=${project.property("devEmote")}"
             }

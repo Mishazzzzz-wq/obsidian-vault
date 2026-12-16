@@ -12,7 +12,7 @@ import java.util.List;
 import static dev.voidvisuals.cosmetic.content.Kit.style;
 
 /**
- * Six wings. Each side is built in a local frame at the shoulder blade (+X outward, +Y up) and
+ * Seven wings. Each side is built in a local frame at the shoulder blade (+X outward, +Y up) and
  * mirrored; the frame flaps about the spine. Style speed sets the flap rate, scale the span.
  */
 final class Wings {
@@ -20,6 +20,10 @@ final class Wings {
     private interface Side {
         void draw(Brush b, float flap, float t);
     }
+
+    /** Scratch outline for {@link #veinedLobe}; cosmetics draw on the render thread only. */
+    private static final float[] LOBE_X = new float[21];
+    private static final float[] LOBE_Y = new float[21];
 
     private Wings() {
     }
@@ -31,6 +35,7 @@ final class Wings {
         add(out, "wings_mech", "Mechanical", style(Material.METALLIC, 0xFF8A8A93, 0xFF2A2A31, 0xFF4FE3FF), 0.6f, Wings::mechanical);
         add(out, "wings_energy", "Energy", style(Material.GLOW, 0xFF8B7CFF, 0xFF4FE3FF, 0xFFFFFFFF), 1.1f, Wings::energy);
         add(out, "wings_crystal", "Crystal", style(Material.GLASS, 0xFFBFEFFF, 0xFF5FB8FF, 0xFFFFFFFF), 0.8f, Wings::crystal);
+        add(out, "wings_fairy", "Fairy", style(Material.GLASS, 0xFFF1ECFF, 0xFFC9B8FF, 0xFFFFFFFF), 1.3f, Wings::fairy);
     }
 
     private static void add(List<Cosmetic> out, String id, String name, dev.voidvisuals.cosmetic.Style def, float rate, Side side) {
@@ -146,5 +151,38 @@ final class Wings {
                 b.glow(tx, ty, 0f, 0.06f, 1f, 0.9f);
             }
         }
+    }
+
+    /** Sheer veined wings: a tall upper wing and a smaller lower one, each with an edge and veins. */
+    private static void fairy(Brush b, float flap, float t) {
+        veinedLobe(b, 0.02f, 0.04f, 0.4f, 0.48f, 0.42f, 0.2f, 0.95f);
+        veinedLobe(b, 0.02f, -0.04f, 0.3f, -0.3f, 0.24f, 0.14f, -0.5f);
+    }
+
+    /**
+     * A see-through lobe: a fan from the root to an ellipse (half-axes ra along {@code rot}, rb
+     * across), outlined, with veins from the root, all thin blades layered over the glass.
+     */
+    private static void veinedLobe(Brush b, float rx, float ry, float cx, float cy, float ra, float rb, float rot) {
+        int n = 20;
+        float cr = (float) Math.cos(rot);
+        float sr = (float) Math.sin(rot);
+        float[] ex = LOBE_X;
+        float[] ey = LOBE_Y;
+        for (int i = 0; i <= n; i++) {
+            float a = (float) (i * Math.PI * 2 / n);
+            float lx = (float) Math.cos(a) * ra;
+            float ly = (float) Math.sin(a) * rb;
+            ex[i] = cx + lx * cr - ly * sr;
+            ey[i] = cy + lx * sr + ly * cr;
+        }
+        for (int i = 0; i < n; i++) {
+            b.tri(rx, ry, 0f, ex[i], ey[i], 0f, ex[i + 1], ey[i + 1], 0f, 0f, 0.5f, 0.5f);
+            b.blade(ex[i], ey[i], ex[i + 1], ey[i + 1], 0.012f, 1f, 1f);
+        }
+        for (int k = 0; k < n; k += 4) {
+            b.blade(rx, ry, ex[k], ey[k], 0.007f, 1f, 1f);
+        }
+        b.glow(cx, cy, 0.01f, ra * 0.5f, 1f, 0.18f);
     }
 }

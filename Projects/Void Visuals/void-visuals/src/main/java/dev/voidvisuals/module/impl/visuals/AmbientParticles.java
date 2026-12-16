@@ -19,14 +19,15 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Drifting dust, falling snow, blinking fireflies or twinkling star motes around the camera.
+ * Drifting dust, falling snow, blinking fireflies, twinkling star motes, or tumbling petals and
+ * leaves around the camera.
  * Purely client-side sprites in a fixed pool; nothing enters the vanilla particle system.
  */
 public final class AmbientParticles extends Module {
     private static final int MAX = 600;
     private static final List<String> COLOR_MODES = List.of("Auto", ColorUtil.MODE_THEME, ColorUtil.MODE_CUSTOM, ColorUtil.MODE_RAINBOW);
 
-    private final ModeSetting mode = addSetting(new ModeSetting("Mode", "Particle style", "Dust", List.of("Dust", "Snow", "Fireflies", "Stars")));
+    private final ModeSetting mode = addSetting(new ModeSetting("Mode", "Particle style", "Dust", List.of("Dust", "Snow", "Fireflies", "Stars", "Petals", "Leaves")));
     private final NumberSetting amount = addSetting(new NumberSetting("Amount", "How many particles", 180, 20, MAX, 10));
     private final NumberSetting radius = addSetting(new NumberSetting("Radius", "Area around you", 14, 6, 32, 1).suffix(" blocks"));
     private final NumberSetting size = addSetting(new NumberSetting("Size", "Sprite size", 0.08, 0.02, 0.3, 0.01));
@@ -51,7 +52,7 @@ public final class AmbientParticles extends Module {
     private int ticks;
 
     public AmbientParticles() {
-        super("Ambient Particles", "Dust, snow, fireflies or star motes around you", Category.VISUALS);
+        super("Ambient Particles", "Dust, snow, fireflies, stars, petals or leaves around you", Category.VISUALS);
         VoidVisuals.events().subscribe(Events.WorldRender.class, e -> {
             if (isEnabled()) {
                 render(e.draw);
@@ -102,6 +103,11 @@ public final class AmbientParticles extends Module {
                     vy[i] = MathHelper.clamp(vy[i] + (random.nextFloat() - 0.5f) * 0.004f * s, -0.015f * s, 0.015f * s);
                     vz[i] = MathHelper.clamp(vz[i] + (random.nextFloat() - 0.5f) * 0.006f * s, -0.03f * s, 0.03f * s);
                 }
+                case 4, 5 -> { // petals and leaves: slow fall, wide drifting sway
+                    vx[i] = (MathHelper.sin(ticks * 0.03f + phase[i]) * 0.02f + 0.008f) * s;
+                    vz[i] = MathHelper.cos(ticks * 0.025f + phase[i] * 1.3f) * 0.018f * s;
+                    vy[i] = -0.02f * s * (0.7f + (phase[i] % 1f) * 0.6f);
+                }
                 case 3 -> { // stars: slow rise
                     vx[i] *= 0.98f;
                     vz[i] *= 0.98f;
@@ -120,7 +126,7 @@ public final class AmbientParticles extends Module {
             double dy = y[i] - c.y;
             double dz = z[i] - c.z;
             if (Math.abs(dx) > r || Math.abs(dz) > r || dy > r * 0.6 || dy < -r * 0.6) {
-                spawn(i, c, r, m == 1);
+                spawn(i, c, r, m == 1 || m >= 4);
             }
         }
     }
@@ -151,22 +157,57 @@ public final class AmbientParticles extends Module {
                 case 1 -> 0xE6FFFFFF;
                 case 2 -> 0xFFD6FF6B;
                 case 3 -> 0xFFCFE3FF;
+                case 4 -> 0xEEFF8FC4;
+                case 5 -> 0xD936E8CC;
                 default -> 0xB3FFE9B0;
             };
         }
         return ColorUtil.resolve(colorMode, color, phase[i] / 6.2831f);
     }
 
+    /**
+     * A flat petal or leaf that tumbles as it falls: a pointed diamond in a frame that spins about
+     * two axes ({@code e1} and {@code e2} stay orthonormal), lit a little brighter at the tip.
+     */
+    private static void flake(WorldDraw draw, VertexConsumer vc, double x, double y, double z, float size,
+                              float time, float phase, int color) {
+        float th = time * (1.1f + phase * 0.2f) + phase * 3f;
+        float ph = time * (0.8f + phase * 0.15f) + phase * 5f;
+        float ct = MathHelper.cos(th);
+        float st = MathHelper.sin(th);
+        float cp = MathHelper.cos(ph);
+        float sp = MathHelper.sin(ph);
+        float e1x = ct * size * 0.55f;
+        float e1z = st * size * 0.55f;
+        float e2x = -st * sp * size;
+        float e2y = cp * size;
+        float e2z = ct * sp * size;
+        int tip = ColorUtil.lerp(color, 0xFFFFFFFF, 0.35f) & 0x00FFFFFF | (color & 0xFF000000);
+        draw.quad(vc, x + e2x, y + e2y, z + e2z, x + e1x, y, z + e1z, x - e2x * 0.7f, y - e2y * 0.7f, z - e2z * 0.7f,
+                x - e1x, y, z - e1z, tip, color, color, color);
+    }
+
     private void render(WorldDraw draw) {
         if (active == 0) {
             return;
         }
+        int m = mode.index();
+        if (m >= 4) {
+            // Separate passes: each getBuffer call may flush the other custom layer's buffer.
+            pass(draw, draw.color(), m, true);
+            if (m == 5) {
+                pass(draw, draw.glow(), m, false);
+            }
+        } else {
+            pass(draw, draw.glow(), m, false);
+        }
+    }
+
+    private void pass(WorldDraw draw, VertexConsumer vc, int m, boolean flakes) {
         float td = draw.tickDelta();
         float r = radius.get().floatValue();
         float s = size.get().floatValue();
-        int m = mode.index();
         float time = (ticks + td) / 20f;
-        VertexConsumer vc = draw.glow();
         for (int i = 0; i < active; i++) {
             double wx = MathHelper.lerp(td, px[i], x[i]);
             double wy = MathHelper.lerp(td, py[i], y[i]);
@@ -188,7 +229,13 @@ public final class AmbientParticles extends Module {
                 continue;
             }
             float sz = s * (m == 2 ? 1.6f : 1f) * (0.75f + (phase[i] % 1f) * 0.5f);
-            draw.sprite(vc, wx, wy, wz, sz, ColorUtil.withAlpha(c, a));
+            if (flakes) {
+                flake(draw, vc, wx, wy, wz, sz * 1.6f, time, phase[i], ColorUtil.withAlpha(c, a));
+            } else if (m == 5) {
+                draw.sprite(vc, wx, wy, wz, sz * 2.2f, ColorUtil.withAlpha(c, a / 4));
+            } else {
+                draw.sprite(vc, wx, wy, wz, sz, ColorUtil.withAlpha(c, a));
+            }
         }
     }
 }

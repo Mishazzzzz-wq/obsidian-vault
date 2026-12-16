@@ -16,15 +16,16 @@ import net.minecraft.util.math.MathHelper;
 import java.util.List;
 
 /**
- * Replaces the overworld sky with a procedural shader sky (gradient, aurora, galaxy or void), with
+ * Replaces the overworld sky with a procedural shader sky (gradient, aurora, galaxy, void or storm), with
  * optional custom stars, cloud color/height and fog that blends into the horizon.
  */
 public final class CustomSky extends Module {
-    private static final List<String> MODES = List.of("Gradient", "Aurora", "Galaxy", "Void");
+    private static final List<String> MODES = List.of("Gradient", "Aurora", "Galaxy", "Void", "Storm");
 
     private final ModeSetting mode = addSetting(new ModeSetting("Mode", "Sky style", "Aurora", MODES));
     private final ActionSetting preset = addSetting(new ActionSetting("Preset", "Load a ready-made look",
-            List.of("Galaxy", "Sunset", "Blood Moon", "Ocean", "Pale"), "Apply", this::applyPreset));
+            List.of("Galaxy", "Sunset", "Blood Moon", "Ocean", "Pale",
+                    "Teal Storm", "Gold Storm", "Violet Storm", "Grey Smoke", "Dusk", "Snowfall", "Pink Mist"), "Apply", this::applyPreset));
     private final ColorSetting zenith = addSetting(new ColorSetting("Zenith", "Color straight overhead", 0xFF1E3F8C));
     private final ColorSetting horizon = addSetting(new ColorSetting("Horizon", "Color at the horizon", 0xFF86B0E6));
     private final ColorSetting sunset = addSetting(new ColorSetting("Sunset", "Glow around a low sun", 0xFFFF8A4C));
@@ -35,8 +36,8 @@ public final class CustomSky extends Module {
             .visibleWhen(() -> !mode.get().equals("Gradient")));
     private final NumberSetting accentIntensity = addSetting(new NumberSetting("Accent Intensity", "Brightness of the aurora or nebula", 1.0, 0, 2, 0.05)
             .visibleWhen(() -> !mode.get().equals("Gradient")));
-    private final NumberSetting auroraSpeed = addSetting(new NumberSetting("Aurora Speed", "How fast the aurora drifts", 1.0, 0, 4, 0.1)
-            .suffix("x").visibleWhen(() -> mode.get().equals("Aurora")));
+    private final NumberSetting auroraSpeed = addSetting(new NumberSetting("Aurora Speed", "How fast the aurora or storm drifts", 1.0, 0, 4, 0.1)
+            .suffix("x").visibleWhen(() -> mode.get().equals("Aurora") || mode.get().equals("Storm")));
     private final BooleanSetting stars = addSetting(new BooleanSetting("Stars", "Draw shader stars", true));
     private final NumberSetting starAmount = addSetting(new NumberSetting("Star Amount", "How many stars", 0.12, 0.02, 0.35, 0.01)
             .visibleWhen(stars::get));
@@ -54,7 +55,7 @@ public final class CustomSky extends Module {
     private final BooleanSetting blendFog = addSetting(new BooleanSetting("Blend Fog", "Fade terrain into the horizon color", true));
 
     public CustomSky() {
-        super("Custom Sky", "Shader sky with aurora, galaxy and void styles", Category.VISUALS);
+        super("Custom Sky", "Shader sky with aurora, galaxy, void and storm styles", Category.VISUALS);
     }
 
     /** True when the custom sky should be drawn instead of vanilla's. */
@@ -105,7 +106,7 @@ public final class CustomSky extends Module {
         float r = ColorUtil.red(h) / 255f;
         float g = ColorUtil.green(h) / 255f;
         float b = ColorUtil.blue(h) / 255f;
-        if (mode.index() <= 1) {
+        if (mode.index() <= 1) { // gradient and aurora follow the day; galaxy, void and storm don't
             float dim = 0.12f + 0.88f * daylight();
             r *= dim;
             g *= dim;
@@ -157,7 +158,14 @@ public final class CustomSky extends Module {
             case 1 -> look("Gradient", 0xFF3B2D6B, 0xFFFF9A6B, 0xFFFF5E3A, 1.0, 0xFFFFB36B, 0xFFFF6B9A, 1.0, 0.08, 0.8, 0xFFFFE9D6);
             case 2 -> look("Void", 0xFF120104, 0xFF4A0609, 0xFFFF2A1F, 0.9, 0xFFB3121B, 0xFF5A0A2E, 1.2, 0.1, 1.0, 0xFFFFC2C2);
             case 3 -> look("Aurora", 0xFF032B4A, 0xFF2C9CC9, 0xFF7FE0FF, 0.6, 0xFF2EF2C2, 0xFF2E7BFF, 0.9, 0.12, 1.0, 0xFFE0F7FF);
-            default -> look("Gradient", 0xFFC9D3E0, 0xFFF2F4F7, 0xFFFFE3D1, 0.5, 0xFFE8ECF2, 0xFFD5DDE8, 0.5, 0.05, 0.3, 0xFFFFFFFF);
+            case 4 -> look("Gradient", 0xFFC9D3E0, 0xFFF2F4F7, 0xFFFFE3D1, 0.5, 0xFFE8ECF2, 0xFFD5DDE8, 0.5, 0.05, 0.3, 0xFFFFFFFF);
+            case 5 -> look("Storm", 0xFF021A1C, 0xFF06393A, 0xFF2EE6C8, 0.3, 0xFF34F5DA, 0xFF0FA3B0, 1.2, 0.08, 0.8, 0xFFD8FFF8);
+            case 6 -> look("Storm", 0xFF1A0C02, 0xFF3D1E05, 0xFFFFB347, 0.6, 0xFFFFA62B, 0xFFFF5E1A, 1.3, 0.05, 0.6, 0xFFFFE6C2);
+            case 7 -> look("Storm", 0xFF0C0620, 0xFF22123F, 0xFFB57BFF, 0.4, 0xFFA56BFF, 0xFF5B3CFF, 1.25, 0.1, 0.9, 0xFFEBDDFF);
+            case 8 -> look("Storm", 0xFF6E7378, 0xFFA9AEB3, 0xFFE6E6E6, 0.2, 0xFFE9EDF0, 0xFFC7CCD1, 0.55, 0.0, 0.0, 0xFFFFFFFF);
+            case 9 -> look("Gradient", 0xFF2E2350, 0xFFE8857A, 0xFFFF9E6B, 0.9, 0xFFFFB3C7, 0xFFFF8AA0, 0.6, 0.06, 0.7, 0xFFFFE9F0);
+            case 10 -> look("Gradient", 0xFFB9C2CC, 0xFFE9EDF2, 0xFFF2F4F7, 0.2, 0xFFFFFFFF, 0xFFDDE3EA, 0.4, 0.0, 0.0, 0xFFFFFFFF);
+            default -> look("Gradient", 0xFFEBC3D6, 0xFFFBE4EE, 0xFFFFE9F2, 0.3, 0xFFFFFFFF, 0xFFF5D0E0, 0.4, 0.0, 0.0, 0xFFFFFFFF);
         }
     }
 

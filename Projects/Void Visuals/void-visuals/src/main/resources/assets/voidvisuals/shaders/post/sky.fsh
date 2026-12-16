@@ -6,11 +6,11 @@
 // terrain, so the world covers it normally. The view direction of each pixel is rebuilt from
 // InvViewProj (camera rotation and projection only, no translation).
 //
-// P0: zenith rgb, mode (0 gradient, 1 aurora, 2 galaxy, 3 void)
+// P0: zenith rgb, mode (0 gradient, 1 aurora, 2 galaxy, 3 void, 4 storm)
 // P1: horizon rgb, time in seconds
 // P2: sunset rgb, sunset strength
 // P3: aurora/nebula color A rgb, aurora/nebula intensity
-// P4: aurora/nebula color B rgb, aurora speed
+// P4: aurora/nebula color B rgb, aurora/storm speed
 // P5: star rgb, star brightness
 // P6: sun direction xyz, daylight factor (0 night .. 1 day)
 // P7: star amount, twinkle, rain (0..1), star rotation angle (radians)
@@ -108,6 +108,27 @@ vec3 nebula(vec3 dir, vec3 colorA, vec3 colorB, float time) {
     return c * pow(n, 2.4) * (0.4 + 1.8 * band);
 }
 
+
+// Storm: smoky tendrils from a domain-warped noise field. Thin bright veins follow the contour
+// lines of the warped field, with a softer haze around them, so the sky looks like glowing smoke.
+vec3 storm(vec3 dir, float time, float speed, vec3 colorA, vec3 colorB) {
+    float t = time * speed * 0.035;
+    vec3 p = dir * 1.3;
+    vec3 q = vec3(fbm3(p + vec3(0.0, 0.0, t)),
+                  fbm3(p + vec3(5.2, 1.3, -t)),
+                  fbm3(p + vec3(2.1, 7.7, t * 0.7)));
+    vec3 r = p + 3.2 * (q - 0.5);
+    float n = fbm3(r * 1.2 + vec3(t * 0.6, -t * 0.4, 0.0));
+    // Two contour levels of the warped field give a few long tendrils instead of a dense web.
+    float ridge = 1.0 - abs(fract(n * 3.0) * 2.0 - 1.0);
+    float mask = smoothstep(0.22, 0.55, fbm3(r * 0.7 + vec3(9.1, t * 0.3, 4.4)));
+    float veins = pow(ridge, 16.0) * (0.3 + 0.7 * mask);
+    float haze = pow(ridge, 3.0) * mask;
+    float smoke = smoothstep(0.45, 0.8, fbm3(r * 0.9 - vec3(t, 0.0, t * 0.5)));
+    vec3 c = mix(colorA, colorB, smoothstep(0.38, 0.62, q.y));
+    return c * (veins * 0.9 + haze * 0.22 + smoke * 0.14) + mix(c, vec3(1.0), 0.5) * pow(ridge, 60.0) * mask * 0.6;
+}
+
 void main() {
     vec4 far = InvViewProj * vec4(texCoord * 2.0 - 1.0, 1.0, 1.0);
     vec3 dir = normalize(far.xyz / far.w);
@@ -149,6 +170,8 @@ void main() {
         col += nebula(starSpace, P3.rgb, P4.rgb, time) * P3.w * (1.0 - rain * 0.6);
     } else if (mode == 3) {
         col += nebula(starSpace, P3.rgb, P4.rgb, time) * P3.w * 0.35 * (1.0 - rain * 0.6);
+    } else if (mode == 4) {
+        col += storm(dir, time, P4.w, P3.rgb, P4.rgb) * P3.w * (1.0 - rain * 0.5);
     }
 
     // Rain greys and darkens the whole sky.

@@ -11,7 +11,7 @@ import java.util.List;
 
 import static dev.voidvisuals.cosmetic.content.Kit.style;
 
-/** Four halos floating above the head. */
+/** Five halos floating above the head. */
 final class Halos {
     private Halos() {
     }
@@ -25,6 +25,8 @@ final class Halos {
                 style(Material.METALLIC, 0xFFDADAE0, 0xFF5C5C66, 0xFFFFFFFF), Halos::spiked));
         out.add(new Cosmetic("halo_glitch", "Glitch Halo", Slot.HALOS, Anchor.HEAD,
                 style(Material.HOLOGRAPHIC, 0xFF4FFFB0, 0xFFFF3D7F, 0xFFFFFFFF), Halos::glitch));
+        out.add(new Cosmetic("halo_crown", "Light Crown", Slot.HALOS, Anchor.HEAD,
+                style(Material.GLOW, 0xFF6BFFF0, 0xFF1FC8D8, 0xFFFFFFFF), Halos::crown));
     }
 
     private static float bob(Brush b, Pose p) {
@@ -82,5 +84,30 @@ final class Halos {
                     (float) Math.cos(a1) * (r + 0.03f), y, (float) Math.sin(a1) * (r + 0.03f),
                     (float) Math.cos(a1) * (r - 0.03f), y, (float) Math.sin(a1) * (r - 0.03f), i / 16f, i / 16f, i / 16f, i / 16f);
         }
+    }
+
+    /** A glowing ring with tall and short light spikes standing on it, like a crown made of light. */
+    private static void crown(Brush b, Pose p) {
+        float t = p.time * b.style().speed;
+        float y = 0.76f + bob(b, p);
+        float r = 0.34f;
+        b.push().translate(0f, y, 0f).rotY(t * 0.4f);
+        b.band(0f, 0f, 0f, r, 0.022f, 0.018f, 48);
+        b.band(0f, 0.035f, 0f, r * 0.98f, 0.01f, 0.006f, 48);
+        int n = 14;
+        for (int i = 0; i < n; i++) {
+            float a = (float) (i * Math.PI * 2 / n);
+            boolean tall = i % 2 == 0;
+            float h = (tall ? 0.21f : 0.1f) * (0.9f + 0.1f * (float) Math.sin(t * 3f + i));
+            b.push().rotY(-a).translate(r, 0.01f, 0f).rotY((float) Math.PI / 2f);
+            b.blade(0f, 0f, 0f, h, tall ? 0.03f : 0.022f, 0.2f, 1f);
+            b.pop();
+            float cx = (float) Math.cos(a) * r;
+            float cz = (float) Math.sin(a) * r;
+            b.glow(cx, h + 0.01f, cz, tall ? 0.09f : 0.06f, 1f, 1f);
+            b.glow(cx, 0.02f, cz, 0.2f, 0.5f, 0.5f);
+        }
+        b.pop();
+        b.glow(0f, y + 0.06f, 0f, 0.65f, 0.5f, 0.25f + 0.06f * (float) Math.sin(t * 2f));
     }
 }

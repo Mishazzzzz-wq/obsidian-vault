@@ -154,6 +154,16 @@ public final class VoidVisuals {
         if (lookup != null) {
             dev.voidvisuals.nameswitch.Nameswitch.get().apply(lookup);
         }
+        String equip = System.getProperty("voidvisuals.devEquip");
+        if (equip != null) {
+            // Dev only: wear cosmetics by id for screenshots.
+            for (String id : equip.split(",")) {
+                dev.voidvisuals.cosmetic.Cosmetic c = dev.voidvisuals.cosmetic.CosmeticRegistry.byId(id.trim());
+                if (c != null && !dev.voidvisuals.cosmetic.Wardrobe.get().isEquipped(c)) {
+                    dev.voidvisuals.cosmetic.Wardrobe.get().toggle(c);
+                }
+            }
+        }
         String emote = System.getProperty("voidvisuals.devEmote");
         if (emote != null) {
             dev.voidvisuals.cosmetic.Emotes.play(dev.voidvisuals.cosmetic.Emotes.Emote.valueOf(emote));
@@ -192,7 +202,13 @@ public final class VoidVisuals {
                     mod.setEnabled(true);
                     if (settingName != null) {
                         for (dev.voidvisuals.setting.Setting<?> st : mod.settings()) {
-                            if (st.name().equalsIgnoreCase(settingName)) {
+                            if (st.name().equalsIgnoreCase(settingName)
+                                    && st instanceof dev.voidvisuals.setting.ActionSetting action) {
+                                // "Module.Preset=Option name" picks that option and runs the action.
+                                int at = action.options().indexOf(settingValue);
+                                action.set(Math.max(at, 0));
+                                action.run();
+                            } else if (st.name().equalsIgnoreCase(settingName)) {
                                 com.google.gson.JsonElement json = settingValue.matches("-?[0-9.]+")
                                         ? new com.google.gson.JsonPrimitive(Double.parseDouble(settingValue))
                                         : settingValue.equals("true") || settingValue.equals("false")

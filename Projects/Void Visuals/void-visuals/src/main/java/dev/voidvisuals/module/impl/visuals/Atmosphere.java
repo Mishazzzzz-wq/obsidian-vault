@@ -2,6 +2,7 @@ package dev.voidvisuals.module.impl.visuals;
 
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
+import dev.voidvisuals.setting.ActionSetting;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.ColorSetting;
 import dev.voidvisuals.setting.ModeSetting;
@@ -20,6 +21,8 @@ public final class Atmosphere extends Module {
 
     private final ModeSetting colorMode = addSetting(new ModeSetting("Fog Color", "Where the fog color comes from", "Match Sky",
             List.of("Vanilla", "Match Sky", "Custom")));
+    private final ActionSetting preset = addSetting(new ActionSetting("Preset", "Load a ready-made fog look into the current profile",
+            List.of("Pink Mist", "Teal Haze", "Snow Haze", "Default"), "Apply", this::applyPreset));
     private final BooleanSetting perDimension = addSetting(new BooleanSetting("Per Dimension", "Separate fog for Overworld, Nether and End", false));
     private final ModeSetting editing = addSetting(new ModeSetting("Edit Profile", "Which dimension's fog the rows below change", "Overworld", DIMS)
             .visibleWhen(perDimension::get));
@@ -67,6 +70,25 @@ public final class Atmosphere extends Module {
             this.density = addSetting(new NumberSetting(prefix + "Density", "Fog thickness (0 = clear, 2 = heavy)", density, 0, 2, 0.05)
                     .visibleWhen(() -> shown(index)));
         }
+    }
+
+    private void applyPreset(int index) {
+        Profile p = current();
+        switch (index) {
+            case 0 -> fog(p, "Custom", 0xFFF7D7E6, 0, 20, 2.0);
+            case 1 -> fog(p, "Custom", 0xFF0B4446, 5, 60, 1.3);
+            case 2 -> fog(p, "Custom", 0xFFE4ECF2, 0, 45, 1.5);
+            default -> fog(p, "Match Sky", p.color.defaultValue(), 75, 100, 1.0);
+        }
+    }
+
+    private void fog(Profile p, String mode, int color, double start, double end, double density) {
+        colorMode.set(mode);
+        noFog.set(false);
+        p.color.set(color);
+        p.start.set(start);
+        p.end.set(end);
+        p.density.set(density);
     }
 
     private boolean shown(int index) {

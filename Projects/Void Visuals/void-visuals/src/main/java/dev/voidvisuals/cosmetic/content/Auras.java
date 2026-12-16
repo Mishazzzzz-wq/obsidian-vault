@@ -13,7 +13,7 @@ import static dev.voidvisuals.cosmetic.content.Kit.fract;
 import static dev.voidvisuals.cosmetic.content.Kit.rand;
 import static dev.voidvisuals.cosmetic.content.Kit.style;
 
-/** Six auras around the feet and body. Particles are deterministic functions of time: no state, no allocation. */
+/** Seven auras around the feet and body. Particles are deterministic functions of time: no state, no allocation. */
 final class Auras {
     private Auras() {
     }
@@ -31,6 +31,8 @@ final class Auras {
                 style(Material.GLOW, 0xFF9FD8FF, 0xFF4F7AFF, 0xFFFFFFFF), Auras::lightning));
         out.add(new Cosmetic("aura_glyph", "Ground Glyph", Slot.AURAS, Anchor.WORLD,
                 style(Material.GLOW, 0xFF8B7CFF, 0xFF2A1B6B, 0xFFFFFFFF), Auras::glyph));
+        out.add(new Cosmetic("aura_trail", "Spirit Trail", Slot.AURAS, Anchor.WORLD,
+                style(Material.GLOW, 0xFF4FFFE0, 0xFF1E8FA8, 0xFFFFFFFF), Auras::spiritTrail));
     }
 
     private static void flameRing(Brush b, Pose p) {
@@ -177,5 +179,49 @@ final class Auras {
         }
         b.pop();
         b.glow(0f, 0.05f, 0f, 0.5f, 0.5f, 0.25f + 0.1f * (float) Math.sin(t * 2f));
+    }
+
+    /** Two glowing ribbons that spiral around the body, each thinning out behind a bright head. */
+    private static void spiritTrail(Brush b, Pose p) {
+        float t = p.time * b.style().speed;
+        for (int k = 0; k < 2; k++) {
+            float off = k * (float) Math.PI;
+            float tilt = k == 0 ? 0.35f : -0.25f;
+            int seg = 30;
+            float pxp = 0f;
+            float pyp = 0f;
+            float pzp = 0f;
+            for (int i = 0; i <= seg; i++) {
+                float f = i / (float) seg;
+                float a = t * 2.1f + off - f * 2.6f;
+                float r = 0.7f + 0.06f * (float) Math.sin(a * 2f);
+                float x = (float) Math.cos(a) * r;
+                float z = (float) Math.sin(a) * r;
+                float y = 1.0f + (float) Math.sin(a) * tilt + 0.25f * (float) Math.sin(t * 1.3f + off - f * 1.5f);
+                if (i > 0) {
+                    float w = 0.05f * (1f - f) + 0.004f;
+                    b.quad(pxp, pyp - w, pzp, x, y - w, z, x, y + w, z, pxp, pyp + w, pzp, f, f, f, f);
+                    b.quad(pxp - w * 0.5f, pyp, pzp - w * 0.5f, x - w * 0.5f, y, z - w * 0.5f,
+                            x + w * 0.5f, y, z + w * 0.5f, pxp + w * 0.5f, pyp, pzp + w * 0.5f, f, f, f, f);
+                }
+                if (i % 3 == 0) {
+                    b.glow(x, y, z, 0.14f * (1f - f) + 0.03f, f, 0.55f * (1f - f));
+                }
+                pxp = x;
+                pyp = y;
+                pzp = z;
+            }
+            float ha = t * 2.1f + off;
+            float hx = (float) Math.cos(ha) * (0.7f + 0.06f * (float) Math.sin(ha * 2f));
+            float hz = (float) Math.sin(ha) * (0.7f + 0.06f * (float) Math.sin(ha * 2f));
+            float hy = 1.0f + (float) Math.sin(ha) * tilt + 0.25f * (float) Math.sin(t * 1.3f + off);
+            b.glow(hx, hy, hz, 0.2f, 0f, 0.9f);
+            for (int s = 0; s < 5; s++) {
+                float fl = fract(t * 0.9f + rand(s + k * 11));
+                float sa = ha - 0.3f - rand(s * 7 + k) * 1.8f;
+                b.glow((float) Math.cos(sa) * 0.72f, hy - 0.1f - fl * 0.5f, (float) Math.sin(sa) * 0.72f,
+                        0.035f, 1f, 0.8f * (1f - fl));
+            }
+        }
     }
 }
