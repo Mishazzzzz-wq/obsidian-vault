@@ -1,7 +1,6 @@
 package dev.voidvisuals.ui.page;
 
 import dev.voidvisuals.packs.Grade;
-import dev.voidvisuals.packs.PackDef;
 import dev.voidvisuals.packs.PackSettings;
 import dev.voidvisuals.packs.Packs;
 import dev.voidvisuals.setting.ActionSetting;
@@ -16,9 +15,8 @@ import java.util.Locale;
 import net.minecraft.client.gui.DrawContext;
 
 /**
- * Options for one pack: on/off, the tinter (Vibrant up to 5x saturation, Pale, hue shift) and, for
- * built-in packs, PvP tweaks, block recoloring or per-weapon colors. Changes regenerate the pack
- * shortly after you stop dragging.
+ * Options for one imported pack: on/off and the tinter (Vibrant up to 5x saturation, Pale, hue
+ * shift). Changes regenerate the pack shortly after you stop dragging.
  */
 public final class PackSettingsPage extends Page {
     private static final String[] PRESETS = {"Vibrant 2x", "Vibrant 3.5x", "Vibrant 5x", "Pale", "Very Pale", "No tint"};
@@ -37,28 +35,6 @@ public final class PackSettingsPage extends Page {
         List<SettingRow> rows = new ArrayList<>();
         rows.add(SettingRow.toggle("Enabled", "Use this pack (packs stack; the top of the list wins)",
                 () -> packs.enabled(entry), on -> packs.setEnabled(entry, on)));
-        PackDef def = entry.def;
-        if (def != null && def.kind() == PackDef.Kind.THEME) {
-            rows.add(SettingRow.toggle("PvP Tweaks", "Shorter swords, small totem, clean hit particles, glass hotbar",
-                    () -> settings.pvpTweaks, on -> {
-                        settings.pvpTweaks = on;
-                        changed();
-                    }));
-            rows.add(SettingRow.toggle("Recolor Blocks", "Also theme blocks (slower to load)",
-                    () -> settings.blocks, on -> {
-                        settings.blocks = on;
-                        changed();
-                    }));
-        }
-        if (def != null && def.kind() == PackDef.Kind.WEAPONS) {
-            for (String w : PackSettings.WEAPONS) {
-                String label = w.substring(0, 1).toUpperCase(Locale.ROOT) + w.substring(1);
-                rows.add(SettingRow.of(screen, bind(new ColorSetting(label, label + " color", settings.weaponColors.get(w)),
-                        s -> settings.weaponColors.put(w, s.get()), s -> s.set(settings.weaponColors.get(w)))));
-            }
-            rows.add(SettingRow.of(screen, number("Color Strength", "0 keeps the vanilla colors", settings.weaponStrength,
-                    0, 1, 0.05, "", v -> settings.weaponStrength = v, () -> settings.weaponStrength)));
-        }
         Grade tint = settings.tint;
         rows.add(SettingRow.of(screen, new ActionSetting("Tint Preset", "Vibrant boosts color up to 5x; Pale washes it out",
                 List.of(PRESETS), "Apply", i -> {
@@ -80,10 +56,8 @@ public final class PackSettingsPage extends Page {
                 -180, 180, 5, "°", v -> tint.hue = v, () -> tint.hue)));
         rows.add(SettingRow.of(screen, number("White Lift", "Pale: lift colors toward white", tint.pale,
                 0, 1, 0.05, "", v -> tint.pale = v, () -> tint.pale)));
-        if (!entry.builtin()) {
-            rows.add(SettingRow.of(screen, new ActionSetting("Pack File", entry.zip.getFileName().toString(), "Open folder",
-                    () -> Packs.get().openFolder())));
-        }
+        rows.add(SettingRow.of(screen, new ActionSetting("Pack File", entry.zip.getFileName().toString(), "Open folder",
+                () -> Packs.get().openFolder())));
         this.list = new SettingsList(rows);
     }
 
@@ -136,7 +110,7 @@ public final class PackSettingsPage extends Page {
 
     @Override
     public String subtitle() {
-        return entry.builtin() ? "Built-in pack · generated from the game's own textures" : "Imported pack · " + entry.zip.getFileName();
+        return "Imported pack · " + entry.zip.getFileName();
     }
 
     @Override

@@ -30,7 +30,7 @@ public final class PlaceholderPage extends Page {
     }
 
     public static Page packs(VVScreen s) {
-        return new PlaceholderPage(s, "Packs", "Built-in and imported resource packs",
+        return new PlaceholderPage(s, "Packs", "Imported resource packs",
                 "The pack manager is coming in a later update.", Icons::layers);
     }
 

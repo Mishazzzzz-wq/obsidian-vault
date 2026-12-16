@@ -80,7 +80,7 @@ public final class PlayerPreview extends Widget {
         boolean other = focus != null && focus != active;
         boolean character = other || active != null;
         if (player != null && !other) {
-            // With a character on, the vanilla body hides itself; armor still shows if kept.
+            // With a character on, the vanilla body hides itself; armor still shows.
             drawPlayer(ctx, player, feetX, feetY, scale);
         } else if (!character) {
             TextDraw.drawCentered(ctx, "Join a world to see yourself", FontStyle.SMALL, feetX,

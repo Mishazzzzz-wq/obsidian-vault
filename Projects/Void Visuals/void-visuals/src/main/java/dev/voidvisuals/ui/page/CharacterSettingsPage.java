@@ -26,7 +26,7 @@ import java.util.List;
 import net.minecraft.client.gui.DrawContext;
 
 /**
- * Settings for one character: wearing, colors (built-in) or tint (imported), glow, scale, armor,
+ * Settings for one character: wearing, colors (built-in) or tint (imported), glow, scale,
  * the first-person arm and, for imported models, which vanilla part each bone follows.
  */
 public final class CharacterSettingsPage extends Page {
@@ -86,11 +86,6 @@ public final class CharacterSettingsPage extends Page {
                 v -> style.glow = v, () -> style.glow)));
         rows.add(SettingRow.of(screen, number("Scale", "Size of the character (your hitbox does not change)", style.scale, 0.5, 1.5, 0.05, "x",
                 v -> style.scale = v, () -> style.scale)));
-        rows.add(SettingRow.toggle("Keep Armor", "Still draw your vanilla armor over the character",
-                () -> prefs.keepArmor, on -> {
-                    prefs.keepArmor = on;
-                    changed();
-                }));
         rows.add(SettingRow.of(screen, bind(new ModeSetting("First-Person Arm", "What your hand looks like in first person",
                 CharacterRenderer.FIRST_PERSON_MODES[prefs.firstPerson], Arrays.asList(CharacterRenderer.FIRST_PERSON_MODES)),
                 s -> prefs.firstPerson = s.index(), s -> s.set(CharacterRenderer.FIRST_PERSON_MODES[prefs.firstPerson]))));

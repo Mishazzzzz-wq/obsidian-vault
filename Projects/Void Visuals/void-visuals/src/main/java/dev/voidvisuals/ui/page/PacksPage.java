@@ -1,7 +1,6 @@
 package dev.voidvisuals.ui.page;
 
 import dev.voidvisuals.module.Modules;
-import dev.voidvisuals.packs.PackDef;
 import dev.voidvisuals.packs.Packs;
 import dev.voidvisuals.render.gui.FontStyle;
 import dev.voidvisuals.render.gui.Shapes;
@@ -23,8 +22,7 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 
 /**
- * Packs: the built-in generated packs (themes, weapon colors, SpearMace) and any zip from
- * config/voidvisuals/packs/. Toggle to enable (they stack), arrows to reorder (top wins), the gear
+ * Packs: any resource pack zip from config/voidvisuals/packs/. Toggle to enable (they stack), arrows to reorder (top wins), the gear
  * for the tinter and pack options. The PvP Preset row applies the PvP module tweaks in one click.
  */
 public final class PacksPage extends Page {
@@ -66,7 +64,7 @@ public final class PacksPage extends Page {
     @Override
     public String subtitle() {
         long on = Packs.get().list().stream().filter(e -> Packs.get().enabled(e)).count();
-        return on == 0 ? "Generated and imported packs · they stack, top wins" : on + " enabled · they stack, top wins";
+        return on == 0 ? "Imported packs · they stack, top wins" : on + " enabled · they stack, top wins";
     }
 
     private Animation anim(String key) {
@@ -163,13 +161,13 @@ public final class PacksPage extends Page {
         float controls = ToggleSwitch.WIDTH + 30f + 40f;
         float tx = bx + THUMB + 8f;
         float tw = x + w - 8f - controls - tx;
-        String tag = e.builtin() ? kindLabel(e.def) : "Imported";
+        String tag = "Imported";
         float base = y + ROW_H * 0.5f - 2f;
         String name = TextDraw.ellipsize(e.name, FontStyle.SMALL_MEDIUM, tw - TextDraw.width(tag, FontStyle.SMALL) - 12f);
         TextDraw.draw(ctx, name, FontStyle.SMALL_MEDIUM, tx, base, Theme.TEXT);
         float tagX = tx + TextDraw.width(name, FontStyle.SMALL_MEDIUM) + 6f;
         TextDraw.draw(ctx, tag, FontStyle.SMALL, tagX, base, ColorUtil.fade(Theme.SUBTEXT, 0.8f));
-        String desc = e.description.isEmpty() ? (e.builtin() ? "" : "Resource pack") : e.description;
+        String desc = e.description.isEmpty() ? "Resource pack" : e.description;
         if (!packs.settings(e).tint.isIdentity()) {
             desc = "Tinted · " + desc;
         }
@@ -181,29 +179,15 @@ public final class PacksPage extends Page {
         t.setBounds(tgx, y + (ROW_H - ToggleSwitch.HEIGHT) * 0.5f, ToggleSwitch.WIDTH, ToggleSwitch.HEIGHT);
         t.render(ctx, mouseX, mouseY, delta);
         float cy = y + ROW_H * 0.5f;
-        gear(ctx, tgx - 16f, cy, mouseX, mouseY, e.builtin() ? "Options and tinter" : "Tinter",
+        gear(ctx, tgx - 16f, cy, mouseX, mouseY, "Tinter",
                 () -> screen.navigate(new PackSettingsPage(screen, e)));
         arrow(ctx, tgx - 52f, cy, true, index > 0, mouseX, mouseY, () -> packs.move(e, -1));
         arrow(ctx, tgx - 36f, cy, false, index < count - 1, mouseX, mouseY, () -> packs.move(e, 1));
         hits.add(new Hit(x, y, w, ROW_H, () -> packs.setEnabled(e, !on)));
     }
 
-    private static String kindLabel(PackDef d) {
-        return switch (d.kind()) {
-            case THEME -> "Theme";
-            case WEAPONS -> "Weapons";
-            case SPEARMACE -> "Preset";
-        };
-    }
-
     private void drawThumb(DrawContext ctx, Packs.Entry e, float bx, float by) {
-        if (e.builtin()) {
-            int[] sw = e.def.swatch();
-            float third = THUMB / 3f;
-            Shapes.rect(ctx, bx, by, THUMB, THUMB, 6f, sw[0]);
-            Shapes.gradientH(ctx, bx + 4f, by + 4f, THUMB - 8f, THUMB - 8f, 4f, sw[1], sw[2]);
-            Shapes.circle(ctx, bx + THUMB - third * 0.9f, by + third * 0.9f, 3f, 0xCCFFFFFF);
-        } else if (Packs.get().thumbnail(e) != null) {
+        if (Packs.get().thumbnail(e) != null) {
             Shapes.rect(ctx, bx, by, THUMB, THUMB, 6f, 0x30000000);
             ctx.drawTexture(RenderPipelines.GUI_TEXTURED, e.thumbnail, (int) bx, (int) by, 0f, 0f, (int) THUMB, (int) THUMB,
                     e.thumbW, e.thumbH, e.thumbW, e.thumbH);

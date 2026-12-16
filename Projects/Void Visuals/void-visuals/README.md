@@ -81,13 +81,9 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   outline) and colorways. Save outfits, and use emotes from the wheel.
 - **Characters**: play as a 3D character instead of your skin. Six built-in originals (Iron Tyrant,
   Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith), or import your own Blockbench
-  `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors, scale, armor, first-person arm and a
+  `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors, scale, first-person arm and a
   bone-mapping editor.
 - **Packs**:
-  - Built-in packs generated from the game's own textures:
-    - six themes: Neon Pop, Monochrome, Pastel, Void, Ice and Inferno;
-    - Weapon Colors;
-    - SpearMace, with outlined weapons and bright wind-charge and sweep particles.
   - Import any resource-pack `.zip`. Packs stack (the top wins), can be reordered, and reload live
     when you change the folder. The tinter can make any pack Vibrant (up to 5× saturation) or Pale,
     or shift its hue.

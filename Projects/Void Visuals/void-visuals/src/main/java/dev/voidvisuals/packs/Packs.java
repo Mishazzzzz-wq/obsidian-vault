@@ -60,7 +60,6 @@ public final class Packs implements ResourcePackProvider {
     /** One pack in the list. */
     public static final class Entry {
         public final String id;
-        public final PackDef def;
         public final Path zip;
         public String name;
         public String description = "";
@@ -72,14 +71,9 @@ public final class Packs implements ResourcePackProvider {
         volatile byte[] thumbBytes;
         Identifier oldThumb;
 
-        Entry(String id, PackDef def, Path zip) {
+        Entry(String id, Path zip) {
             this.id = id;
-            this.def = def;
             this.zip = zip;
-        }
-
-        public boolean builtin() {
-            return def != null;
         }
     }
 
@@ -222,38 +216,11 @@ public final class Packs implements ResourcePackProvider {
         ensureLoaded();
         scanFolder();
         for (Entry e : entries.values()) {
-            ResourcePackProfile p = e.builtin() ? builtinProfile(e) : zipProfile(e);
+            ResourcePackProfile p = zipProfile(e);
             if (p != null) {
                 consumer.accept(p);
             }
         }
-    }
-
-    private ResourcePackProfile builtinProfile(Entry e) {
-        ResourcePackInfo info = new ResourcePackInfo(e.id, Text.literal(e.name), SOURCE, Optional.empty());
-        ResourcePackProfile.PackFactory factory = new ResourcePackProfile.PackFactory() {
-            @Override
-            public ResourcePack open(ResourcePackInfo i) {
-                PackSettings s = settings(e);
-                Recipe r = switch (e.def.kind()) {
-                    case THEME -> Recipes.theme(e.def.id(), e.def.theme(), s.pvpTweaks, s.blocks);
-                    case WEAPONS -> Recipes.weapons(Map.copyOf(s.weaponColors), s.weaponStrength);
-                    case SPEARMACE -> Recipes.spearMace();
-                };
-                LowerStack lower = LowerStack.below(i, e.id);
-                return new RecolorPack(i, lower, true, true, Recipes.tinted(r, s.tint.copy(), false),
-                        () -> PackIcons.icon(e.def), lower.key());
-            }
-
-            @Override
-            public ResourcePack openWithOverlays(ResourcePackInfo i, ResourcePackProfile.Metadata m) {
-                return open(i);
-            }
-        };
-        ResourcePackProfile.Metadata meta = new ResourcePackProfile.Metadata(Text.literal(e.description),
-                ResourcePackCompatibility.COMPATIBLE, FeatureSet.empty(), List.of());
-        return new ResourcePackProfile(info, factory, meta,
-                new ResourcePackPosition(false, ResourcePackProfile.InsertionPosition.TOP, false));
     }
 
     private ResourcePackProfile zipProfile(Entry e) {
@@ -310,7 +277,7 @@ public final class Packs implements ResourcePackProvider {
             if (old != null && old.stamp == stamp) {
                 continue;
             }
-            Entry e = new Entry(id, null, p);
+            Entry e = new Entry(id, p);
             e.stamp = stamp;
             readZipInfo(e, old);
             entries.put(id, e);
@@ -318,7 +285,7 @@ public final class Packs implements ResourcePackProvider {
                 order.add(0, id);
             }
         }
-        entries.values().removeIf(e -> !e.builtin() && !seen.contains(e.id));
+        entries.values().removeIf(e -> !seen.contains(e.id));
         int count = seen.size();
         status = count == 0 ? "No imported packs yet" : count + " imported";
     }
@@ -429,7 +396,7 @@ public final class Packs implements ResourcePackProvider {
         mgr.scanPacks();
         boolean changedEnabled = false;
         for (Entry e : entries.values()) {
-            if (!e.builtin() && enabled.contains(e.id) && !Long.valueOf(e.stamp).equals(before.get(e.id))) {
+            if (enabled.contains(e.id) && !Long.valueOf(e.stamp).equals(before.get(e.id))) {
                 changedEnabled = true;
             }
         }
@@ -476,7 +443,7 @@ public final class Packs implements ResourcePackProvider {
                 }
                 known++;
             }
-            long zipsKnown = entries.values().stream().filter(e -> !e.builtin()).count();
+            long zipsKnown = entries.size();
             return known != zipsKnown;
         } catch (IOException e) {
             return false;
@@ -507,12 +474,6 @@ public final class Packs implements ResourcePackProvider {
             return;
         }
         loaded = true;
-        for (PackDef d : BuiltinPacks.ALL) {
-            Entry e = new Entry(d.packId(), d, null);
-            e.name = d.name();
-            e.description = d.description();
-            entries.put(e.id, e);
-        }
         JsonElement json = JsonFiles.read(file);
         if (json != null && json.isJsonObject()) {
             JsonObject root = json.getAsJsonObject();
@@ -530,11 +491,6 @@ public final class Packs implements ResourcePackProvider {
                         settings.put(en.getKey(), PackSettings.fromJson(en.getValue().getAsJsonObject()));
                     }
                 });
-            }
-        }
-        for (PackDef d : BuiltinPacks.ALL) {
-            if (!order.contains(d.packId())) {
-                order.add(d.packId());
             }
         }
     }

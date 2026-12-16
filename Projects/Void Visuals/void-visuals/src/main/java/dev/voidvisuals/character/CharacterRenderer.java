@@ -64,14 +64,6 @@ public final class CharacterRenderer {
         return client.player != null && entityId == client.player.getId() && Characters.get().active() != null;
     }
 
-    public static boolean hidesArmor(int entityId) {
-        if (!hidesBody(entityId)) {
-            return false;
-        }
-        Characters chars = Characters.get();
-        return !chars.prefs(chars.active()).keepArmor;
-    }
-
     // ------------------------------------------------------------------ world
 
     private static void renderWorld(WorldDraw draw) {

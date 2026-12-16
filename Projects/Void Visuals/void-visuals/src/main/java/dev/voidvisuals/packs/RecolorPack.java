@@ -18,8 +18,7 @@ import net.minecraft.util.Identifier;
 import java.util.Optional;
 
 /**
- * A resource pack that serves another pack's textures through a {@link Recipe}. Built-in packs
- * wrap the packs enabled below them (see LowerStack) and only expose the paths their recipe changes; tinted zip
+ * A resource pack that serves another pack's textures through a {@link Recipe}. Tinted zip
  * packs wrap the zip and expose everything, recoloring its textures. Results are cached by
  * recipe key so a reload with the same settings costs nothing.
  */

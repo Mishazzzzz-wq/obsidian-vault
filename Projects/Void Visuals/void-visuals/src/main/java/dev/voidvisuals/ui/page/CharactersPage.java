@@ -185,7 +185,7 @@ public final class CharactersPage extends Page {
             float gy = ty + TILE_H * 0.5f;
             if (overGear) {
                 Shapes.circle(ctx, gx, gy, 9f, ColorUtil.lerp(0x18FFFFFF, 0x14000000, ov));
-                screen.tooltip(c.imported() ? "Settings · tint, scale, bone mapping" : "Settings · colors, scale, armor");
+                screen.tooltip(c.imported() ? "Settings · tint, scale, bone mapping" : "Settings · colors, scale");
             }
             Icons.gear(ctx, gx, gy, 10f, overGear ? title : sub);
         }

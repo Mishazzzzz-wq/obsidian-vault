@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-/** Adds the Void Visuals pack provider (built-in and imported packs) to the client's pack manager. */
+/** Adds the Void Visuals pack provider (imported packs) to the client's pack manager. */
 @Mixin(MinecraftClient.class)
 public abstract class MinecraftClientMixin {
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE",

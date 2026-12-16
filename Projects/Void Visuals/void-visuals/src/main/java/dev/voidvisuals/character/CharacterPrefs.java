@@ -11,7 +11,6 @@ import java.util.Map;
  */
 public final class CharacterPrefs {
     public final Style style;
-    public boolean keepArmor = true;
     /** First-person arm: 0 = the character's arm, 1 = the vanilla arm, 2 = hidden. */
     public int firstPerson;
     /** Imported models only: how strongly the primary color tints the texture (0 = untouched). */
@@ -25,7 +24,6 @@ public final class CharacterPrefs {
     public JsonObject toJson() {
         JsonObject o = new JsonObject();
         o.add("style", style.toJson());
-        o.addProperty("keepArmor", keepArmor);
         o.addProperty("firstPerson", firstPerson);
         o.addProperty("tintStrength", tintStrength);
         JsonObject bones = new JsonObject();
@@ -37,9 +35,6 @@ public final class CharacterPrefs {
     public static CharacterPrefs fromJson(JsonObject o, Style fallback) {
         CharacterPrefs p = new CharacterPrefs(o.has("style") && o.get("style").isJsonObject()
                 ? Style.fromJson(o.getAsJsonObject("style"), fallback) : fallback.copy());
-        if (o.has("keepArmor")) {
-            p.keepArmor = o.get("keepArmor").getAsBoolean();
-        }
         if (o.has("firstPerson")) {
             p.firstPerson = Math.max(0, Math.min(2, o.get("firstPerson").getAsInt()));
         }
