@@ -5,6 +5,17 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-16 — Scene looks from the "This or That" clip #visuals #cosmetics
+- Original look-alikes of the effects in the user's reference clip (no assets or branding copied):
+  - Custom Sky: new **Storm** mode, glowing smoke tendrils from a domain-warped noise field (`shaders/post/sky.fsh`). New presets: Teal Storm, Gold Storm, Violet Storm, Grey Smoke, Dusk, Snowfall, Pink Mist.
+  - Atmosphere: fog **Preset** row: Pink Mist, Teal Haze, Snow Haze, Default (applies to the profile being edited).
+  - Ambient Particles: **Petals** (pink) and **Leaves** (teal, faint glow) modes, flat flakes that tumble as they fall.
+  - Cosmetics: **Light Crown** halo (ring with light spikes and bloom), **Fairy** wings (sheer, veined), **Spirit Trail** aura (two glowing ribbons spiraling around the body).
+- Snow was already in Weather Changer; Day/Night is Time Changer.
+- Dev: `-PdevEquip=ids` wears cosmetics; `-PdevModules="Module.Preset=Option"` runs an action preset.
+- Checked in game: all storm presets, Grey Smoke, Dusk with petals, Pink Mist sky and fog, leaves, crown, wings from the back, trail. Screenshots: `files/v2-scene-looks.png`, `files/v2-teal-storm.png`.
+- Commit: `32e5845`.
+
 ## 2026-12-16 — Panels: inline settings #ui
 - Right click a module in the Panels menu to expand its settings inside the panel: checkboxes, sliders (drag), modes (left click next, right click back), keybinds (click, press a key; Esc or Backspace unbinds) and color swatches. Settings that only show when another is on hide and show live.
 - Colors, text fields and actions, plus the "All settings" row, open the module's page in the full menu.

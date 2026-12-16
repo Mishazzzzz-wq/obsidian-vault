@@ -31,3 +31,5 @@ tags: [voidvisuals, issues]
 - Spotify: real linking and live now-playing weren't tested (Spotify hosts are blocked in the dev container). Only the demo track and the JSON parsing were checked.
 - Cosmetics preview: zooming out (scroll on the preview) shrinks the player body but leaves the cosmetics misplaced, e.g. the crown at the waist (`ui/widget/PlayerPreview.java`; the GUI entity renderer and the cosmetic mesh use different pivots when zoom != 1). Zoom 1 is correct. Found while recording the showcase; not fixed yet.
 - Panels menu: picking a color in the classic Accent Color picker keeps the last gradient theme's end color for gradients; pick a theme again (or reset settings) to match.
+- Glow cosmetics (Light Crown, Spirit Trail) wash out to white against very bright skies such as Pink Mist, because they are drawn additively.
+- The Storm sky costs more GPU time than the other sky modes (about 30 noise samples per sky pixel); not yet timed on a real GPU (see [[Performance]]).

@@ -6,6 +6,7 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
+- Scene looks: maybe a one-click "Scene" preset that sets sky, fog, particles and cosmetics together; the clip's "Glass Floor" wasn't built (unclear what it shows).
 - Panels menu: save dragged panel positions to disk; an inline color picker.
 - HUD Widgets: maybe hide the vanilla effect icons (top right) while the Potions widget is on, and let widgets be dragged.
 - Fix the cosmetics preview zoom: cosmetics are misplaced when the preview is zoomed (see [[Known Issues]]).

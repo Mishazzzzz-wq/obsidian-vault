@@ -31,3 +31,5 @@ tags: [voidvisuals, decisions]
 - **No built-in texture packs** (user request, superseding "Packs are generated, not shipped"): Void Visuals only manages packs you import. Armor is never recolored or hidden.
 - **HUD Widgets take only the look from the reference clip** (a cheat client). None of its combat or movement features were copied; the target card only shows health the client already receives.
 - **Panels is a second menu, not a replacement:** module settings, cosmetics and the other pages stay in the classic menu, which Panels opens on right click or from the Client panel. One menu key; Settings > Menu Style picks which opens.
+- **Reference clips become original effects.** For the "This or That" clip, the swirl skies, mist, petals, crown, wings and trail were rebuilt as procedural shaders and geometry in existing modules (Custom Sky, Atmosphere, Ambient Particles, Cosmetics), not copied assets, and nothing carries the other client's name.
+- **Storm sky is not tied to the day cycle** (like Galaxy and Void), so the swirl looks the same at any time; Gradient and Aurora still dim at night.
