@@ -16,7 +16,7 @@ public final class Recipes {
             @Override
             public boolean handles(String ns, String path) {
                 return (base != null && base.handles(ns, path))
-                        || anyTexture && path.startsWith("textures/") && path.endsWith(".png") && !path.startsWith("textures/font/");
+                        || anyTexture && path.startsWith("textures/") && path.endsWith(".png") && !path.startsWith("textures/font/") && !isArmor(path);
             }
 
             @Override
@@ -34,7 +34,20 @@ public final class Recipes {
         };
     }
 
-    /** A colored theme over weapons, armor, particles, glint and the hotbar (optionally blocks), with PvP tweaks. */
+    /** Worn armor and armor item icons: themes leave these vanilla. */
+    static boolean isArmor(String p) {
+        if (p.startsWith("textures/entity/equipment/") || p.startsWith("textures/trims/")) {
+            return true;
+        }
+        if (!p.startsWith("textures/item/")) {
+            return false;
+        }
+        String n = p.substring("textures/item/".length());
+        return n.contains("_helmet") || n.contains("_chestplate") || n.contains("_leggings")
+                || n.contains("_boots") || n.contains("horse_armor") || n.contains("wolf_armor");
+    }
+
+    /** A colored theme over weapons, particles, glint and the hotbar (optionally blocks), with PvP tweaks. Armor stays vanilla. */
     public static Recipe theme(String id, Grade grade, boolean tweaks, boolean blocks) {
         return new Recipe() {
             @Override
@@ -42,7 +55,10 @@ public final class Recipes {
                 if (!"minecraft".equals(ns) || !p.endsWith(".png")) {
                     return false;
                 }
-                return p.startsWith("textures/item/") || p.startsWith("textures/entity/equipment/")
+                if (isArmor(p)) {
+                    return false;
+                }
+                return p.startsWith("textures/item/")
                         || p.startsWith("textures/particle/") || p.startsWith("textures/misc/enchanted_glint")
                         || p.startsWith("textures/gui/sprites/hud/hotbar") || p.startsWith("textures/entity/end_crystal/")
                         || p.startsWith("textures/entity/shield") || p.startsWith("textures/entity/projectiles/wind_charge")
