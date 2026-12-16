@@ -6,6 +6,7 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
+- Panels menu: save dragged panel positions to disk; maybe inline settings on right click instead of opening the full menu.
 - HUD Widgets: maybe hide the vanilla effect icons (top right) while the Potions widget is on, and let widgets be dragged.
 - Fix the cosmetics preview zoom: cosmetics are misplaced when the preview is zoomed (see [[Known Issues]]).
 - Test the Spotify module with a real account: link, live song, cover, and keys with Premium.
@@ -31,3 +32,4 @@ tags: [voidvisuals, roadmap]
   - [x] 8C: Lightweight pass (profile first, zero cost when off, no allocations, lazy loading, quality settings, Potato mode, `Performance.md`)
 - [x] Extra: Spotify now-playing module #spotify
 - [x] Extra: HUD Widgets #hud
+- [x] Extra: Panels menu style #ui

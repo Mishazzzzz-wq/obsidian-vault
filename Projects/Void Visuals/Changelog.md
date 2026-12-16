@@ -5,6 +5,15 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-16 — Panels menu style #ui
+- New **Menu Style** option (Settings): Classic or **Panels** (`ui/PanelScreen.java`), modeled on the user's reference clip.
+  - Modules tab: Visuals, PvP, Utility and Client panels side by side; check mark on enabled modules; hover shows the description above; left click toggles, right click opens the module's settings in the full menu; drag a header to move a panel (until restart); scroll long panels.
+  - Themes tab: 17 two-color gradient themes (White-Silver to Vaporwave); a click sets the accent and its gradient end (`UiSettings.accentEnd`, `Theme.accentEnd()`).
+  - Full Menu tab opens the classic menu. Auto-scales so all panels fit at any GUI scale.
+- HUD Widgets hides its watermark and island while the panel menu is open, so the tab bar is clear.
+- Checked in game: panels, hover text, toggling, right click to settings, theme pick. Screenshots: `files/v2-panels-menu.png`, `files/v2-panels-themes.png`.
+- Commit: `56d5bdc`.
+
 ## 2026-12-16 — HUD Widgets #hud
 - New **HUD Widgets** module in Utility (`module/impl/utility/HudWidgets.java`), styled after a reference clip the user sent:
   - Watermark bar at the top: Void Visuals, username, FPS, ping, time; separator Dot/Slash/Dash/Arrow/None; each part can be hidden.
