@@ -14,6 +14,7 @@ import java.util.List;
 public abstract class Module {
     /** Called whenever any module is toggled. Installed by the mod core for autosave. */
     private static Runnable toggleHook = () -> { };
+    private static final List<java.util.function.Consumer<Module>> TOGGLE_LISTENERS = new ArrayList<>();
 
     private final String name;
     private final String description;
@@ -36,6 +37,11 @@ public abstract class Module {
 
     public static void setToggleHook(Runnable hook) {
         toggleHook = hook;
+    }
+
+    /** Called with the module after every real on/off change (for HUD feedback). */
+    public static void addToggleListener(java.util.function.Consumer<Module> listener) {
+        TOGGLE_LISTENERS.add(listener);
     }
 
     public final String name() {
@@ -66,6 +72,9 @@ public abstract class Module {
             onDisable();
         }
         toggleHook.run();
+        for (java.util.function.Consumer<Module> l : TOGGLE_LISTENERS) {
+            l.accept(this);
+        }
     }
 
     public final void toggle() {
