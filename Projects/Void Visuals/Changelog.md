@@ -5,6 +5,12 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-16 — Panels: inline settings #ui
+- Right click a module in the Panels menu to expand its settings inside the panel: checkboxes, sliders (drag), modes (left click next, right click back), keybinds (click, press a key; Esc or Backspace unbinds) and color swatches. Settings that only show when another is on hide and show live.
+- Colors, text fields and actions, plus the "All settings" row, open the module's page in the full menu.
+- Checked in game: expanded Clear View, toggled Clear Lava (Lava Distance hid), dragged Water Distance to 208. Screenshot: `files/v2-panels-inline-settings.png`.
+- Commit: `a331acf`.
+
 ## 2026-12-16 — Panels menu style #ui
 - New **Menu Style** option (Settings): Classic or **Panels** (`ui/PanelScreen.java`), modeled on the user's reference clip.
   - Modules tab: Visuals, PvP, Utility and Client panels side by side; check mark on enabled modules; hover shows the description above; left click toggles, right click opens the module's settings in the full menu; drag a header to move a panel (until restart); scroll long panels.
