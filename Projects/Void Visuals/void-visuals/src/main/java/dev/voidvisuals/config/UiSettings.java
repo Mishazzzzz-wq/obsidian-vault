@@ -25,6 +25,9 @@ public final class UiSettings {
             "Size of this menu; Auto follows Minecraft's GUI scale", 0.0, 0.0, 4.0, 0.5).zeroLabel("Auto");
     public final KeybindSetting menuKey = new KeybindSetting("Menu Key",
             "Opens this menu", GLFW.GLFW_KEY_RIGHT_SHIFT);
+    public final dev.voidvisuals.setting.ModeSetting menuStyle = new dev.voidvisuals.setting.ModeSetting("Menu Style",
+            "Classic: this menu. Panels: floating category panels with check marks and gradient themes",
+            "Classic", List.of("Classic", "Panels"));
 
     // Performance.
     public final dev.voidvisuals.setting.BooleanSetting potato = new dev.voidvisuals.setting.BooleanSetting("Potato Mode",
@@ -38,10 +41,12 @@ public final class UiSettings {
 
     /** Sidebar section the menu last showed; reopened next time. Not shown on the Settings page. */
     public String lastSection = "HOME";
+    /** Second color of a gradient theme (0 = derived from the accent). Set from the Panels theme grid. */
+    public int accentEnd;
     /** Colors saved from any color picker (newest first). */
     public final java.util.List<Integer> swatches = new java.util.ArrayList<>();
 
-    private final List<Setting<?>> all = List.of(accent, blurStrength, animationSpeed, guiScale, menuKey,
+    private final List<Setting<?>> all = List.of(accent, blurStrength, animationSpeed, guiScale, menuKey, menuStyle,
             potato, postQuality, particleDensity, debugOverlay);
 
     public UiSettings() {
@@ -80,6 +85,8 @@ public final class UiSettings {
         animationSpeed.set(1.0);
         guiScale.set(0.0);
         menuKey.set(GLFW.GLFW_KEY_RIGHT_SHIFT);
+        menuStyle.set("Classic");
+        accentEnd = 0;
         potato.set(false);
         postQuality.set("High");
         particleDensity.set(1.0);
@@ -93,6 +100,7 @@ public final class UiSettings {
             obj.add(s.name(), s.toJson());
         }
         obj.addProperty("lastSection", lastSection);
+        obj.addProperty("accentEnd", accentEnd);
         com.google.gson.JsonArray sw = new com.google.gson.JsonArray();
         swatches.forEach(sw::add);
         obj.add("swatches", sw);
@@ -106,6 +114,9 @@ public final class UiSettings {
         JsonObject obj = json.getAsJsonObject();
         if (obj.has("lastSection") && obj.get("lastSection").isJsonPrimitive()) {
             lastSection = obj.get("lastSection").getAsString();
+        }
+        if (obj.has("accentEnd") && obj.get("accentEnd").isJsonPrimitive()) {
+            accentEnd = obj.get("accentEnd").getAsInt();
         }
         if (obj.has("swatches") && obj.get("swatches").isJsonArray()) {
             swatches.clear();

@@ -123,10 +123,11 @@ public final class HudWidgets extends Module {
         m.scale(s, s);
         long now = System.currentTimeMillis();
         float top = 4f;
-        if (island.get()) {
+        boolean panels = mc.currentScreen instanceof dev.voidvisuals.ui.PanelScreen;
+        if (island.get() && !panels) {
             top = renderIsland(ctx, mc, sw, top, now) + 4f;
         }
-        if (watermark.get()) {
+        if (watermark.get() && !panels) {
             renderWatermark(ctx, mc, sw, top);
         }
         float left = sh * 0.3f;

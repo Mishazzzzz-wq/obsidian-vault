@@ -24,7 +24,8 @@ public final class KeyHandler {
             return false;
         }
         if (key == VoidVisuals.config().ui().menuKey.get()) {
-            client.setScreen(new VVScreen());
+            client.setScreen(VoidVisuals.config().ui().menuStyle.get().equals("Panels")
+                    ? new dev.voidvisuals.ui.PanelScreen() : new VVScreen());
             return true;
         }
         for (SavedConfigs.Entry entry : VoidVisuals.config().saved().entries()) {

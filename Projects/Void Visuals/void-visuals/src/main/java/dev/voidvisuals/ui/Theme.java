@@ -44,6 +44,12 @@ public final class Theme {
         return ColorUtil.themeAccent() | 0xFF000000;
     }
 
+    /** End color of the accent gradient: the chosen gradient theme's second color, or a lighter accent. */
+    public static int accentEnd() {
+        int end = dev.voidvisuals.VoidVisuals.config() != null ? dev.voidvisuals.VoidVisuals.config().ui().accentEnd : 0;
+        return end != 0 ? end | 0xFF000000 : ColorUtil.lerp(accent(), 0xFFFFFFFF, 0.35f);
+    }
+
     /** Text color that stays readable on the accent color. */
     public static int onAccent() {
         return ColorUtil.luminance(accent()) > 0.6f ? TEXT_DARK : TEXT;
