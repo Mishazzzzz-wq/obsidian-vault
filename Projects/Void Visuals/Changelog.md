@@ -5,6 +5,14 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-16 — No Hurt Cam #pvp
+- New **No Hurt Cam** module in PvP (`module/impl/pvp/NoHurtCam.java`): removes the screen tilt when you take damage.
+  - **Strength:** how much tilt is left (0% = none, the default; 100% = vanilla).
+  - **No Death Roll:** keeps the camera level while dying (off by default).
+- Built into Void Visuals rather than bundling a separate mod. It scales the same value as vanilla's Damage Tilt accessibility option (`GameRendererMixin`, wraps the option read in `tiltViewWhenHurt`).
+- Checked in game with `/damage`: vanilla tilts the horizon hard, and with the module on it stays level. Screenshot: `files/v2-no-hurt-cam.png`.
+- Commit: `7f4714a`.
+
 ## 2026-12-16 — Hit Effects + Void Config #pvp
 - New **Hit Effects** module in PvP (`module/impl/pvp/HitEffects.java`), a purple "Void" take on the user's second reference clip:
   - **Ripple:** a ring wave where the hit lands, facing you, easing outward.
