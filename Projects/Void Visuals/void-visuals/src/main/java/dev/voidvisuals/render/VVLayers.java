@@ -15,6 +15,10 @@ public final class VVLayers {
             RenderSetup.builder(VVPipelines.COSMETIC_COLOR).translucent().expectedBufferSize(1 << 16).build());
     public static final RenderLayer COLOR_ADDITIVE = RenderLayer.of("voidvisuals_color_additive",
             RenderSetup.builder(VVPipelines.WORLD_COLOR_ADDITIVE).translucent().expectedBufferSize(1 << 16).build());
+    public static final RenderLayer XRAY_COLOR = RenderLayer.of("voidvisuals_xray_color",
+            RenderSetup.builder(VVPipelines.XRAY_COLOR).translucent().expectedBufferSize(1 << 16).build());
+    public static final RenderLayer XRAY_LINES = RenderLayer.of("voidvisuals_xray_lines",
+            RenderSetup.builder(VVPipelines.XRAY_LINES).expectedBufferSize(1 << 16).build());
     public static final RenderLayer GLOW = RenderLayer.of("voidvisuals_glow",
             RenderSetup.builder(VVPipelines.WORLD_GLOW).translucent().expectedBufferSize(1 << 16).build());
 

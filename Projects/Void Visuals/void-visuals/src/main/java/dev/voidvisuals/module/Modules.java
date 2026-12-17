@@ -62,6 +62,7 @@ public final class Modules {
     public static final Freecam FREECAM = new Freecam(false);
     public static final Freecam NOCLIP_FREECAM = new Freecam(true);
     public static final StaffAlert STAFF_ALERT = new StaffAlert();
+    public static final dev.voidvisuals.module.impl.utility.GeodeFinder GEODE_FINDER = new dev.voidvisuals.module.impl.utility.GeodeFinder();
     public static final dev.voidvisuals.module.impl.utility.Spotify SPOTIFY = new dev.voidvisuals.module.impl.utility.Spotify();
     public static final dev.voidvisuals.module.impl.utility.HudWidgets HUD_WIDGETS = new dev.voidvisuals.module.impl.utility.HudWidgets();
 
@@ -73,6 +74,6 @@ public final class Modules {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM, NOCLIP_FREECAM, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM, NOCLIP_FREECAM, GEODE_FINDER, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
     }
 }

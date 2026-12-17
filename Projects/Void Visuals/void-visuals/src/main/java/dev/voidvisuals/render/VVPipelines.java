@@ -15,8 +15,9 @@ import net.minecraft.util.Identifier;
  * compiled together with vanilla shaders on resource reload (errors show up in the log at startup,
  * not mid-game). {@link #init()} only forces this class to load early.
  *
- * <p>Nothing here disables depth testing for world geometry: every world pipeline uses the default
- * LEQUAL depth test, so nothing the mod draws can be seen through blocks.
+ * <p>World pipelines use the default LEQUAL depth test, so effects are hidden behind blocks. The one
+ * exception is the two {@code XRAY_*} pipelines, used only by the Geode Finder module (off by
+ * default), which draw its highlights through terrain.
  */
 public final class VVPipelines {
     /** Signed-distance rounded rectangles for the whole UI. Drawn inside the vanilla GUI batch. */
@@ -56,6 +57,32 @@ public final class VVPipelines {
                     .withDepthWrite(true)
                     .withCull(false)
                     .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
+                    .build());
+
+    /** Geode Finder fill: like {@link #WORLD_COLOR} but drawn over terrain (no depth test). */
+    public static final RenderPipeline XRAY_COLOR = RenderPipelines.register(
+            RenderPipeline.builder(RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET)
+                    .withLocation(id("pipeline/xray_color"))
+                    .withVertexShader("core/position_color")
+                    .withFragmentShader("core/position_color")
+                    .withBlend(BlendFunction.TRANSLUCENT)
+                    .withDepthWrite(false)
+                    .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+                    .withCull(false)
+                    .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
+                    .build());
+
+    /** Geode Finder outlines: vanilla's line shader drawn over terrain (no depth test). */
+    public static final RenderPipeline XRAY_LINES = RenderPipelines.register(
+            RenderPipeline.builder(RenderPipelines.TRANSFORMS_PROJECTION_FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+                    .withLocation(id("pipeline/xray_lines"))
+                    .withVertexShader("core/rendertype_lines")
+                    .withFragmentShader("core/rendertype_lines")
+                    .withBlend(BlendFunction.TRANSLUCENT)
+                    .withDepthWrite(false)
+                    .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+                    .withCull(false)
+                    .withVertexFormat(VertexFormats.POSITION_COLOR_NORMAL_LINE_WIDTH, VertexFormat.DrawMode.LINES)
                     .build());
 
     /** Same as {@link #WORLD_COLOR} with additive blending, for glows. */
