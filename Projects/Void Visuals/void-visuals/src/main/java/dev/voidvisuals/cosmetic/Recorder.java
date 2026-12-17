@@ -109,11 +109,14 @@ public final class Recorder implements Sink {
         if (color.count > 0) {
             queue.submitCustom(matrices, VVLayers.COSMETIC, (entry, vc) -> emitTriangles(color, entry.getPositionMatrix(), vc));
         }
+        // The menu preview renders into a transparent buffer, where additive blending would darken
+        // the menu behind it: there, additive parts and glows blend normally.
         if (additive.count > 0) {
-            queue.submitCustom(matrices, VVLayers.COLOR_ADDITIVE, (entry, vc) -> emitTriangles(additive, entry.getPositionMatrix(), vc));
+            queue.submitCustom(matrices, gui ? VVLayers.COSMETIC : VVLayers.COLOR_ADDITIVE,
+                    (entry, vc) -> emitTriangles(additive, entry.getPositionMatrix(), vc));
         }
         if (glow.count > 0) {
-            queue.submitCustom(matrices, VVLayers.GLOW, (entry, vc) -> emitGlows(entry.getPositionMatrix(), vc));
+            queue.submitCustom(matrices, gui ? VVLayers.GUI_GLOW : VVLayers.GLOW, (entry, vc) -> emitGlows(entry.getPositionMatrix(), vc));
         }
     }
 

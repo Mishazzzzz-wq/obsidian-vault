@@ -108,6 +108,9 @@ public final class PlayerPreview extends Widget {
         EntityRenderer<? super ClientPlayerEntity, ?> renderer = client.getEntityRenderDispatcher().getRenderer(player);
         EntityRenderState state = renderer.getAndUpdateRenderState(player, 1f);
         state.light = 15728880;
+        if (state instanceof net.minecraft.client.render.entity.state.ArmedEntityRenderState armed) {
+            dev.voidvisuals.cosmetic.WeaponRenderer.previewHold(armed, player);
+        }
         state.shadowPieces.clear();
         state.outlineColor = 0;
         float height = 1.8f;

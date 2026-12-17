@@ -84,7 +84,7 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 
 - **Home**: text cards for Visuals, PvP, Configs and Settings, with how many modules are on. The
   menu has no icons or logos.
-- **Cosmetics**: hats, capes, wings, back items, auras, halos, pets and masks, all original and
+- **Cosmetics**: hats, capes, wings, back items, auras, halos, pets, masks and weapons, all original and
   procedural. Each has materials (solid, metallic, glass, glow, gradient, rainbow, galaxy, holo,
   outline) and colorways. Save outfits, and use emotes from the wheel.
   - Every cosmetic is attached to a part of the player model, so it follows walking, sprinting,
@@ -92,6 +92,11 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
     items to the upper back, capes to the shoulders, auras around the body.
   - Cosmetic capes replace the vanilla cape, and capes are hidden while you wear an elytra. Back
     items move out of the way of a chestplate or a vanilla cape.
+  - **Weapons** change how a held sword looks (any sword, either hand), in first and third person:
+    Ember Greatsword, Dawn Axe, Nebula Pickaxe, Inferno Axe, Cinder Scythe, Frost Scythe, Sunsteel
+    Axe and Abyss Sickle. They are original voxel models; the blade or head takes the cosmetic's
+    colors. The sword itself is unchanged: same item, same reach, same damage. With a weapon
+    equipped, the wardrobe preview puts a sword in your hand so you can see it.
 - **Characters**: play as a 3D character instead of your skin. Six built-in originals (Iron Tyrant,
   Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith), or import your own Blockbench
   `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors, scale, first-person arm and a

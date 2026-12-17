@@ -25,6 +25,8 @@ public final class Pose {
     public float petYaw;
     /** True when drawn in the menu preview rather than the world. */
     public boolean preview;
+    /** Brightness for held weapons, 0..1 (1 elsewhere). */
+    public float light = 1f;
     /** Another player's look (from the cosmetics server): your own local files must not be used. */
     public boolean remote;
 }

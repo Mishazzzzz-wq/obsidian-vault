@@ -110,6 +110,22 @@ public final class VVPipelines {
                     .build());
 
     /**
+     * {@link #WORLD_GLOW} for the menu's player preview: additive blending into the preview's
+     * transparent buffer leaves the alpha low, which darkens the menu where the buffer is drawn, so
+     * the menu blends glows normally instead.
+     */
+    public static final RenderPipeline GUI_GLOW = RenderPipelines.register(
+            RenderPipeline.builder(RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET)
+                    .withLocation(id("pipeline/gui_glow"))
+                    .withVertexShader(id("core/world_glow"))
+                    .withFragmentShader(id("core/world_glow"))
+                    .withBlend(BlendFunction.TRANSLUCENT)
+                    .withDepthWrite(false)
+                    .withCull(false)
+                    .withVertexFormat(VertexFormats.POSITION_TEXTURE_COLOR, VertexFormat.DrawMode.QUADS)
+                    .build());
+
+    /**
      * Chams fill: re-draws an entity model in a flat translucent color. LEQUAL depth test against the
      * model that was just drawn, so it only covers the visible surface and never shows through walls.
      */

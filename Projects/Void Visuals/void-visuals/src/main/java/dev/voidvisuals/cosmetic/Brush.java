@@ -372,6 +372,16 @@ public final class Brush {
         }
     }
 
+    /** A glow sprite with a fixed color (not the style's), scaled by the style's glow and opacity. */
+    public void glowColor(float x, float y, float z, float size, int color, float strength) {
+        transform(x, y, z);
+        Style s = paint.style();
+        int a = Math.round(255f * Math.max(0f, Math.min(1f, strength * s.glow * s.opacity)));
+        if (a > 2) {
+            sink.glow(ox, oy, oz, size * currentScale(), (color & 0xFFFFFF) | a << 24);
+        }
+    }
+
     static float cos(float a) {
         return (float) Math.cos(a);
     }

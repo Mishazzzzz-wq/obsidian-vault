@@ -172,13 +172,15 @@ public final class VoidVisuals {
         if (every == null || !devMenuOpened) {
             return;
         }
-        int period = Integer.parseInt(every);
+        // "TICKS" cycles every slot, "TICKS:SLOT" (e.g. 60:WEAPONS) only that one.
+        String only = every.contains(":") ? every.substring(every.indexOf(':') + 1) : null;
+        int period = Integer.parseInt(only == null ? every : every.substring(0, every.indexOf(':')));
         if (devCycleTicks++ % period != 0) {
             return;
         }
         java.util.List<dev.voidvisuals.cosmetic.Cosmetic> all = new java.util.ArrayList<>();
         for (dev.voidvisuals.cosmetic.Slot slot : dev.voidvisuals.cosmetic.Slot.values()) {
-            if (slot.equippable()) {
+            if (slot.equippable() && (only == null || slot.name().equals(only))) {
                 all.addAll(dev.voidvisuals.cosmetic.CosmeticRegistry.inSlot(slot));
             }
         }
@@ -347,6 +349,16 @@ public final class VoidVisuals {
         if (sub != null && modules.byName(sub).isPresent()) {
             // Dev only: -PdevMenu=UTILITY:Freecam opens that module's settings page.
             screen.navigate(new dev.voidvisuals.ui.page.ModuleSettingsPage(screen, modules.byName(sub).get()));
+            sub = null;
+        }
+        if (sub != null && section.equals("COSMETICS")) {
+            // Dev only: -PdevMenu=COSMETICS:WEAPONS opens the wardrobe on that slot.
+            for (dev.voidvisuals.cosmetic.Slot s : dev.voidvisuals.cosmetic.Slot.values()) {
+                if (s.name().equals(sub)) {
+                    dev.voidvisuals.ui.page.CosmeticsPage.showSlot(s);
+                    screen.navigate(new dev.voidvisuals.ui.page.CosmeticsPage(screen));
+                }
+            }
             sub = null;
         }
         if (sub != null) {

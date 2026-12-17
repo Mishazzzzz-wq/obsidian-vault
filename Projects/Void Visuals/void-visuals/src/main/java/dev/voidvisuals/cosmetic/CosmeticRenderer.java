@@ -138,6 +138,8 @@ public final class CosmeticRenderer {
                 case HEAD, BODY -> b.translate(0f, 1.5f, 0f);
                 case FEET, WORLD -> {
                 }
+                // In the right hand at the hip, pointing forward and up.
+                case HAND -> b.translate(-0.375f, 0.72f, 0.06f).rotX(1.2f).rotY((float) (Math.PI / 2));
             }
             b.translate(style.offsetX, style.offsetY, style.offsetZ);
             b.scale(style.scale);

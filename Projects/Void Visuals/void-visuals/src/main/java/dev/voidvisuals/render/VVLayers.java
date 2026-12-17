@@ -21,6 +21,8 @@ public final class VVLayers {
             RenderSetup.builder(VVPipelines.XRAY_LINES).expectedBufferSize(1 << 16).build());
     public static final RenderLayer GLOW = RenderLayer.of("voidvisuals_glow",
             RenderSetup.builder(VVPipelines.WORLD_GLOW).translucent().expectedBufferSize(1 << 16).build());
+    public static final RenderLayer GUI_GLOW = RenderLayer.of("voidvisuals_gui_glow",
+            RenderSetup.builder(VVPipelines.GUI_GLOW).translucent().expectedBufferSize(1 << 16).build());
 
     private static final Map<Identifier, RenderLayer> CHAMS_FILL = new HashMap<>();
     private static final Map<Identifier, RenderLayer> CHAMS_OUTLINE = new HashMap<>();

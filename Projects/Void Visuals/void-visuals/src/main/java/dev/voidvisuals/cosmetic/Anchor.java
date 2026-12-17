@@ -12,5 +12,10 @@ public enum Anchor {
     /** The model root: origin at the feet, turned and tilted with the whole body. */
     FEET,
     /** The model root on players; in the world pass (pets) the feet, not rotated. */
-    WORLD
+    WORLD,
+    /**
+     * A held sword (see {@link WeaponRenderer}): the grip at the origin, +Y along the handle toward the
+     * blade, +X across the blade (axe heads point to -X), Z is the thickness.
+     */
+    HAND
 }

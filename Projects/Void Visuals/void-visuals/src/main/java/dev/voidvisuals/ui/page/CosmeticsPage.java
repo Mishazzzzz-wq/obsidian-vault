@@ -45,6 +45,11 @@ public final class CosmeticsPage extends Page {
     private final Map<String, Animation> hover = new HashMap<>();
     private final List<Hit> hits = new ArrayList<>();
     private Slot slot = lastSlot;
+
+    /** Opens the next wardrobe page on this slot (dev screenshots). */
+    public static void showSlot(Slot s) {
+        lastSlot = s;
+    }
     private float gridTop;
     private float gridBottom;
 
