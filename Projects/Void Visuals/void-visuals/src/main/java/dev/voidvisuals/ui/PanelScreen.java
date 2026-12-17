@@ -15,7 +15,6 @@ import dev.voidvisuals.render.gui.TextDraw;
 import dev.voidvisuals.ui.anim.Animation;
 import dev.voidvisuals.ui.anim.Easing;
 import dev.voidvisuals.ui.page.ModuleSettingsPage;
-import dev.voidvisuals.ui.widget.Icons;
 import dev.voidvisuals.util.ColorUtil;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -70,7 +69,7 @@ public final class PanelScreen extends Screen {
     private record Entry(String name, String description, Module module, Section section) {
     }
 
-    private record PanelDef(String id, String title, Icons.Painter icon, List<Entry> entries) {
+    private record PanelDef(String id, String title, List<Entry> entries) {
     }
 
     private final Animation open = new Animation(0f, 160f, Easing.EASE_OUT_CUBIC);
@@ -90,32 +89,38 @@ public final class PanelScreen extends Screen {
 
     private void computeScale() {
         float total = 4 * PANEL_W + 3 * GAP + 24f;
-        ui = Math.min(1f, Math.min(this.width / total, this.height / 260f));
+        // Fit the widest row of panels and the tallest collapsed panel (tabs above, margin below).
+        int rowsMax = 0;
+        for (PanelDef p : panels) {
+            rowsMax = Math.max(rowsMax, p.entries().size());
+        }
+        float tallest = 62f + HEADER_H + rowsMax * ROW_H + 14f;
+        ui = Math.min(1f, Math.min(this.width / total, this.height / Math.max(260f, tallest)));
         vw = this.width / ui;
         vh = this.height / ui;
     }
 
     public PanelScreen() {
-        super(Text.literal("Void Visuals"));
-        panels.add(category("visuals", "Visuals", Icons::eye, Category.VISUALS));
-        panels.add(category("pvp", "PvP", Icons::sword, Category.PVP));
-        panels.add(category("utility", "Utility", Icons::crosshair, Category.UTILITY));
+        super(Text.literal("Void Visuals " + VoidVisuals.VERSION));
+        panels.add(category("visuals", "Visuals", Category.VISUALS));
+        panels.add(category("pvp", "PvP", Category.PVP));
+        panels.add(category("utility", "Utility", Category.UTILITY));
         List<Entry> client = new ArrayList<>();
         for (Section s : new Section[]{Section.COSMETICS, Section.CHARACTERS, Section.NAMESWITCH,
                 Section.CONFIGS, Section.SETTINGS}) {
             client.add(new Entry(s.label(), "Opens " + s.label() + " in the full menu", null, s));
         }
-        panels.add(new PanelDef("client", "Client", Icons::sparkle, client));
+        panels.add(new PanelDef("client", "Client", client));
     }
 
-    private static PanelDef category(String id, String title, Icons.Painter icon, Category c) {
+    private static PanelDef category(String id, String title, Category c) {
         List<Entry> list = new ArrayList<>();
         for (Module m : VoidVisuals.modules().all()) {
             if (m.category() == c) {
                 list.add(new Entry(m.name(), m.description(), m, null));
             }
         }
-        return new PanelDef(id, title, icon, list);
+        return new PanelDef(id, title, list);
     }
 
     @Override
@@ -308,7 +313,8 @@ public final class PanelScreen extends Screen {
         Shapes.rect(ctx, x, y, PANEL_W, h, 9f, 0xF20C0C10);
         Shapes.outline(ctx, x, y, PANEL_W, h, 9f, 0.75f, 0x12FFFFFF);
         TextDraw.draw(ctx, p.title(), FontStyle.SMALL_MEDIUM, x + 9f, y + 14f, Theme.TEXT);
-        p.icon().paint(ctx, x + PANEL_W - 13f, y + 11f, 9f, Theme.TEXT);
+        String tag = p.id().equals("client") ? VoidVisuals.VERSION : String.valueOf(p.entries().size());
+        TextDraw.drawRight(ctx, tag, FontStyle.CAPTION, x + PANEL_W - 9f, y + 14f, Theme.SUBTEXT);
         float scroll = Math.min(scrolls.getOrDefault(p.id(), 0f), maxScroll(p, h));
         float clipTop = y + HEADER_H - 2f;
         float clipBottom = y + h - 3f;
@@ -329,16 +335,17 @@ public final class PanelScreen extends Screen {
                     hoverText = e.description() + (e.module() != null ? "  ·  right click for settings" : "");
                 }
                 int col = hover || open ? acc : on ? Theme.TEXT : ColorUtil.fade(Theme.SUBTEXT, 0.95f);
-                TextDraw.draw(ctx, TextDraw.ellipsize(e.name(), FontStyle.SMALL, PANEL_W - 30f), FontStyle.SMALL,
+                String mark = on ? "on" : e.section() != null ? ">" : "";
+                float markW = mark.isEmpty() ? 0f : TextDraw.width(mark, FontStyle.CAPTION) + 6f;
+                TextDraw.draw(ctx, TextDraw.ellipsize(e.name(), FontStyle.SMALL, PANEL_W - 18f - markW), FontStyle.SMALL,
                         x + 9f, ry + ROW_H * 0.5f + 3f, col);
-                if (on) {
-                    Icons.check(ctx, x + PANEL_W - 13f, ry + ROW_H * 0.5f, 6f, 1.2f, Theme.TEXT);
-                } else if (e.section() != null) {
-                    Icons.chevronRight(ctx, x + PANEL_W - 13f, ry + ROW_H * 0.5f, 5f, 1.1f, Theme.SUBTEXT);
+                if (!mark.isEmpty()) {
+                    TextDraw.drawRight(ctx, mark, FontStyle.CAPTION, x + PANEL_W - 9f, ry + ROW_H * 0.5f + 2.5f,
+                            on ? acc : Theme.SUBTEXT);
                 }
             } else if (r.kind() == 2) {
                 TextDraw.draw(ctx, "All settings", FontStyle.CAPTION, x + 14f, ry + 8.5f, hover ? acc : Theme.SUBTEXT);
-                Icons.chevronRight(ctx, x + PANEL_W - 13f, ry + 6f, 4f, 1f, hover ? acc : Theme.SUBTEXT);
+                TextDraw.drawRight(ctx, ">", FontStyle.CAPTION, x + PANEL_W - 9f, ry + 8.5f, hover ? acc : Theme.SUBTEXT);
             } else {
                 renderSetting(ctx, r, x, ry, hover, acc);
             }
@@ -366,7 +373,6 @@ public final class PanelScreen extends Screen {
             float bx = right - 8f;
             if (b.get()) {
                 Shapes.rect(ctx, bx, ry + 2.5f, 8f, 8f, 2f, acc);
-                Icons.check(ctx, bx + 4f, ry + 6.5f, 4.5f, 1f, ColorUtil.luminance(acc) > 0.6f ? Theme.TEXT_DARK : Theme.TEXT);
             } else {
                 Shapes.outline(ctx, bx, ry + 2.5f, 8f, 8f, 2f, 0.8f, 0x55FFFFFF);
             }
@@ -397,7 +403,7 @@ public final class PanelScreen extends Screen {
             Shapes.outline(ctx, right - 8f, ry + 2.5f, 8f, 8f, 2f, 0.7f, 0x55FFFFFF);
         } else {
             TextDraw.draw(ctx, TextDraw.ellipsize(name, FontStyle.CAPTION, PANEL_W - 38f), FontStyle.CAPTION, lx, base, textCol);
-            Icons.chevronRight(ctx, right - 3f, ry + 6f, 4f, 1f, Theme.SUBTEXT);
+            TextDraw.drawRight(ctx, ">", FontStyle.CAPTION, right, base, Theme.SUBTEXT);
         }
     }
 
@@ -440,9 +446,9 @@ public final class PanelScreen extends Screen {
             }
             if ((current | 0xFF000000) == t.from() && VoidVisuals.config().ui().accentEnd == t.to()) {
                 Shapes.outline(ctx, cx, cy, cw, ch, 7f, 1.2f, 0xEEFFFFFF);
-                Icons.check(ctx, cx + cw - 12f, cy + ch * 0.5f, 7f, 1.4f, Theme.TEXT);
+                TextDraw.drawRight(ctx, "Active", FontStyle.CAPTION, cx + cw - 8f, cy + 12f, Theme.TEXT);
             }
-            TextDraw.draw(ctx, t.name(), FontStyle.SMALL_MEDIUM, cx + 9f, cy + 12f, Theme.TEXT);
+            TextDraw.draw(ctx, TextDraw.ellipsize(t.name(), FontStyle.SMALL_MEDIUM, cw - 50f), FontStyle.SMALL_MEDIUM, cx + 9f, cy + 12f, Theme.TEXT);
             TextDraw.draw(ctx, String.format("#%06X -> #%06X", t.from() & 0xFFFFFF, t.to() & 0xFFFFFF), FontStyle.CAPTION,
                     cx + 9f, cy + 23f, 0xCCFFFFFF);
         }

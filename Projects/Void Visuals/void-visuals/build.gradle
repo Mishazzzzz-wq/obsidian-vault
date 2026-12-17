@@ -28,7 +28,12 @@ loom {
     runs {
         client {
             // Development client only: a 720p window keeps screenshots and testing consistent.
-            programArgs "--width", "1280", "--height", "720"
+            def devSize = project.hasProperty("devSize") ? project.property("devSize").toString().split("x") : ["1280", "720"]
+            programArgs "--width", devSize[0], "--height", devSize[1]
+            // Dev only: -PdevScales=1,2,3,4,0 steps Minecraft's GUI scale every 4 s (0 = Auto) for layout checks.
+            if (project.hasProperty("devScales")) {
+                vmArg "-Dvoidvisuals.devScales=${project.property("devScales")}"
+            }
             // Optional: ./gradlew runClient -PquickPlay="New World" joins that singleplayer world directly.
             // Dev only: -PdevMenu=VISUALS opens the menu on that section at the title screen (for screenshots).
             if (project.hasProperty("devMenu")) {

@@ -25,13 +25,6 @@ public final class PillButton extends Widget {
     private final Animation hover = new Animation(0f, 120f, Easing.EASE_OUT_QUAD);
     private final Animation press = new Animation(0f, 90f, Easing.EASE_OUT_QUAD);
     private boolean pressed;
-    /** Optional icon drawn left of the label. */
-    private IconPainter icon;
-
-    @FunctionalInterface
-    public interface IconPainter {
-        void paint(DrawContext ctx, float cx, float cy, int color);
-    }
 
     public PillButton(String label, Kind kind, Runnable action) {
         this(() -> label, kind, action);
@@ -43,13 +36,8 @@ public final class PillButton extends Widget {
         this.action = action;
     }
 
-    public PillButton icon(IconPainter painter) {
-        this.icon = painter;
-        return this;
-    }
-
     public float preferredWidth() {
-        return TextDraw.width(label.get(), FONT) + PAD * 2f + (icon != null ? 12f : 0f);
+        return TextDraw.width(label.get(), FONT) + PAD * 2f;
     }
 
     @Override
@@ -82,16 +70,8 @@ public final class PillButton extends Widget {
         if (kind != Kind.ACCENT) {
             Shapes.outline(ctx, bx, by, bw, bh, Theme.PILL_RADIUS, 1f, Theme.CONTROL_BORDER);
         }
-        String s = TextDraw.ellipsize(label.get(), FONT, width - PAD * 2f - (icon != null ? 12f : 0f));
-        float baseline = TextDraw.centerBaseline(FONT, y + height * 0.5f);
-        if (icon != null) {
-            float total = 12f + TextDraw.width(s, FONT);
-            float start = x + (width - total) * 0.5f;
-            icon.paint(ctx, start + 4.5f, y + height * 0.5f, text);
-            TextDraw.draw(ctx, s, FONT, start + 12f, baseline, text);
-        } else {
-            TextDraw.drawCentered(ctx, s, FONT, x + width * 0.5f, baseline, text);
-        }
+        String s = TextDraw.ellipsize(label.get(), FONT, width - PAD * 2f);
+        TextDraw.drawCentered(ctx, s, FONT, x + width * 0.5f, TextDraw.centerBaseline(FONT, y + height * 0.5f), text);
     }
 
     @Override

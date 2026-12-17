@@ -19,11 +19,9 @@ import java.util.function.Consumer;
  */
 public final class ModuleCard extends Widget {
     public static final float HEIGHT = 50f;
-    private static final float ARROW_ZONE = 30f;
 
     private final Module module;
     private final Consumer<Module> openSettings;
-    private final Icons.Painter icon;
     private final Animation on;
     private final Animation hover = new Animation(0f, 130f, Easing.EASE_OUT_QUAD);
     private final Animation arrowHover = new Animation(0f, 120f, Easing.EASE_OUT_QUAD);
@@ -35,12 +33,16 @@ public final class ModuleCard extends Widget {
     public ModuleCard(Module module, Consumer<Module> openSettings) {
         this.module = module;
         this.openSettings = openSettings;
-        this.icon = Icons.forModule(module);
         this.on = new Animation(module.isEnabled() ? 1f : 0f, 150f, Easing.EASE_OUT_QUAD);
     }
 
     public Module module() {
         return module;
+    }
+
+    /** Width of the "Edit" zone at the card's right edge; clicking there opens the settings. */
+    public static float editZone() {
+        return TextAction.zone("Edit");
     }
 
     /** Moves the card to its grid slot; the first placement snaps, later ones glide. */
@@ -75,7 +77,7 @@ public final class ModuleCard extends Widget {
         boolean over = isTargetVisible() && isMouseOver(mouseX, mouseY);
         on.animateTo(module.isEnabled() ? 1f : 0f);
         hover.animateTo(over ? 1f : 0f);
-        arrowHover.animateTo(over && mouseX >= x + width - ARROW_ZONE ? 1f : 0f);
+        arrowHover.animateTo(over && mouseX >= x + width - editZone() ? 1f : 0f);
         float t = on.get();
         float h = hover.get();
         float lift = h * 2f;
@@ -96,15 +98,9 @@ public final class ModuleCard extends Widget {
         Shapes.rect(ctx, 0f, 0f, width, height, Theme.CARD_RADIUS, ColorUtil.lerp(off, onColor, t));
         Shapes.outline(ctx, 0f, 0f, width, height, Theme.CARD_RADIUS, 1f, ColorUtil.fade(0x0DFFFFFF, 1f - t));
 
-        float box = 26f;
-        float bx = 11f;
-        float by = (height - box) * 0.5f;
-        int boxOff = ColorUtil.lerp(Theme.CONTROL, ColorUtil.withAlpha(Theme.accent(), 0x3A), h);
-        Shapes.rect(ctx, bx, by, box, box, 8f, ColorUtil.lerp(boxOff, 0xFF111114, t));
-        icon.paint(ctx, bx + box * 0.5f, by + box * 0.5f, 12f, ColorUtil.lerp(0xFFE6E6EA, 0xFFFFFFFF, Math.max(h, t)));
-
-        float textLeft = bx + box + 10f;
-        float textRight = width - ARROW_ZONE - 4f;
+        float zone = editZone();
+        float textLeft = 13f;
+        float textRight = width - zone - 4f;
         int title = ColorUtil.lerp(Theme.TEXT, Theme.TEXT_DARK, t);
         int sub = ColorUtil.lerp(Theme.SUBTEXT, Theme.SUBTEXT_DARK, t);
         float nameBaseline = 11.5f + FontStyle.LABEL.capHeight();
@@ -113,19 +109,9 @@ public final class ModuleCard extends Widget {
         TextDraw.draw(ctx, TextDraw.ellipsize(module.description(), FontStyle.SMALL, textRight - textLeft), FontStyle.SMALL,
                 textLeft, nameBaseline + 13f, sub);
 
-        float ax = width - ARROW_ZONE * 0.5f - 3f;
-        float ay = height * 0.5f;
         float ah = arrowHover.get();
-        if (ah > 0f) {
-            int ring = ColorUtil.lerp(0x18FFFFFF, 0x14000000, t);
-            Shapes.circle(ctx, ax, ay, 10f, ColorUtil.fade(ring, ah));
-        }
-        var gm = ctx.getMatrices();
-        gm.pushMatrix();
-        gm.translate(ax, ay);
-        gm.rotate(ah * 0.8f);
-        Icons.gear(ctx, 0f, 0f, 11f, ColorUtil.lerp(sub, title, ah));
-        gm.popMatrix();
+        TextAction.draw(ctx, "Edit", width - 3f, height * 0.5f, ah, ColorUtil.lerp(0x18FFFFFF, 0x14000000, t),
+                ColorUtil.lerp(sub, title, ah));
 
         Shapes.popAlpha();
         m.popMatrix();
@@ -136,7 +122,7 @@ public final class ModuleCard extends Widget {
         if (!isTargetVisible() || !isMouseOver(mouseX, mouseY)) {
             return false;
         }
-        if (button == 1 || (button == 0 && mouseX >= x + width - ARROW_ZONE)) {
+        if (button == 1 || (button == 0 && mouseX >= x + width - editZone())) {
             openSettings.accept(module);
             return true;
         }

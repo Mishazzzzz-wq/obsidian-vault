@@ -13,7 +13,7 @@ import dev.voidvisuals.ui.VVScreen;
 import dev.voidvisuals.ui.anim.Animation;
 import dev.voidvisuals.ui.anim.Easing;
 import dev.voidvisuals.ui.anim.UiClock;
-import dev.voidvisuals.ui.widget.Icons;
+import dev.voidvisuals.ui.widget.TextAction;
 import dev.voidvisuals.ui.widget.PillButton;
 import dev.voidvisuals.ui.widget.PlayerPreview;
 import dev.voidvisuals.ui.widget.ScrollView;
@@ -56,7 +56,7 @@ public final class CharactersPage extends Page {
         this.reload = new PillButton(() -> Characters.get().scanning() ? "Loading…" : "Reload", PillButton.Kind.NEUTRAL, () -> {
             Characters.get().rescan();
             screen.toast("Reloading characters", false);
-        }).icon((ctx, cx, cy, color) -> Icons.reset(ctx, cx, cy, 9f, color));
+        });
         Characters.get().rescan();
     }
 
@@ -157,10 +157,11 @@ public final class CharactersPage extends Page {
             CharacterRenderer.renderStill(thumb, c, UiClock.nowSeconds(), false);
             thumb.submit(ctx, (int) bx, (int) by, (int) Math.ceil(bx + THUMB_W), (int) Math.ceil(by + bh));
         } else {
-            Icons.user(ctx, bx + THUMB_W * 0.5f, by + bh * 0.5f, 16f, ColorUtil.lerp(Theme.SUBTEXT, Theme.SUBTEXT_DARK, ov));
+            TextDraw.drawCentered(ctx, "Skin", FontStyle.CAPTION, bx + THUMB_W * 0.5f,
+                    TextDraw.centerBaseline(FontStyle.CAPTION, by + bh * 0.5f), ColorUtil.lerp(Theme.SUBTEXT, Theme.SUBTEXT_DARK, ov));
         }
 
-        float gearZone = c != null ? 26f : 0f;
+        float gearZone = c != null ? TextAction.zone("Edit") : 0f;
         float tx = bx + THUMB_W + 8f;
         float tw = x + w - tx - 8f - gearZone;
         int title = ColorUtil.lerp(Theme.TEXT, Theme.TEXT_DARK, ov);
@@ -181,13 +182,11 @@ public final class CharactersPage extends Page {
         boolean overGear = ho && c != null && mouseX >= x + w - gearZone;
         Runnable gear = c == null ? null : () -> screen.navigate(new CharacterSettingsPage(screen, c));
         if (c != null) {
-            float gx = x + w - 14f;
-            float gy = ty + TILE_H * 0.5f;
             if (overGear) {
-                Shapes.circle(ctx, gx, gy, 9f, ColorUtil.lerp(0x18FFFFFF, 0x14000000, ov));
                 screen.tooltip(c.imported() ? "Settings · tint, scale, bone mapping" : "Settings · colors, scale");
             }
-            Icons.gear(ctx, gx, gy, 10f, overGear ? title : sub);
+            TextAction.draw(ctx, "Edit", x + w - 3f, ty + TILE_H * 0.5f, overGear ? 1f : 0f,
+                    ColorUtil.lerp(0x18FFFFFF, 0x14000000, ov), overGear ? title : sub);
         }
         Runnable click = () -> {
             chars.setActive(on ? null : c);

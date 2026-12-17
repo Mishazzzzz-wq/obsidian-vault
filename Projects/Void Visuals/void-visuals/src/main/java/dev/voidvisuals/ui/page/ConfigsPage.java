@@ -14,7 +14,6 @@ import dev.voidvisuals.ui.VVScreen;
 import dev.voidvisuals.ui.anim.Animation;
 import dev.voidvisuals.ui.anim.Easing;
 import dev.voidvisuals.ui.anim.UiClock;
-import dev.voidvisuals.ui.widget.Icons;
 import dev.voidvisuals.ui.widget.KeybindButton;
 import dev.voidvisuals.ui.widget.PillButton;
 import dev.voidvisuals.ui.widget.ScrollView;
@@ -46,8 +45,7 @@ public final class ConfigsPage extends Page {
     public ConfigsPage(VVScreen screen) {
         super(screen);
         this.nameField = new TextField(screen, "Config name", 32).onSubmit(s -> saveCurrent());
-        this.save = new PillButton("Save", PillButton.Kind.ACCENT, this::saveCurrent)
-                .icon((ctx, cx, cy, color) -> Icons.plus(ctx, cx, cy, 7f, 1.5f, color));
+        this.save = new PillButton("Save", PillButton.Kind.ACCENT, this::saveCurrent);
         this.importCode = new PillButton("Import code", PillButton.Kind.NEUTRAL, this::importFromClipboard);
     }
 

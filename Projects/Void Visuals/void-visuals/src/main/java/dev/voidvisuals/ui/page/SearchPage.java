@@ -11,7 +11,6 @@ import dev.voidvisuals.ui.Theme;
 import dev.voidvisuals.ui.VVScreen;
 import dev.voidvisuals.ui.anim.Animation;
 import dev.voidvisuals.ui.anim.Easing;
-import dev.voidvisuals.ui.widget.Icons;
 import dev.voidvisuals.ui.widget.ScrollView;
 import dev.voidvisuals.ui.widget.TextField;
 import dev.voidvisuals.util.ColorUtil;
@@ -37,13 +36,12 @@ public final class SearchPage extends Page {
     private int selected;
     private boolean focusedOnce;
 
-    private record Result(String title, String where, Icons.Painter icon, Runnable action, Animation hover) {
+    private record Result(String title, String where, Runnable action, Animation hover) {
     }
 
     public SearchPage(VVScreen screen) {
         super(screen);
         this.field = new TextField(screen, "Search modules and settings…", 48);
-        field.leftInset(12f);
         field.onChange(text -> rebuild());
         field.onSubmit(text -> openSelected());
         rebuild();
@@ -66,7 +64,7 @@ public final class SearchPage extends Page {
         String q = field.text().trim().toLowerCase(Locale.ROOT);
         for (Section section : Section.values()) {
             if (q.isEmpty() || section.label().toLowerCase(Locale.ROOT).contains(q)) {
-                add(section.label(), "Section", section.icon(), () -> screen.openSection(section));
+                add(section.label(), "Section", () -> screen.openSection(section));
             }
         }
         if (q.isEmpty()) {
@@ -76,20 +74,20 @@ public final class SearchPage extends Page {
             boolean moduleHit = module.name().toLowerCase(Locale.ROOT).contains(q)
                     || module.description().toLowerCase(Locale.ROOT).contains(q);
             if (moduleHit) {
-                add(module.name(), module.category().displayName() + " module", Icons.forModule(module),
+                add(module.name(), module.category().displayName() + " module",
                         () -> screen.navigate(new ModuleSettingsPage(screen, module)));
             }
             for (Setting<?> setting : module.settings()) {
                 if (setting.name().toLowerCase(Locale.ROOT).contains(q)
                         || setting.description().toLowerCase(Locale.ROOT).contains(q)) {
-                    add(setting.name(), module.name() + " › setting", Icons::sliders,
+                    add(setting.name(), module.name() + " › setting",
                             () -> screen.navigate(new ModuleSettingsPage(screen, module, setting.name())));
                 }
             }
         }
         for (Setting<?> setting : VoidVisuals.config().ui().all()) {
             if (setting.name().toLowerCase(Locale.ROOT).contains(q)) {
-                add(setting.name(), "Menu settings", Icons::gear, () -> {
+                add(setting.name(), "Menu settings", () -> {
                     screen.openSection(Section.SETTINGS);
                     if (screen.currentPage() instanceof SettingsPage settings) {
                         settings.focus(setting.name());
@@ -99,9 +97,9 @@ public final class SearchPage extends Page {
         }
     }
 
-    private void add(String title, String where, Icons.Painter icon, Runnable action) {
+    private void add(String title, String where, Runnable action) {
         if (results.size() < MAX_RESULTS) {
-            results.add(new Result(title, where, icon, action, new Animation(0f, 110f, Easing.EASE_OUT_QUAD)));
+            results.add(new Result(title, where, action, new Animation(0f, 110f, Easing.EASE_OUT_QUAD)));
         }
     }
 
@@ -119,7 +117,6 @@ public final class SearchPage extends Page {
         }
         field.setBounds(contentX, contentY, contentWidth, 26f);
         field.render(ctx, mouseX, mouseY, delta);
-        Icons.search(ctx, contentX + 14f, contentY + 13f, 9f, Theme.SUBTEXT);
 
         float top = contentY + 34f;
         float viewH = contentY + contentHeight - top;
@@ -145,10 +142,9 @@ public final class SearchPage extends Page {
             if (h > 0.01f) {
                 Shapes.outline(ctx, contentX, y, contentWidth, ROW, 8f, 1f, ColorUtil.withAlpha(Theme.accent(), (int) (0x70 * h)));
             }
-            r.icon().paint(ctx, contentX + 16f, y + ROW * 0.5f, 11f, ColorUtil.lerp(Theme.SUBTEXT, Theme.TEXT, h));
             float base = TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, y + ROW * 0.5f);
             TextDraw.draw(ctx, TextDraw.ellipsize(r.title(), FontStyle.SMALL_MEDIUM, contentWidth * 0.55f),
-                    FontStyle.SMALL_MEDIUM, contentX + 32f, base, Theme.TEXT);
+                    FontStyle.SMALL_MEDIUM, contentX + 12f, base, Theme.TEXT);
             TextDraw.drawRight(ctx, TextDraw.ellipsize(r.where(), FontStyle.SMALL, contentWidth * 0.38f), FontStyle.SMALL,
                     contentX + contentWidth - 12f, base, Theme.SUBTEXT);
         }

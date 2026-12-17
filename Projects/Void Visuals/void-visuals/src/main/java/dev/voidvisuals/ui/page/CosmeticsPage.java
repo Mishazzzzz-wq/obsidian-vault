@@ -13,7 +13,7 @@ import dev.voidvisuals.ui.Theme;
 import dev.voidvisuals.ui.VVScreen;
 import dev.voidvisuals.ui.anim.Animation;
 import dev.voidvisuals.ui.anim.Easing;
-import dev.voidvisuals.ui.widget.Icons;
+import dev.voidvisuals.ui.widget.TextAction;
 import dev.voidvisuals.ui.widget.KeybindButton;
 import dev.voidvisuals.ui.widget.PlayerPreview;
 import dev.voidvisuals.ui.widget.ScrollView;
@@ -239,7 +239,7 @@ public final class CosmeticsPage extends Page {
         int onC = ColorUtil.lerp(Theme.CARD_ON, Theme.CARD_ON_HOVER, hv);
         Shapes.rect(ctx, x, y - lift, w, TILE_H, Theme.CARD_RADIUS, ColorUtil.lerp(off, onC, ov));
         Shapes.outline(ctx, x, y - lift, w, TILE_H, Theme.CARD_RADIUS, 1f, ColorUtil.fade(0x0DFFFFFF, 1f - ov));
-        float gearZone = t.gear() != null ? 26f : 0f;
+        float gearZone = t.gear() != null ? TextAction.zone("Edit") : 0f;
         int title = ColorUtil.lerp(Theme.TEXT, Theme.TEXT_DARK, ov);
         int sub = ColorUtil.lerp(Theme.SUBTEXT, Theme.SUBTEXT_DARK, ov);
         float base = y - lift + 10f + FontStyle.SMALL_MEDIUM.capHeight();
@@ -249,13 +249,11 @@ public final class CosmeticsPage extends Page {
                 x + 10f, base + 12f, sub);
         boolean overGear = ho && t.gear() != null && mouseX >= x + w - gearZone;
         if (t.gear() != null) {
-            float gx = x + w - 14f;
-            float gy = y - lift + TILE_H * 0.5f;
             if (overGear) {
-                Shapes.circle(ctx, gx, gy, 9f, ColorUtil.lerp(0x18FFFFFF, 0x14000000, ov));
                 screen.tooltip("Style · colors, material, size");
             }
-            Icons.gear(ctx, gx, gy, 10f, overGear ? title : sub);
+            TextAction.draw(ctx, "Edit", x + w - 3f, y - lift + TILE_H * 0.5f, overGear ? 1f : 0f,
+                    ColorUtil.lerp(0x18FFFFFF, 0x14000000, ov), overGear ? title : sub);
         }
         hits.add(new Hit(x, y, w, TILE_H, overGear ? t.gear() : t.click(), t.gear(), true));
     }

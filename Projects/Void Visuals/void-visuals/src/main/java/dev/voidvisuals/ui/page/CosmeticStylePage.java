@@ -12,7 +12,6 @@ import dev.voidvisuals.setting.ModeSetting;
 import dev.voidvisuals.setting.NumberSetting;
 import dev.voidvisuals.setting.Setting;
 import dev.voidvisuals.ui.VVScreen;
-import dev.voidvisuals.ui.widget.Icons;
 import dev.voidvisuals.ui.widget.PillButton;
 import dev.voidvisuals.ui.widget.PlayerPreview;
 import dev.voidvisuals.ui.widget.SettingRow;
@@ -105,7 +104,7 @@ public final class CosmeticStylePage extends Page {
             style.set(cosmetic.defaults());
             syncAll();
             screen.toast(cosmetic.name() + " reset", false);
-        }).icon((ctx, cx, cy, color) -> Icons.reset(ctx, cx, cy, 9f, color));
+        });
     }
 
     private interface Writer<S> {

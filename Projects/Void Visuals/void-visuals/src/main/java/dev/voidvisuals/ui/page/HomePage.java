@@ -10,7 +10,6 @@ import dev.voidvisuals.ui.Theme;
 import dev.voidvisuals.ui.VVScreen;
 import dev.voidvisuals.ui.anim.Animation;
 import dev.voidvisuals.ui.anim.Easing;
-import dev.voidvisuals.ui.widget.Icons;
 import dev.voidvisuals.ui.widget.KeybindButton;
 import dev.voidvisuals.util.ColorUtil;
 import net.minecraft.client.gui.DrawContext;
@@ -18,25 +17,25 @@ import net.minecraft.client.gui.DrawContext;
 import java.util.List;
 import java.util.function.Supplier;
 
-/** Landing page: the "VV" monogram and four category tiles that lift on hover. */
+/** Landing page: a version line and four text tiles that lift on hover. */
 public final class HomePage extends Page {
     private static final float GAP = 10f;
-    private static final float BADGE = 42f;
+    private static final float INTRO = 18f;
 
     private final List<Tile> tiles;
 
     public HomePage(VVScreen screen) {
         super(screen);
         this.tiles = List.of(
-                new Tile("Visuals", () -> categoryCaption(Category.VISUALS), Icons::eye,
+                new Tile("Visuals", () -> categoryCaption(Category.VISUALS),
                         () -> screen.openSection(dev.voidvisuals.ui.Section.VISUALS)),
-                new Tile("PvP", () -> categoryCaption(Category.PVP), Icons::sword,
+                new Tile("PvP", () -> categoryCaption(Category.PVP),
                         () -> screen.openSection(dev.voidvisuals.ui.Section.PVP)),
                 new Tile("Configs", () -> {
                     int n = VoidVisuals.config().saved().entries().size();
                     return n == 1 ? "1 saved setup" : n + " saved setups";
-                }, Icons::sliders, () -> screen.openSection(dev.voidvisuals.ui.Section.CONFIGS)),
-                new Tile("Settings", () -> "Accent, blur, keys · Ctrl+F searches", Icons::gear,
+                }, () -> screen.openSection(dev.voidvisuals.ui.Section.CONFIGS)),
+                new Tile("Settings", () -> "Accent, blur, keys · Ctrl+F searches",
                         () -> screen.openSection(dev.voidvisuals.ui.Section.SETTINGS)));
     }
 
@@ -48,7 +47,7 @@ public final class HomePage extends Page {
 
     @Override
     public String title() {
-        return "Void Visuals";
+        return "Void Visuals " + VoidVisuals.VERSION;
     }
 
     @Override
@@ -60,15 +59,13 @@ public final class HomePage extends Page {
     protected void renderContent(DrawContext ctx, float mouseX, float mouseY, float delta) {
         float centerX = contentX + contentWidth * 0.5f;
         float top = contentY + 2f;
-        int accent = Theme.accent();
-        Shapes.shadow(ctx, centerX - BADGE * 0.5f, top + 3f, BADGE, BADGE, 12f, 10f, ColorUtil.withAlpha(accent, 0x55));
-        Shapes.gradientV(ctx, centerX - BADGE * 0.5f, top, BADGE, BADGE, 12f,
-                ColorUtil.lerp(accent, 0xFFFFFFFF, 0.18f), ColorUtil.lerp(accent, 0xFF000000, 0.35f));
-        Shapes.outline(ctx, centerX - BADGE * 0.5f, top, BADGE, BADGE, 12f, 1f, 0x33FFFFFF);
-        TextDraw.drawCentered(ctx, "VV", FontStyle.DISPLAY, centerX + 0.5f,
-                TextDraw.centerBaseline(FontStyle.DISPLAY, top + BADGE * 0.5f), 0xFFFFFFFF);
+        List<Module> all = VoidVisuals.modules().all();
+        long on = all.stream().filter(Module::isEnabled).count();
+        String intro = on + " of " + all.size() + " modules on";
+        TextDraw.drawCentered(ctx, TextDraw.ellipsize(intro, FontStyle.SMALL_MEDIUM, contentWidth), FontStyle.SMALL_MEDIUM,
+                centerX, TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, top + INTRO * 0.5f), Theme.SUBTEXT);
 
-        float gridTop = top + BADGE + 14f;
+        float gridTop = top + INTRO + 8f;
         float gridH = contentY + contentHeight - gridTop;
         float tileW = (contentWidth - GAP) * 0.5f;
         float tileH = (gridH - GAP) * 0.5f;
@@ -97,7 +94,6 @@ public final class HomePage extends Page {
     private static final class Tile {
         final String label;
         final Supplier<String> caption;
-        final IconPainter icon;
         final Runnable action;
         final Animation hover = new Animation(0f, 150f, Easing.EASE_OUT_CUBIC);
         float x;
@@ -105,15 +101,9 @@ public final class HomePage extends Page {
         float w;
         float h;
 
-        @FunctionalInterface
-        interface IconPainter {
-            void paint(DrawContext ctx, float cx, float cy, float size, int color);
-        }
-
-        Tile(String label, Supplier<String> caption, IconPainter icon, Runnable action) {
+        Tile(String label, Supplier<String> caption, Runnable action) {
             this.label = label;
             this.caption = caption;
-            this.icon = icon;
             this.action = action;
         }
 
@@ -136,20 +126,17 @@ public final class HomePage extends Page {
             Shapes.outline(ctx, tx, dy, tw, th, Theme.TILE_RADIUS, 1f,
                     ColorUtil.lerp(0x0DFFFFFF, ColorUtil.withAlpha(accent, 0x66), t));
 
-            float box = 30f;
-            float bx = tx + 12f;
-            float by = dy + 12f;
-            Shapes.rect(ctx, bx, by, box, box, 9f, ColorUtil.lerp(Theme.CONTROL, ColorUtil.withAlpha(accent, 0x40), t));
-            icon.paint(ctx, bx + box * 0.5f, by + box * 0.5f, 14f, ColorUtil.lerp(0xFFE6E6EA, 0xFFFFFFFF, t));
+            float pad = 13f;
+            float labelBaseline = dy + pad + 11f;
+            TextDraw.draw(ctx, TextDraw.ellipsize(label, FontStyle.HEADING, tw - pad * 2f), FontStyle.HEADING,
+                    tx + pad, labelBaseline, Theme.TEXT);
+            TextDraw.draw(ctx, TextDraw.ellipsize(caption.get(), FontStyle.SMALL, tw - pad * 2f), FontStyle.SMALL,
+                    tx + pad, labelBaseline + 13f, Theme.SUBTEXT);
 
-            float labelBaseline = dy + th - 25f;
-            TextDraw.draw(ctx, label, FontStyle.HEADING, tx + 13f, labelBaseline, Theme.TEXT);
-            TextDraw.draw(ctx, TextDraw.ellipsize(caption.get(), FontStyle.SMALL, tw - 44f), FontStyle.SMALL,
-                    tx + 13f, labelBaseline + 13f, Theme.SUBTEXT);
-
-            if (t > 0.01f) {
+            if (t > 0.01f && th >= 56f) {
                 Shapes.pushAlpha(t);
-                Icons.chevronRight(ctx, tx + tw - 18f + t * 2f, dy + th - 22f, 8f, 1.6f, Theme.TEXT);
+                TextDraw.drawRight(ctx, "Open", FontStyle.SMALL_MEDIUM, tx + tw - pad + (1f - t) * 3f,
+                        dy + th - pad, accent);
                 Shapes.popAlpha();
             }
         }

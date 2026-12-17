@@ -23,6 +23,9 @@ import org.slf4j.LoggerFactory;
 public final class VoidVisuals {
     public static final String MOD_ID = "voidvisuals";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    /** Version shown in the menu, read from the mod metadata ("v3"). */
+    public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID)
+            .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("v3");
 
     private static final EventBus EVENTS = new EventBus();
     private static ModuleManager modules;
@@ -61,6 +64,7 @@ public final class VoidVisuals {
             dev.voidvisuals.cosmetic.Wardrobe.get().tick();
             dev.voidvisuals.cosmetic.Emotes.tick(client.player);
             devBench(client);
+            devScales(client);
             devOpenMenu(client);
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -120,6 +124,25 @@ public final class VoidVisuals {
             LOGGER.info("VVBENCH fps_avg={} samples={} heap_used_mb={}", benchFpsSum / (double) benchFrames, benchFrames, used);
             benchFrames = -1_000_000;
         }
+    }
+
+    private static int devScaleTicks;
+
+    /** Dev-only: with -Dvoidvisuals.devScales=1,2,3,4,0 the GUI scale steps through the list every 80 ticks. */
+    private static void devScales(net.minecraft.client.MinecraftClient client) {
+        String list = System.getProperty("voidvisuals.devScales");
+        if (list == null || !devMenuOpened) {
+            return;
+        }
+        String[] scales = list.split(",");
+        int step = devScaleTicks++ / 80;
+        if (devScaleTicks % 80 != 1 || step >= scales.length) {
+            return;
+        }
+        int scale = Integer.parseInt(scales[step].trim());
+        client.options.getGuiScale().setValue(scale);
+        client.onResolutionChanged();
+        LOGGER.info("VVSCALE {} (factor {})", scale, client.getWindow().getScaleFactor());
     }
 
     /** Dev-only: with -Dvoidvisuals.devOpenMenu=SECTION the menu opens on the title screen once. */
@@ -241,6 +264,11 @@ public final class VoidVisuals {
         if (colon > 0) {
             sub = section.substring(colon + 1);
             section = section.substring(0, colon);
+        }
+        if (section.equals("PANELS")) {
+            client.setScreen(new dev.voidvisuals.ui.PanelScreen());
+            LOGGER.info("Opened menu for dev screenshot: {}", section);
+            return;
         }
         config.ui().lastSection = section;
         dev.voidvisuals.ui.VVScreen screen = new dev.voidvisuals.ui.VVScreen();

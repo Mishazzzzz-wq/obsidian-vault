@@ -131,7 +131,7 @@ public final class ColorPicker extends Widget {
         float sx = x + SWATCH * 0.5f;
         boolean overPlus = Math.abs(mouseX - sx) <= SWATCH * 0.5f && Math.abs(mouseY - sy) <= SWATCH * 0.5f;
         Shapes.circle(ctx, sx, sy, SWATCH * 0.5f, overPlus ? Theme.CONTROL_HOVER : Theme.CONTROL);
-        Icons.plus(ctx, sx, sy, 6f, 1.3f, Theme.TEXT);
+        TextDraw.drawCentered(ctx, "+", FontStyle.SMALL_MEDIUM, sx, TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, sy), Theme.TEXT);
         java.util.List<Integer> saved = dev.voidvisuals.VoidVisuals.config().ui().swatches;
         for (int i = 0; i < saved.size(); i++) {
             float cx = swatchX(i);

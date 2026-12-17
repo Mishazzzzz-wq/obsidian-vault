@@ -3,7 +3,6 @@ package dev.voidvisuals.ui.page;
 import dev.voidvisuals.module.Module;
 import dev.voidvisuals.setting.Setting;
 import dev.voidvisuals.ui.VVScreen;
-import dev.voidvisuals.ui.widget.Icons;
 import dev.voidvisuals.ui.widget.PillButton;
 import dev.voidvisuals.ui.widget.SettingRow;
 import dev.voidvisuals.ui.widget.Widget;
@@ -30,7 +29,7 @@ public final class ModuleSettingsPage extends Page {
         this.reset = new PillButton("Reset to default", PillButton.Kind.NEUTRAL, () -> {
             module.resetSettings();
             screen.toast(module.name() + " reset to defaults", false);
-        }).icon((ctx, cx, cy, color) -> Icons.reset(ctx, cx, cy, 9f, color));
+        });
     }
 
     /** Opens the page scrolled to one setting, which flashes briefly (used by global search). */

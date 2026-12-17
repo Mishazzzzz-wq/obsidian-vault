@@ -7,7 +7,7 @@ import dev.voidvisuals.render.gui.TextDraw;
 import dev.voidvisuals.ui.Theme;
 import dev.voidvisuals.ui.VVScreen;
 import dev.voidvisuals.ui.anim.UiClock;
-import dev.voidvisuals.ui.widget.Icons;
+import dev.voidvisuals.ui.widget.TextAction;
 import dev.voidvisuals.ui.widget.PillButton;
 import dev.voidvisuals.ui.widget.PlayerPreview;
 import dev.voidvisuals.ui.widget.ScrollView;
@@ -53,7 +53,7 @@ public final class NameswitchPage extends Page {
         this.reset = new PillButton("Reset to my skin", PillButton.Kind.NEUTRAL, () -> {
             Nameswitch.get().reset();
             screen.toast("Back to your own skin", false);
-        }).icon((ctx, cx, cy, color) -> Icons.reset(ctx, cx, cy, 9f, color));
+        });
         this.showName = new ToggleSwitch(() -> Nameswitch.get().showName, on -> {
             Nameswitch.get().showName = on;
             Nameswitch.get().save();
@@ -176,16 +176,20 @@ public final class NameswitchPage extends Page {
                     TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, ry + ROW_H * 0.5f), title);
             String meta = (e.slim() ? "Slim" : "Classic") + (e.hasCape() ? " · cape" : "") + (e.hasSkin() ? "" : " · default skin");
             float nameW = TextDraw.width(e.name(), FontStyle.SMALL_MEDIUM);
-            TextDraw.draw(ctx, meta, FontStyle.SMALL, rx + 36f + nameW,
-                    TextDraw.centerBaseline(FontStyle.SMALL, ry + ROW_H * 0.5f), sub);
-            float sx = rx + rw - 14f;
             boolean fav = ns.isFavorite(e);
-            boolean overStar = ho && mouseX >= sx - 10f;
-            Icons.heart(ctx, sx, ry + ROW_H * 0.5f, 10f, fav ? 0xFFFF5C8A : overStar ? title : ColorUtil.fade(sub, 0.6f));
+            String favLabel = fav ? "Saved" : "Save";
+            float favZone = TextAction.zone("Saved");
+            float sx = rx + rw - favZone;
+            boolean overStar = ho && mouseX >= sx;
+            float metaX = rx + 36f + nameW;
+            TextDraw.draw(ctx, TextDraw.ellipsize(meta, FontStyle.SMALL, sx - 6f - metaX), FontStyle.SMALL, metaX,
+                    TextDraw.centerBaseline(FontStyle.SMALL, ry + ROW_H * 0.5f), sub);
+            TextAction.draw(ctx, favLabel, rx + rw - 2f, ry + ROW_H * 0.5f, overStar ? 1f : 0f,
+                    on ? 0x14000000 : 0x18FFFFFF, fav ? 0xFFFF5C8A : overStar ? title : ColorUtil.fade(sub, 0.6f));
             if (overStar) {
                 screen.tooltip(fav ? "Remove from favorites" : "Add to favorites");
             }
-            rows.add(new Row(rx, ry, rw, e, sx - 10f));
+            rows.add(new Row(rx, ry, rw, e, sx));
         }
         ctx.disableScissor();
         scroll.renderBar(ctx, panelWidth - 6f, listTop, over(rx, listTop, rw, listBottom - listTop, mouseX, mouseY));

@@ -7,7 +7,6 @@ import dev.voidvisuals.render.gui.FontStyle;
 import dev.voidvisuals.render.gui.TextDraw;
 import dev.voidvisuals.ui.Theme;
 import dev.voidvisuals.ui.VVScreen;
-import dev.voidvisuals.ui.widget.Icons;
 import dev.voidvisuals.ui.widget.ModuleCard;
 import dev.voidvisuals.ui.widget.ScrollView;
 import dev.voidvisuals.ui.widget.TextField;
@@ -42,17 +41,10 @@ public final class ModuleListPage extends Page {
         });
     }
 
-    /** Search pill with a magnifier icon. */
+    /** Search pill; the placeholder text says what it does. */
     private static final class SearchField extends TextField {
         SearchField(VVScreen host) {
-            super(host, "Search…", 40);
-            leftInset(12f);
-        }
-
-        @Override
-        public void render(DrawContext ctx, float mouseX, float mouseY, float delta) {
-            super.render(ctx, mouseX, mouseY, delta);
-            Icons.search(ctx, x + 14f, y + height * 0.5f, 9f, isFocused() ? Theme.TEXT : Theme.SUBTEXT);
+            super(host, "Search modules…", 40);
         }
     }
 
@@ -113,7 +105,7 @@ public final class ModuleListPage extends Page {
         for (ModuleCard card : cards) {
             card.render(ctx, localX, localY, delta);
             if (card.isTargetVisible() && card.isMouseOver(localX, localY)) {
-                screen.tooltip(localX >= card.x() + card.width() - 30f ? "Settings" : card.module().description());
+                screen.tooltip(localX >= card.x() + card.width() - ModuleCard.editZone() ? "Settings" : card.module().description());
             }
         }
         m.popMatrix();

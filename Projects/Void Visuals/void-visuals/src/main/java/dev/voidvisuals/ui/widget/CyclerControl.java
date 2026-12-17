@@ -69,8 +69,9 @@ public final class CyclerControl extends Widget {
         float cy = y + height * 0.5f;
         int leftColor = ColorUtil.lerp(Theme.SUBTEXT, Theme.TEXT, hoverLeft.get());
         int rightColor = ColorUtil.lerp(Theme.SUBTEXT, Theme.TEXT, hoverRight.get());
-        Icons.chevronLeft(ctx, x + ARROW * 0.5f + 2f, cy, 7f, 1.4f, leftColor);
-        Icons.chevronRight(ctx, x + width - ARROW * 0.5f - 2f, cy, 7f, 1.4f, rightColor);
+        float arrowBase = TextDraw.centerBaseline(FONT, cy);
+        TextDraw.drawCentered(ctx, "<", FONT, x + ARROW * 0.5f + 2f, arrowBase, leftColor);
+        TextDraw.drawCentered(ctx, ">", FONT, x + width - ARROW * 0.5f - 2f, arrowBase, rightColor);
 
         float baseline = TextDraw.centerBaseline(FONT, cy);
         float textCenter = x + width * 0.5f;

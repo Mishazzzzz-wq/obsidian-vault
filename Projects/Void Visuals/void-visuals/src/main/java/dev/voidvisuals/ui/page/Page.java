@@ -7,7 +7,6 @@ import dev.voidvisuals.ui.Theme;
 import dev.voidvisuals.ui.VVScreen;
 import dev.voidvisuals.ui.anim.Animation;
 import dev.voidvisuals.ui.anim.Easing;
-import dev.voidvisuals.ui.widget.Icons;
 import dev.voidvisuals.ui.widget.Widget;
 import dev.voidvisuals.util.ColorUtil;
 import net.minecraft.client.gui.DrawContext;
@@ -22,7 +21,7 @@ import net.minecraft.client.input.KeyInput;
 public abstract class Page {
     public static final float PAD = 16f;
     public static final float HEADER_HEIGHT = 52f;
-    private static final float BACK_RADIUS = 11f;
+    private static final float BACK_HEIGHT = 22f;
 
     protected final VVScreen screen;
     /** Left edge of the page area (right of the sidebar). */
@@ -92,13 +91,16 @@ public abstract class Page {
         float midY = HEADER_HEIGHT * 0.5f;
         float titleX = left + PAD;
         if (hasBack()) {
-            float bx = left + PAD + BACK_RADIUS;
             backHover.animateTo(overBack(mouseX, mouseY) ? 1f : 0f);
             float h = backHover.get();
-            Shapes.circle(ctx, bx, midY, BACK_RADIUS, ColorUtil.lerp(Theme.CONTROL, Theme.CONTROL_HOVER, h));
-            Shapes.ring(ctx, bx, midY, BACK_RADIUS, 1f, Theme.CONTROL_BORDER);
-            Icons.chevronLeft(ctx, bx - 0.8f - h * 0.6f, midY, 8f, 1.6f, ColorUtil.lerp(0xFFCFCFD6, Theme.TEXT, h));
-            titleX = left + PAD + BACK_RADIUS * 2f + 10f;
+            float bw = backWidth();
+            float by = midY - BACK_HEIGHT * 0.5f;
+            Shapes.rect(ctx, left + PAD, by, bw, BACK_HEIGHT, Theme.PILL_RADIUS,
+                    ColorUtil.lerp(Theme.CONTROL, Theme.CONTROL_HOVER, h));
+            Shapes.outline(ctx, left + PAD, by, bw, BACK_HEIGHT, Theme.PILL_RADIUS, 1f, Theme.CONTROL_BORDER);
+            TextDraw.drawCentered(ctx, "Back", FontStyle.SMALL_MEDIUM, left + PAD + bw * 0.5f,
+                    TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, midY), ColorUtil.lerp(0xFFCFCFD6, Theme.TEXT, h));
+            titleX = left + PAD + bw + 10f;
         }
         Widget hw = headerWidget();
         float titleRight = hw != null ? hw.x() - 12f : panelWidth - PAD;
@@ -113,10 +115,14 @@ public abstract class Page {
         Shapes.rect(ctx, left, HEADER_HEIGHT, panelWidth - left, 1f, 0f, Theme.HAIRLINE);
     }
 
+    private static float backWidth() {
+        return (float) Math.ceil(TextDraw.width("Back", FontStyle.SMALL_MEDIUM) + 20f);
+    }
+
     private boolean overBack(float mouseX, float mouseY) {
-        float dx = mouseX - (left + PAD + BACK_RADIUS);
-        float dy = mouseY - HEADER_HEIGHT * 0.5f;
-        return hasBack() && dx * dx + dy * dy <= (BACK_RADIUS + 2f) * (BACK_RADIUS + 2f);
+        float by = HEADER_HEIGHT * 0.5f - BACK_HEIGHT * 0.5f;
+        return hasBack() && mouseX >= left + PAD - 2f && mouseX <= left + PAD + backWidth() + 2f
+                && mouseY >= by - 2f && mouseY <= by + BACK_HEIGHT + 2f;
     }
 
     protected abstract void renderContent(DrawContext ctx, float mouseX, float mouseY, float delta);

@@ -62,7 +62,7 @@ public final class VVScreen extends Screen implements UiHost {
     private float lastMouseY;
 
     public VVScreen() {
-        super(Text.literal("Void Visuals"));
+        super(Text.literal("Void Visuals " + dev.voidvisuals.VoidVisuals.VERSION));
         this.section = Section.byName(VoidVisuals.config().ui().lastSection);
         this.page = section.create(this);
         this.page.markRoot();
