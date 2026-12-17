@@ -6,6 +6,7 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.module.impl.visuals.CustomSky;
 import dev.voidvisuals.render.FrameState;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.FrameGraphBuilder;
@@ -42,5 +43,15 @@ public abstract class WorldRendererMixin {
             return;
         }
         original.call(self, builder, mode, cameraPos, time, tickProgress, color, height);
+    }
+
+    /**
+     * Noclip Freecam: vanilla turns chunk culling off for a spectator whose camera is inside an
+     * opaque block; the noclip camera gets the same rule so walls don't render as empty void.
+     */
+    @WrapOperation(method = "render", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/network/ClientPlayerEntity;isSpectator()Z"))
+    private boolean vv$noclipCulling(ClientPlayerEntity player, Operation<Boolean> original) {
+        return original.call(player) || dev.voidvisuals.module.impl.utility.Freecam.noclipActive();
     }
 }

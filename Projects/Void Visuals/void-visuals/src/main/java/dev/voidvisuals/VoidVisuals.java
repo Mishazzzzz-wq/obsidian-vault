@@ -44,7 +44,6 @@ public final class VoidVisuals {
         WorldRenderHub.init();
         dev.voidvisuals.character.CharacterRenderer.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> dev.voidvisuals.nameswitch.Nameswitch.get().tick());
-        ClientTickEvents.END_CLIENT_TICK.register(client -> dev.voidvisuals.packs.Packs.get().tick());
         CombatTracker.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world != null) {
@@ -99,9 +98,7 @@ public final class VoidVisuals {
         if (!benchStartupLogged && client.getOverlay() == null) {
             benchStartupLogged = true;
             long start = java.lang.management.ManagementFactory.getRuntimeMXBean().getStartTime();
-            LOGGER.info("VVBENCH startup_ms={} pack_work_ms={} generated={} disk_hits={}", System.currentTimeMillis() - start,
-                    dev.voidvisuals.packs.RecolorPack.WORK_NANOS.get() / 1_000_000, dev.voidvisuals.packs.RecolorPack.GENERATED.get(),
-                    dev.voidvisuals.packs.RecolorPack.DISK_HITS.get());
+            LOGGER.info("VVBENCH startup_ms={}", System.currentTimeMillis() - start);
         }
         if (!devMenuOpened || client.player == null) {
             return;
@@ -256,12 +253,6 @@ public final class VoidVisuals {
             dev.voidvisuals.character.CharacterModel c = dev.voidvisuals.character.Characters.get().byId(sub);
             if (c != null) {
                 screen.navigate(new dev.voidvisuals.ui.page.CharacterSettingsPage(screen, c));
-            }
-            for (dev.voidvisuals.packs.Packs.Entry e : dev.voidvisuals.packs.Packs.get().list()) {
-                if (e.id.endsWith(sub)) {
-                    screen.navigate(new dev.voidvisuals.ui.page.PackSettingsPage(screen, e));
-                    break;
-                }
             }
         }
         LOGGER.info("Opened menu for dev screenshot: {}", section);

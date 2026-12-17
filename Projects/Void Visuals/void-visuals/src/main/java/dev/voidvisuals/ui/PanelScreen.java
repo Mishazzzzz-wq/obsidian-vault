@@ -101,7 +101,7 @@ public final class PanelScreen extends Screen {
         panels.add(category("pvp", "PvP", Icons::sword, Category.PVP));
         panels.add(category("utility", "Utility", Icons::crosshair, Category.UTILITY));
         List<Entry> client = new ArrayList<>();
-        for (Section s : new Section[]{Section.COSMETICS, Section.CHARACTERS, Section.NAMESWITCH, Section.PACKS,
+        for (Section s : new Section[]{Section.COSMETICS, Section.CHARACTERS, Section.NAMESWITCH,
                 Section.CONFIGS, Section.SETTINGS}) {
             client.add(new Entry(s.label(), "Opens " + s.label() + " in the full menu", null, s));
         }

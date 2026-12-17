@@ -3,7 +3,7 @@
   "id": "voidvisuals",
   "version": "${version}",
   "name": "Void Visuals",
-  "description": "Client-side visuals: sky, fog, effects, cosmetics, characters, skin switcher and generated packs, with a modern settings UI. Only you see it.",
+  "description": "Client-side visuals: sky, fog, effects, cosmetics, characters, skin switcher, with a modern settings UI. Only you see it.",
   "authors": ["Void Visuals contributors"],
   "contact": {},
   "license": "MIT",

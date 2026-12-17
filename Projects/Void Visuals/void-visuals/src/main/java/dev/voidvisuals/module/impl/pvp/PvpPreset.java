@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * One-click PvP preset (shown on the Packs page). Turning it on snapshots every setting it is about to
+ * One-click PvP preset. Turning it on snapshots every setting it is about to
  * touch, then applies the preset; turning it off restores the snapshot exactly. The "Changes" row
  * lists what it does before you enable it.
  */
@@ -45,7 +45,7 @@ public final class PvpPreset extends Module {
             .visibleWhen(() -> false));
 
     public PvpPreset() {
-        super("PvP Preset", "One-click PvP preset; turn off to undo", Category.PACKS);
+        super("PvP Preset", "One-click PvP preset; turn off to undo", Category.PVP);
     }
 
     private static Change change(String module, String summary, Object... pairs) {

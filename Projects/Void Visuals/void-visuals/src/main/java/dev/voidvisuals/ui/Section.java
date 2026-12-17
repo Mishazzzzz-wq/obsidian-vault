@@ -5,7 +5,6 @@ import dev.voidvisuals.ui.page.ConfigsPage;
 import dev.voidvisuals.ui.page.HomePage;
 import dev.voidvisuals.ui.page.ModuleListPage;
 import dev.voidvisuals.ui.page.Page;
-import dev.voidvisuals.ui.page.PlaceholderPage;
 import dev.voidvisuals.ui.page.SettingsPage;
 import dev.voidvisuals.ui.widget.Icons;
 
@@ -17,7 +16,6 @@ public enum Section {
     VISUALS("Visuals", Icons::eye, s -> new ModuleListPage(s, Category.VISUALS)),
     COSMETICS("Cosmetics", Icons::shirt, dev.voidvisuals.ui.page.CosmeticsPage::new),
     CHARACTERS("Characters", Icons::figure, dev.voidvisuals.ui.page.CharactersPage::new),
-    PACKS("Packs", Icons::layers, dev.voidvisuals.ui.page.PacksPage::new),
     NAMESWITCH("Nameswitch", Icons::user, dev.voidvisuals.ui.page.NameswitchPage::new),
     PVP("PvP", Icons::sword, s -> new ModuleListPage(s, Category.PVP)),
     UTILITY("Utility", Icons::crosshair, s -> new ModuleListPage(s, Category.UTILITY)),

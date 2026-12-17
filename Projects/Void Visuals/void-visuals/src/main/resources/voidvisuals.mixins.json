@@ -18,7 +18,6 @@
     "LivingEntityMixin",
     "LivingEntityRenderStateMixin",
     "LivingEntityRendererMixin",
-    "MinecraftClientMixin",
     "OverlayTextureAccessor",
     "PlayerEntityModelMixin",
     "PlayerEntityRendererMixin",

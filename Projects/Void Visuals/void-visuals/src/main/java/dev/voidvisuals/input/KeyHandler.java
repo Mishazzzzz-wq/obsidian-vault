@@ -36,12 +36,19 @@ public final class KeyHandler {
                 break;
             }
         }
-        if (client.world != null && key == dev.voidvisuals.module.Modules.FREECAM.toggleKey.get()) {
-            dev.voidvisuals.module.Modules.FREECAM.toggle();
-            return true;
-        }
         if (client.world != null) {
-            dev.voidvisuals.module.Modules.FREECAM.key(key);
+            // Each freecam has its own toggle key; turning one on turns the other off.
+            for (dev.voidvisuals.module.impl.utility.Freecam cam : new dev.voidvisuals.module.impl.utility.Freecam[]{
+                    dev.voidvisuals.module.Modules.FREECAM, dev.voidvisuals.module.Modules.NOCLIP_FREECAM}) {
+                if (cam.toggleKey.isBound() && key == cam.toggleKey.get()) {
+                    cam.toggle();
+                    return true;
+                }
+            }
+            dev.voidvisuals.module.impl.utility.Freecam on = dev.voidvisuals.module.impl.utility.Freecam.get();
+            if (on != null) {
+                on.key(key);
+            }
             VoidVisuals.modules().onKey(key);
         }
         return false;

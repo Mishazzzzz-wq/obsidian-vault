@@ -25,21 +25,25 @@ import org.lwjgl.glfw.GLFW;
  * Freecam: the view detaches and flies on its own while your real player stands still. The camera
  * is a client-only entity that is never added to the world or sent to the server, and every input
  * that would move or act with your real player is held back while it is on (see the freecam
- * mixins). In multiplayer the camera always collides with blocks, so it can't look through walls.
+ * mixins). Two instances exist: {@code Freecam} stops at blocks (always in multiplayer), and
+ * {@code Noclip Freecam} passes through blocks and walls like spectator mode. Only one is on at a time.
+ * Both are client-side only: the real player never moves and nothing is sent to the server.
  */
 public final class Freecam extends Module {
-    /** Cheap gate read by the mixins. */
+    /** Cheap gate read by the mixins: true while either freecam is on. */
     public static volatile boolean active;
-    private static Freecam instance;
+    /** The freecam that is on right now (null when none is). */
+    private static Freecam current;
 
-    public final KeybindSetting toggleKey = addSetting(new KeybindSetting("Toggle Key", "Turns freecam on or off", GLFW.GLFW_KEY_F4));
+    private final boolean noclip;
+    public final KeybindSetting toggleKey;
     private final NumberSetting speed = addSetting(new NumberSetting("Horizontal Speed", "Flying speed; scroll while flying to change it",
             1.0, 0.1, 5.0, 0.05).suffix(" b/t"));
     private final NumberSetting vertical = addSetting(new NumberSetting("Vertical Speed", "Up (jump) and down (sneak) speed",
             0.8, 0.1, 5.0, 0.05).suffix(" b/t"));
     private final BooleanSetting smooth = addSetting(new BooleanSetting("Smooth Acceleration", "Ease into and out of movement", true));
     private final BooleanSetting collide = addSetting(new BooleanSetting("Collide In Singleplayer",
-            "Stop at blocks in singleplayer (always on in multiplayer)", false));
+            "Stop at blocks in singleplayer (always on in multiplayer)", false).visibleWhen(() -> !isNoclip()));
     private final BooleanSetting showBody = addSetting(new BooleanSetting("Show Own Body", "Draw your real player where it stands", true));
     private final BooleanSetting hideHand = addSetting(new BooleanSetting("Hide Hand", "No first-person hand while flying", true));
     private final BooleanSetting hideHud = addSetting(new BooleanSetting("Hide HUD", "Hide the HUD while flying", false));
@@ -74,21 +78,42 @@ public final class Freecam extends Module {
     private boolean frozen;
     private double scrollScale = 1.0;
 
-    public Freecam() {
-        super("Freecam", "Fly the camera while your player stays put (F4)", Category.UTILITY);
-        instance = this;
+    /**
+     * @param noclip true for Noclip Freecam (passes through blocks, off by default, its own key);
+     *               false for the regular freecam that stops at blocks.
+     */
+    public Freecam(boolean noclip) {
+        super(noclip ? "Noclip Freecam" : "Freecam",
+                noclip ? "Fly the camera through blocks and walls, like spectator (F6)"
+                        : "Fly the camera while your player stays put; stops at blocks (F4)", Category.UTILITY);
+        this.noclip = noclip;
+        this.toggleKey = addSetting(new KeybindSetting("Toggle Key", "Turns " + name() + " on or off",
+                noclip ? GLFW.GLFW_KEY_F6 : GLFW.GLFW_KEY_F4));
     }
 
+    public boolean isNoclip() {
+        return noclip;
+    }
+
+    /** The freecam that is on right now, or null. */
     public static Freecam get() {
-        return instance;
+        return current;
+    }
+
+    /** True while Noclip Freecam is on (vanilla's spectator-in-a-wall culling rule then applies). */
+    public static boolean noclipActive() {
+        Freecam c = current;
+        return active && c != null && c.noclip;
     }
 
     public static boolean hideHand() {
-        return active && instance.hideHand.get();
+        Freecam c = current;
+        return active && c != null && c.hideHand.get();
     }
 
     public static boolean hideBody() {
-        return active && !instance.showBody.get();
+        Freecam c = current;
+        return active && c != null && !c.showBody.get();
     }
 
     private static boolean multiplayer(MinecraftClient mc) {
@@ -105,6 +130,10 @@ public final class Freecam extends Module {
             // Never left on across restarts or without a world.
             setEnabled(false);
             return;
+        }
+        if (current != null && current != this) {
+            // Only one freecam at a time: the other one hands the camera back first.
+            current.setEnabled(false);
         }
         world = mc.world;
         camera = new MarkerEntity(EntityType.MARKER, mc.world);
@@ -123,16 +152,23 @@ public final class Freecam extends Module {
             mc.options.hudHidden = true;
         }
         player.input.playerInput = net.minecraft.util.PlayerInput.DEFAULT;
+        current = this;
         active = true;
         if (toast.get()) {
-            Notifications.push("Freecam ON");
+            Notifications.push(name() + " ON");
         }
     }
 
     @Override
     protected void onDisable() {
+        if (current != this) {
+            // Not the active freecam (e.g. turned off while the other one runs): nothing to restore.
+            camera = null;
+            return;
+        }
         boolean was = active;
         active = false;
+        current = null;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (camera != null) {
             Entity back = previousCamera != null && previousCamera.isAlive() && previousCamera.getEntityWorld() == mc.world
@@ -146,7 +182,7 @@ public final class Freecam extends Module {
         previousCamera = null;
         world = null;
         if (was && toast.get()) {
-            Notifications.push("Freecam OFF");
+            Notifications.push(name() + " OFF");
         }
     }
 
@@ -154,7 +190,7 @@ public final class Freecam extends Module {
 
     /** Keys while freecam is on (toggle key is handled globally). */
     public void key(int key) {
-        if (!active) {
+        if (!active || current != this) {
             return;
         }
         if (key == returnKey.get() && returnKey.isBound()) {
@@ -184,8 +220,8 @@ public final class Freecam extends Module {
     }
 
     private void saveTripod(int i) {
-        if (!active) {
-            Notifications.push("Turn freecam on to save a tripod");
+        if (!active || current != this) {
+            Notifications.push("Turn " + name() + " on to save a tripod");
             return;
         }
         String dim = world.getRegistryKey().getValue().toString();
@@ -200,9 +236,9 @@ public final class Freecam extends Module {
             Notifications.push("Tripod " + (i + 1) + " is empty");
             return;
         }
-        if (!active) {
+        if (!active || current != this) {
             setEnabled(true);
-            if (!active) {
+            if (!active || current != this) {
                 return;
             }
         }
@@ -250,7 +286,7 @@ public final class Freecam extends Module {
     public void onTick() {
         MinecraftClient mc = MinecraftClient.getInstance();
         ClientPlayerEntity player = mc.player;
-        if (!active) {
+        if (!active || current != this) {
             return;
         }
         // Auto-off on death, dimension change or disconnect.
@@ -313,7 +349,7 @@ public final class Freecam extends Module {
     }
 
     private boolean mustCollide() {
-        return multiplayer(MinecraftClient.getInstance()) || collide.get();
+        return !noclip && (multiplayer(MinecraftClient.getInstance()) || collide.get());
     }
 
     private static Box box(double x, double y, double z) {
