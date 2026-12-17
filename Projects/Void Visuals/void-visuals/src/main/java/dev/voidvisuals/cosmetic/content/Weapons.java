@@ -113,8 +113,28 @@ final class Weapons {
                 glow(b, sickle.size, at[0], at[1], 0.2f, 0xFFBFF6FF, 0.5f + 0.3f * Kit.wave(b.time() * 3f + i * 1.6f));
             }
         }));
+        VoxelArt twin = twinbladeAxe();
+        out.add(new Cosmetic("weapon_twinblade_axe", "Twinblade Axe", Slot.WEAPONS, Anchor.HAND,
+                Kit.style(Material.GRADIENT, 0xFF838DA2, 0xFFAEB8CA, 0xFFCFE6FF), (b, p) -> {
+            twin.draw(b, p.light, b.style().opacity);
+            for (int i = 0; i < 4; i++) {
+                float[] at = TWIN_GLOWS[i];
+                glow(b, at[0], at[1], 0.26f, 0xFFCFE6FF, 0.35f + 0.2f * Kit.wave(b.time() * 2f + i * 1.5f));
+            }
+        }));
+        VoxelArt harvest = harvestScythe();
+        out.add(new Cosmetic("weapon_harvest_scythe", "Harvest Scythe", Slot.WEAPONS, Anchor.HAND,
+                Kit.style(Material.GRADIENT, 0xFF8F98A8, 0xFFB8C2D2, 0xFFD8ECFF), (b, p) -> {
+            harvest.draw(b, p.light, b.style().opacity);
+            for (int i = 0; i < 4; i++) {
+                float[] at = HARVEST_GLOWS[i];
+                glow(b, harvest.size, at[0], at[1], 0.24f, 0xFFD8ECFF, 0.3f + 0.2f * Kit.wave(b.time() * 1.8f + i * 1.4f));
+            }
+        }));
     }
 
+    private static final float[][] HARVEST_GLOWS = {{-8f, 37.5f}, {-14f, 32f}, {-18.6f, 25f}, {-21.4f, 17.5f}};
+    private static final float[][] TWIN_GLOWS = {{-12.4f, 23f}, {-12.6f, 33f}, {12.4f, 23f}, {12.6f, 33f}};
     private static final float[][] CINDER_GLOWS = {{-8f, 37.5f}, {-15f, 31f}, {-17f, 23f}, {-17f, 15f}, {-15.5f, 8f}};
     private static final float[][] FROST_GLOWS = {{-8f, 35f}, {-14.5f, 30f}, {-16.5f, 22f}, {-16.2f, 14f}, {-14.5f, 7.5f}};
     private static final float[][] SICKLE_GLOWS = {{-5f, 16.5f}, {-8.5f, 14.5f}, {-9.3f, 10f}, {-8.6f, 6f}};
@@ -662,6 +682,109 @@ final class Weapons {
             if (ax < 1f && y >= -5f && y < 12f) {
                 boolean wrap = Math.floorMod((int) Math.floor(y) + (x > 0 ? 1 : 0), 3) == 0;
                 c.fixed(wrap ? 0xFF2F6F7A : 0xFF1F2747, 2);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------ Twinblade Axe
+
+    /** A double-bladed steel axe: flared, speckled wings with pale edges, maroon haft, gold grip wrap. */
+    private static VoxelArt twinbladeAxe() {
+        return new VoxelArt(V, -15, -9, 15, 38, (x, y, c) -> {
+            float ax = Math.abs(x);
+            int fy = (int) Math.floor(y);
+            // Steel end cap.
+            if (ax < 1.5f && y >= -8f && y < -5.5f) {
+                c.fixed(y < -7f ? 0xFFD8E4F5 : x < 0 ? 0xFFC3CCDD : 0xFF9AA4B8, 3);
+                return;
+            }
+            // Top knob with ridges.
+            if (ax < 1.8f && y >= 32f && y < 36f) {
+                c.fixed((fy & 1) == 0 ? 0xFFD3DCEB : 0xFF9AA4B8, 3);
+                return;
+            }
+            // Socket and collar.
+            if (ax < 1.9f && y >= 21.5f && y < 23f) {
+                c.fixed(x < 0 ? 0xFFD8E4F5 : 0xFFAEB8CA, 3);
+                return;
+            }
+            if (ax < 1.6f && y >= 23f && y < 32f) {
+                c.fixed(x < -0.5f ? 0xFFC9D2E2 : 0xFFA9B3C6, 3);
+                return;
+            }
+            // Twin blades, flaring out from the socket.
+            float d = ax - 1.6f;
+            if (d > 0f) {
+                float dy = y - 27.5f;
+                float edge = 13.5f - 0.03f * dy * dy;
+                float half = 1.4f + 0.11f * d * d + 1.1f * Kit.fract(d / 2.2f) * Math.min(1f, d / 5f);
+                boolean hole = d > 0.8f && d < 2.6f && Math.abs(dy) < 0.9f;
+                if (ax < edge && Math.abs(dy) < half && !hole) {
+                    float u = Math.min(1f, d / Math.max(1f, edge - 1.6f));
+                    boolean rim = edge - ax < 1.2f;
+                    boolean speck = VoxelArt.hash((int) Math.floor(x), fy) % 11 == 0;
+                    c.style(u, rim ? 0.18f : speck ? -0.22f : 0f, d < 7f ? 2 : 1);
+                    if (rim) {
+                        c.glowing();
+                    }
+                    return;
+                }
+            }
+            // Maroon haft with chevrons, gold wrap at the grip.
+            if (ax < 1f && y >= -5.5f && y < 21.5f) {
+                int k = Math.floorMod(fy + (x > 0 ? 1 : 0), 4);
+                if (y >= -1.5f && y < 6.5f) {
+                    c.fixed(k == 0 ? 0xFF8A5A24 : x < 0 ? 0xFFD9A54A : 0xFFB58232, 2);
+                } else {
+                    c.fixed(k == 0 ? 0xFF3E1020 : x < 0 ? 0xFF6E2234 : 0xFF5A1A2A, 2);
+                }
+            }
+        });
+    }
+
+    // ------------------------------------------------------------ Harvest Scythe
+
+    /** A farm scythe: long thin steel blade with patina on the spine, wooden snath with two grips. */
+    private static VoxelArt harvestScythe() {
+        float[] blade = {-1f, 41.5f, -8f, 39.5f, -14.5f, 34.5f, -19.5f, 27.5f, -22.5f, 19.5f, -24f, 12f};
+        float[] lowGrip = {1f, -2f, 3.6f, -4.4f};
+        float[] t = new float[2];
+        return new VoxelArt(1f / 36f, -27, -12, 7, 45, (x, y, c) -> {
+            float ax = Math.abs(x);
+            int fy = (int) Math.floor(y);
+            // Steel cap.
+            if (ax < 1.4f && y >= 40f && y < 43f) {
+                c.fixed(x < 0 ? 0xFFDCE4F2 : 0xFFB7C3D6, 3);
+                return;
+            }
+            // Blade.
+            if (VoxelArt.blade(x, y, blade, 3.3f, 0.45f, t)) {
+                float side = t[1];
+                if (side < -0.05f && patch(x, y, 2) > 0.62f) {
+                    c.fixed(0xFF8C7F86, 2);
+                    return;
+                }
+                boolean edge = side > 0.6f;
+                c.style((side + 1f) * 0.5f, edge ? 0.15f : 0f, edge ? 1 : 2);
+                if (edge) {
+                    c.glowing();
+                }
+                return;
+            }
+            // Grips.
+            if (y >= 20f && y < 21.5f && x > 0.8f && x < 5.2f) {
+                c.fixed(x < 2f ? 0xFFB7C3D6 : 0xFFD9995A, 3);
+                return;
+            }
+            if (y < -1.5f && x > 0.8f && VoxelArt.stroke(x, y, lowGrip, 0.75f, 0.7f, t)) {
+                c.fixed(t[0] < 0.25f ? 0xFFB7C3D6 : 0xFFD9995A, 3);
+                return;
+            }
+            // Wooden snath with streaks and rings.
+            if (ax < 1f && y >= -10f && y < 40f) {
+                int h = VoxelArt.hash((int) Math.floor(x), fy);
+                boolean ring = Math.floorMod(fy, 9) == 0;
+                c.fixed(ring ? 0xFFA05A34 : h % 8 == 0 ? 0xFF9A4E36 : x < 0 ? 0xFFC98A4E : 0xFFB0743E, 2);
             }
         });
     }

@@ -94,7 +94,7 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
     items move out of the way of a chestplate or a vanilla cape.
   - **Weapons** change how a held sword looks (any sword, either hand), in first and third person:
     Ember Greatsword, Dawn Axe, Nebula Pickaxe, Inferno Axe, Cinder Scythe, Frost Scythe, Sunsteel
-    Axe and Abyss Sickle. They are original voxel models; the blade or head takes the cosmetic's
+    Axe, Abyss Sickle, Twinblade Axe and Harvest Scythe. They are original voxel models; the blade or head takes the cosmetic's
     colors. The sword itself is unchanged: same item, same reach, same damage. With a weapon
     equipped, the wardrobe preview puts a sword in your hand so you can see it.
 - **Characters**: play as a 3D character instead of your skin. Six built-in originals (Iron Tyrant,
