@@ -6,17 +6,20 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
+- v3 is done: `files/void-visuals-v3.jar`. See [[Changelog]].
+- Test the sync server with real Mojang sign-in (`VV_AUTH=mojang`) on a host that can reach Mojang; only the offline path was tested here.
+- Sync: share imported characters and custom cape images (needs uploads and size limits on the server).
+- Cosmetics: keep tall hats from covering the nametag.
+- Geode Finder: re-check FPS on a real GPU.
 - Hit Effects: an undo for Void Config (like PvP Preset's snapshot), and maybe bigger effects on hit streaks.
 - Scene looks: maybe a one-click "Scene" preset that sets sky, fog, particles and cosmetics together; the clip's "Glass Floor" wasn't built (unclear what it shows).
 - Panels menu: save dragged panel positions to disk; an inline color picker.
 - HUD Widgets: maybe hide the vanilla effect icons (top right) while the Potions widget is on, and let widgets be dragged.
-- Fix the cosmetics preview zoom: cosmetics are misplaced when the preview is zoomed (see [[Known Issues]]).
 - Test the Spotify module with a real account: link, live song, cover, and keys with Premium.
-- All phases (1–8) are done. The jar is `files/void-visuals-2.0.0.jar`.
+- All phases (1–8) are done. The v2 jar is `files/void-visuals-2.0.0.jar`.
 - Test on a real PC with a GPU: re-run the [[Performance]] checks there (Debug Overlay, Post Effects Quality Low vs High, Potato Mode).
 - Check on a real client: Sodium and Iris together with Void Visuals, including Freecam (they can't be downloaded in the dev container).
 - Check on a real server: Freecam block collision in multiplayer, and Staff Alert detection with real staff players.
-- Check on a real client: Packs with real community zips (only generated test zips were tried).
 - Check on a real client: a live Nameswitch lookup (Mojang hosts are blocked in the dev container).
 - Check by eye: the v1 visuals listed in [[Known Issues]].
 
@@ -35,3 +38,4 @@ tags: [voidvisuals, roadmap]
 - [x] Extra: Spotify now-playing module #spotify
 - [x] Extra: HUD Widgets #hud
 - [x] Extra: Panels menu style #ui
+- [x] v3: text-only menu, Noclip Freecam, packs removed, cosmetics anchored to model parts, cosmetics sync server, Geode Finder #v3

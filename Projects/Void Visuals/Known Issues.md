@@ -5,10 +5,21 @@ tags: [voidvisuals, issues]
 
 #voidvisuals · [[Roadmap]]
 
+## v3 #v3
+- **Noclip Freecam and Geode Finder can see through walls.** Both are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
+- Sync: Mojang sign-in (`VV_AUTH=mojang`) is untested; the dev container can't reach Mojang. The offline path (`VV_AUTH=none`) and the "sign-in refused" path were tested.
+- Sync: imported characters and custom cape images aren't shared; other players see the cape's pattern and your normal skin instead of an imported character.
+- Sync: Nameswitch stays local.
+- Sync: the sync server operator can see the UUIDs of players near you and your IP address.
+- Cosmetics: tall hats (top hat, crown) can overlap the nametag in third person.
+- Cosmetics: with a vanilla cape and a back item, the back item sits a little further out so the cape doesn't cover it.
+- Geode Finder: FPS was measured only with software rendering (no drop there); not yet on a real GPU.
+- The dev run folder still has `packs.json` and `packs/` from v2; the mod ignores them, and players can delete them.
+
+## Older
+
 - Still not checked by eye from v1: crystal and anchor visuals, totem pops, Low Shield, Clear View, Shockwave, Chams, wings and China hat. (Low Fire, Damage Tint, Time Changer, Pale, Custom Sky, Atmosphere, Ambient Particles and the crosshair were checked in Phase 6.)
 - The emote wheel hasn't been checked by eye; the Sit emote was checked on a character (`cosmetic/EmoteWheelScreen.java`).
-- In the menu preview, cosmetics are drawn over the player model and anything behind the body plane is culled; overlapping parts near the body can look slightly off (`ui/widget/PlayerPreview.java`).
-- The cosmetics follow the head and body, but not arm or leg swings (they are drawn in the world pass, not on model parts).
 - Characters stand upright while swimming, gliding or sleeping (vanilla tilts the whole body there; the character only follows part angles) (`character/CharacterRenderer.java`).
 - Cosmetics still anchor to vanilla proportions, so on short or tall characters hats can float or sink.
 - Characters are drawn without world fog and use a simple light factor instead of the lightmap.
@@ -16,8 +27,6 @@ tags: [voidvisuals, issues]
 - The first-person character arm follows the vanilla arm's pivot, so very differently shaped arms can sit off-center.
 - Nameswitch: a live lookup against Mojang hasn't been tested (the dev container blocks those hosts); only cached skins and the offline error were checked.
 - Nameswitch: other mods that read the skin from the network profile directly won't see the switched skin.
-- Packs: only tried with generated test zips, not real community packs. Very large packs with a tint generate every texture at reload, which can make that reload slow.
-- Packs: reordering in the vanilla pack screen is allowed, but our page puts Void Visuals packs back on top in its own order the next time you change something there.
 - Sodium and Iris haven't been run with Void Visuals: Modrinth isn't reachable from the dev container. The render hooks are optional so a clash shouldn't crash, but an effect could silently be off; check the log for "did not hook".
 - Freecam: vanilla only draws the hotbar and hearts for a player camera, so they disappear while flying even with Hide HUD off.
 - Freecam: multiplayer collision was checked in singleplayer with the collision option on, not on a real server.

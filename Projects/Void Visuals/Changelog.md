@@ -5,6 +5,51 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-17 — v3 #v3
+Version **v3** everywhere: jar `files/void-visuals-v3.jar`, mod metadata `3.0.0+v3` (Fabric's version format), and "v3" in the menu and mod description. Devlog: [[Devlog/2026-12-17]].
+
+### Main panel: text only #ui
+- Removed every icon and logo from the menu: sidebar, home tiles, module cards, search results, buttons, the Panels menu and the theme grid now use text labels (Back, Edit, Save, on, >). `ui/widget/Icons.java` is deleted.
+- The sidebar sizes itself to its longest label, and the Panels menu fits its tallest panel, so nothing overlaps or clips.
+- Checked at 1920×1080 with GUI scale 1, 2, 3, 4 and Auto, and at 1280×720.
+- Commit: `b39c90a`.
+
+### Freecam: Noclip mode #utility
+- Two modules: **Freecam** (collides, F4, as before) and **Noclip Freecam** (passes through blocks like spectator, F6, off by default). Each has its own toggle, key and settings; turning one on turns the other off.
+- The real body doesn't move; the camera returns to the player on exit. Chunk culling is turned off while noclipping so the camera can sit inside terrain.
+- Checked: F6 flies through the floor, F4 stops at it, switching between them and turning off restore the camera.
+- Commit: `572146a`.
+
+### Resource packs removed #packs
+- Deleted the `packs` package, the Packs page, the pack settings page and the pack provider mixin. PvP Preset moved into the PvP category. No missing textures or crashes after removal.
+- Commit: `572146a`.
+
+### Cosmetics positioning fixed at the source #cosmetics
+- Root cause: cosmetics were drawn in the world pass from a guessed `Pose` (yaw, pitch, sneak), so they drifted from the real model while swimming, gliding, riding or sneaking.
+- Now a `FeatureRenderer` on the player renderer (`cosmetic/CosmeticFeature.java`) draws each cosmetic in the space of the model part it belongs to: hats, halos and masks on the head; wings and back items on the upper back; capes on the shoulders; auras around the body. Characters use the same path.
+- Cosmetic capes hide the vanilla cape; capes hide under an elytra; back items move for a chestplate or a vanilla cape. Capes are double-sided.
+- Halo id `halo_crown` renamed to `halo_light_crown` (old saves are migrated).
+- Cosmetics page: columns fit the width, so names no longer clip at 1280×720.
+- Checked all 49 cosmetics one by one (back and front sheets, slim and wide skins) and three outfits across stand, walk, sprint, sneak, swim, minecart, chestplate and elytra, front and back. Screenshots: `files/v3-cosmetics-*.png`.
+- Commit: `34c56a2`.
+
+### Cosmetics sync #cosmetics #sync
+- A self-hosted server (`void-visuals/server/server.py`, Python standard library, with a Dockerfile and README) maps UUID → equipped cosmetics, built-in character and emote. Live updates over Server-Sent Events.
+- Client: **Cosmetics → Sync** (off by default) and **Server** URL. Nearby players' looks are fetched in batches and cached for two minutes; when the server is down nothing blocks and cached looks stay. Emotes are broadcast and played on the other player's model.
+- Only the UUID and cosmetic choices are sent. Sign-in uses Mojang's session check when the server runs with `VV_AUTH=mojang`.
+- Checked with two clients on an offline-mode server: each saw the other's cosmetics, character and emotes; killing and restarting the sync server caused no crash and it reconnected. Screenshots: `files/v3-sync-*.png`.
+- Commit: `87faf09`.
+
+### Geode Finder #utility
+- New Utility module (off by default): outlines budding amethyst, amethyst blocks, clusters and buds through terrain; calcite and smooth basalt optional. Range 16–128, pink color, Outline or Filled.
+- Sections with amethyst are copied on the main thread and scanned on one background thread, cached per chunk; block changes rescan only their chunk.
+- Checked on a placed geode: 469 blocks outlined through stone, 629 with the shell; breaking blocks updated live; no FPS drop (11.6 off, 12.0 on in software rendering). Screenshots: `files/v3-geode-*.png`.
+- Commit: `78fb04f`.
+
+### README and files
+- README updated for v3 (fair-play warning for Noclip Freecam and Geode Finder, cosmetics sync, Utility table, packs removed). Jar and screenshots added to `files/`.
+- Commit: `755fbca`.
+
 ## 2026-12-16 — No Hurt Cam #pvp
 - New **No Hurt Cam** module in PvP (`module/impl/pvp/NoHurtCam.java`): removes the screen tilt when you take damage.
   - **Strength:** how much tilt is left (0% = none, the default; 100% = vanilla).
