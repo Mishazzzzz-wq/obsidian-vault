@@ -1,16 +1,23 @@
-# Void Visuals
+# Void Visuals v3
 
 A client-side visuals mod for Minecraft **1.21.11** (Fabric). It adds a custom sky, fog, color grading,
-world effects and PvP readability tweaks, plus cosmetics, playable characters, a skin switcher and
-generated resource packs, all in one settings menu with shareable configs. Everything it adds is
-visible only on your own screen.
+world effects and PvP readability tweaks, plus cosmetics, playable characters, emotes and a skin
+switcher, all in one text-only settings menu with shareable configs.
 
-It changes only what you see. It works on vanilla servers and sends no packets a vanilla client
-wouldn't send.
+It works on vanilla servers and sends no packets a vanilla client wouldn't send. Cosmetics are drawn
+only on your screen unless you turn on **Cosmetics → Sync**, which shares your choices with other Void
+Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Void Visuals is built so nothing in it can be used as an unfair advantage:
+Out of the box, nothing in Void Visuals gives an unfair advantage. Two modules added in v3 are the
+exception, and both are **off by default**:
+
+- **Noclip Freecam** flies the camera through blocks, so it can show what's behind walls.
+- **Geode Finder** highlights amethyst geodes through terrain, which is X-ray.
+
+Many servers treat seeing through walls as cheating and may ban you for it. Check the server's rules
+before you turn either one on. Everything below describes the mod with those two off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -26,10 +33,9 @@ Void Visuals is built so nothing in it can be used as an unfair advantage:
 - **Swing speed is animation only.** The swing packet is sent on every swing exactly as in vanilla.
 - **Freecam collides with blocks in multiplayer** (it can't pass through walls), and your real
   player sends nothing while it's on.
-- **Cosmetics, characters and Nameswitch are local.** Only you see them; your real skin and name
-  stay the same for everyone else, and nothing about them is sent to the server.
-- **Pack PvP tweaks are textures only** (shorter sword sprites, small totem, cleaner hit particles).
-  Reach and hitboxes are untouched.
+- **Cosmetics, characters and Nameswitch never touch the Minecraft server.** Your real skin and name
+  stay the same for everyone else. With Cosmetics → Sync on, your cosmetic choices go to the sync
+  server you set, not to the Minecraft server.
 
 ## Requirements
 
@@ -45,7 +51,7 @@ Optional: **Sodium** and **Iris** (see [Compatibility](#compatibility)).
 ## Install
 
 1. Install Fabric Loader for 1.21.11 and put Fabric API in your `mods` folder.
-2. Put `void-visuals-2.0.0.jar` in `mods`.
+2. Put `void-visuals-v3.jar` in `mods`.
 3. Start the game and press **Right Shift** to open the menu. You can rebind it under Settings.
 
 ## Build from source
@@ -53,7 +59,7 @@ Optional: **Sodium** and **Iris** (see [Compatibility](#compatibility)).
 Needs JDK 21. The first build downloads Minecraft and the mappings.
 
 ```sh
-./gradlew build            # jar in build/libs/void-visuals-2.0.0.jar
+./gradlew build            # jar in build/libs/void-visuals-v3.jar
 ./gradlew runClient        # development client
 ./gradlew runClient -PquickPlay="New World"   # join a singleplayer world directly
 ```
@@ -67,6 +73,7 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 | **Right Shift** | Open or close the menu (Settings → Menu Key) |
 | **B** (hold) | Emote wheel (Cosmetics module → Emote Wheel Key) |
 | **F4** | Freecam on/off (Utility → Freecam → Toggle Key) |
+| **F6** | Noclip Freecam on/off (Utility → Noclip Freecam → Toggle Key); the module is off by default |
 | Scroll (in freecam) | Freecam speed |
 | Unbound by default | Freecam: return camera to player, tripods 1–3 (Shift + key saves) |
 | **Ctrl+F** in the menu | Search |
@@ -75,20 +82,20 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 
 ## The menu
 
-- **Home**: cards for Visuals, PvP, Configs and Settings, with how many modules are on.
+- **Home**: text cards for Visuals, PvP, Configs and Settings, with how many modules are on. The
+  menu has no icons or logos.
 - **Cosmetics**: hats, capes, wings, back items, auras, halos, pets and masks, all original and
   procedural. Each has materials (solid, metallic, glass, glow, gradient, rainbow, galaxy, holo,
   outline) and colorways. Save outfits, and use emotes from the wheel.
+  - Every cosmetic is attached to a part of the player model, so it follows walking, sprinting,
+    sneaking, swimming, riding and elytra flight: hats, halos and masks to the head, wings and back
+    items to the upper back, capes to the shoulders, auras around the body.
+  - Cosmetic capes replace the vanilla cape, and capes are hidden while you wear an elytra. Back
+    items move out of the way of a chestplate or a vanilla cape.
 - **Characters**: play as a 3D character instead of your skin. Six built-in originals (Iron Tyrant,
   Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith), or import your own Blockbench
   `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors, scale, first-person arm and a
   bone-mapping editor.
-- **Packs**:
-  - Import any resource-pack `.zip`. Packs stack (the top wins), can be reordered, and reload live
-    when you change the folder. The tinter can make any pack Vibrant (up to 5× saturation) or Pale,
-    or shift its hue.
-  - The **PvP Preset** row applies the PvP module tweaks in one click and undoes them when you turn
-    it off.
 - **Utility → Freecam**: fly the camera while your player stays where it is.
   - The camera is a client-only entity, never added to the world or sent to the server.
   - While it's on, your real player gets no movement, attacks, item use, block breaking, picking, dropping or slot changes.
@@ -96,6 +103,18 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - It turns off on death, dimension change or disconnect.
   - In multiplayer the camera always collides with blocks, so it can't be used to look through walls. In singleplayer, collision is optional.
   - Own implementation; no code from other freecam mods.
+- **Utility → Noclip Freecam** (off by default, **F6**): the same camera, but it passes through blocks
+  like spectator mode, in singleplayer and multiplayer.
+  - It has its own toggle key and settings. Turning one freecam on turns the other off.
+  - Your real body doesn't move, and the camera goes back to your player when it turns off.
+  - It can see through walls, which many servers count as cheating. See [Fair play](#fair-play).
+- **Utility → Geode Finder** (off by default): outlines amethyst geodes, through terrain.
+  - Finds budding amethyst, amethyst blocks, and amethyst clusters and buds. Calcite and smooth
+    basalt (the geode shell) are optional.
+  - Settings: range (16–128 blocks), color (pink by default), Outline or Filled.
+  - Chunks are scanned on a background thread and cached per chunk. Placing or breaking a block
+    rescans only its chunk.
+  - This is X-ray, which many servers count as cheating. See [Fair play](#fair-play).
 - **Utility → Spotify**: a small HUD card with the song playing on your Spotify account: cover, title, artist and a live progress bar.
   - One-time setup (Spotify needs every app to have its own Client ID):
     1. Go to `developer.spotify.com/dashboard`, log in and press **Create app**.
@@ -152,7 +171,6 @@ Settings save automatically (debounced) to `config/voidvisuals/`:
 | `configs.json` | your saved configs |
 | `cosmetics.json` | equipped cosmetics, styles and outfits |
 | `characters.json` | active character and per-character settings |
-| `packs.json` | pack order and per-pack settings (which packs are on lives in the game's options) |
 | `nameswitch.json` | current skin, history and favorites |
 | `spotify.json` | your Spotify Client ID and login (refresh) token; don't share this file |
 
@@ -162,11 +180,30 @@ Folders you can drop files into (all under `config/voidvisuals/`):
 |---|---|
 | `capes/` | PNG capes (64×32 vanilla layout or any image) for the Custom Cape cosmetic |
 | `characters/` | `.bbmodel`, or `.geo.json` with its `.png`, for imported characters |
-| `packs/` | resource-pack `.zip` files |
 | `nameswitch/cache/` | cached skins (managed by the mod) |
-| `cache/packs/` | generated pack textures, reused on the next start; safe to delete, unused files are pruned after 14 days |
 
-The Characters and Packs pages each have an **Open folder** button.
+The Characters page has an **Open folder** button.
+
+## Cosmetics sync
+
+Off by default. With it on, other Void Visuals users who use the same sync server see your
+cosmetics, character and emotes, and you see theirs, on any Minecraft server.
+
+1. Run the server on a machine the players can reach: `python3 server/server.py` (Python 3.9 or
+   newer, nothing to install). It listens on port 8787. [`server/README.md`](server/README.md) has
+   the Docker steps, settings and the API.
+2. In the game: **Visuals → Cosmetics → Sync** on, and set **Server** to its address, for example
+   `http://203.0.113.5:8787`.
+3. The Cosmetics page shows the sync status, such as `Sync: Connected · live`.
+
+What is sent: your UUID and your cosmetic choices (equipped items, their styles, the built-in
+character you play, and the emote you start). Nothing else from your game or the Minecraft server
+is sent. Imported characters and custom cape images stay local, so others see the cape pattern
+instead.
+
+The mod asks the sync server for the looks of players near you, about once a second, and caches them
+for two minutes. If the server is down, cosmetics you already have stay on screen, nothing blocks
+the game, and it retries in the background.
 
 ## Modules
 
@@ -183,7 +220,7 @@ The Characters and Packs pages each have an **Open folder** button.
 | 7 | Glass Hands | Translucent first-person arms with a fresnel rim. |
 | 8 | Item View | Swing animation speed, item position, rotation and scale, "no equip dip", and presets. |
 | 9 | Chams | Depth-tested fill and outline on players (Others, Self, Hands), in Theme, Custom or Rainbow colors. |
-| 10 | Cosmetics | Halo, animated wings and a China hat on your own player, seen in third person. Only you see them. |
+| 10 | Cosmetics | Your wardrobe, characters and emotes. Only you see them, unless Sync is on (see [Cosmetics sync](#cosmetics-sync)). |
 | 11 | World Cubes | Floating glowing cubes and fireflies. |
 | 12 | Vibrant | Saturation, contrast, brightness, bloom and RGB balance, optionally leaving the HUD and menus untouched. Turns Pale off. |
 | 13 | Pale | Washed-out look: desaturation, white lift, whiter fog, cool, neutral or warm tint, and vignette. Turns Vibrant off. |
@@ -199,19 +236,32 @@ All PvP modules are off by default.
 | 16 | Low Shield | Lowers the first-person shield and moves off-hand items. |
 | 17 | Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
 | 18 | Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
-| 19 | Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
-| 20 | Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
-| 21 | Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
-| 22 | Diamond SMP Pack | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
-| 23 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
-| 24 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
+| 19 | Hit Effects | Ripple, splash, crit stars, afterglow and a kill beam where you hit. |
+| 20 | No Hurt Cam | Removes the screen shake when you take damage. |
+| 21 | Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
+| 22 | Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
+| 23 | Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
+| 24 | PvP Preset | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
+| 25 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
+| 26 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
+
+### Utility
+
+| # | Module | What it does |
+|---|---|---|
+| 27 | Freecam | Fly the camera while your player stays put; collides with blocks in multiplayer. |
+| 28 | Noclip Freecam | Freecam that passes through blocks. Off by default. Can see through walls. |
+| 29 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
+| 30 | Staff Alert | Warns when likely staff come near. |
+| 31 | Spotify | HUD card with the song playing on your Spotify. |
+| 32 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions and target HUD. |
 
 ## Performance
 
 - A module that is off costs nothing: its event listeners are skipped and its render hooks return
   before doing any work.
-- Generated pack textures are cached on disk (`config/voidvisuals/cache/packs/`), so restarts with
-  the same packs skip most of the recoloring work.
+- Geode Finder copies only chunk sections that contain amethyst (a palette check), and scans them
+  on one background thread, nearest chunks first.
 - The menu caches text widths, and the bundled fonts are subset to the scripts Minecraft can show
   (Latin, Greek, Cyrillic, IPA, punctuation and symbols), which cut the jar from 1.46 MB to 1.03 MB.
 - If frames drop, turn on **Settings → Debug Overlay** to see which module costs time, then lower
