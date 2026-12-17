@@ -37,7 +37,7 @@ public final class CosmeticRenderer {
             return;
         }
         float td = draw.tickDelta();
-        boolean ownBodyHidden = !client.gameRenderer.getCamera().isThirdPerson() && !Freecam.active
+        boolean ownBodyHidden = !client.gameRenderer.getCamera().isThirdPerson() && !Freecam.anyActive()
                 && client.getCameraEntity() == client.player;
         double seconds = now / 1e9;
         for (PlayerEntity player : client.world.getPlayers()) {

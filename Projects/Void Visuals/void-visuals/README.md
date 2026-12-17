@@ -103,6 +103,11 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - It turns off on death, dimension change or disconnect.
   - In multiplayer the camera always collides with blocks, so it can't be used to look through walls. In singleplayer, collision is optional.
   - Own implementation; no code from other freecam mods.
+  - **With the Freecam mod installed** (by hashalite, for your Minecraft version), Utility → Freecam runs
+    that mod instead (Engine: Freecam Mod, or Void for the built-in camera). F4 still toggles it,
+    the menu card turns it on and off, and **Freecam Mod Settings → Open** shows the mod's own
+    settings. Its toggle key follows Void's Toggle Key, so the two never fire together. Void
+    Visuals doesn't ship the mod.
 - **Utility → Noclip Freecam** (off by default, **F6**): the same camera, but it passes through blocks
   like spectator mode, in singleplayer and multiplayer.
   - It has its own toggle key and settings. Turning one freecam on turns the other off.

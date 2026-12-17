@@ -344,6 +344,11 @@ public final class VoidVisuals {
             screen.navigate(new dev.voidvisuals.ui.page.SettingsPage(screen).focus(sub));
             sub = null;
         }
+        if (sub != null && modules.byName(sub).isPresent()) {
+            // Dev only: -PdevMenu=UTILITY:Freecam opens that module's settings page.
+            screen.navigate(new dev.voidvisuals.ui.page.ModuleSettingsPage(screen, modules.byName(sub).get()));
+            sub = null;
+        }
         if (sub != null) {
             dev.voidvisuals.character.CharacterModel c = dev.voidvisuals.character.Characters.get().byId(sub);
             if (c != null) {
