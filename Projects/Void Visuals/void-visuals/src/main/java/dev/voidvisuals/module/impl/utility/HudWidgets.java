@@ -24,8 +24,13 @@ import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.option.AttackIndicator;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.Arm;
+import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix3x2fStack;
 
 import java.time.LocalTime;
@@ -34,11 +39,14 @@ import java.util.List;
 
 /**
  * HUD widgets: a watermark bar, a Dynamic Island that pops up when a module is toggled, a list of
- * your keybinds, your potion effects and a card for the entity you last hit. Everything shown is
- * information the client already has.
+ * your keybinds, your potion effects, your armor with durability and a card for the entity you last
+ * hit. Everything shown is information the client already has.
  */
 public final class HudWidgets extends Module {
     private static final List<String> SEPARATORS = List.of("Dot", "Slash", "Dash", "Arrow", "None");
+    private static final List<String> ARMOR_POSITIONS = List.of("Hotbar", "Left", "Right");
+    private static final List<String> ARMOR_TEXT = List.of("Percent", "Uses", "Bar");
+    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final float ROW = 12f;
     private static final long TARGET_MS = 4000L;
     private static final long ISLAND_MS = 1600L;
@@ -48,6 +56,13 @@ public final class HudWidgets extends Module {
     private final BooleanSetting keybinds = addSetting(new BooleanSetting("Keybinds", "List of your bound keys; lit while the module is on", true));
     private final BooleanSetting potions = addSetting(new BooleanSetting("Potions", "Your effects with level and time left", true));
     private final BooleanSetting target = addSetting(new BooleanSetting("Target HUD", "Card with the head and health of what you last hit", true));
+    private final BooleanSetting armor = addSetting(new BooleanSetting("Armor HUD", "Your armor and held item with durability left", true));
+    private final ModeSetting armorPosition = addSetting(new ModeSetting("Armor Position",
+            "Next to the hotbar, or a column on the left or right", "Hotbar", ARMOR_POSITIONS).visibleWhen(() -> armor.get()));
+    private final ModeSetting armorText = addSetting(new ModeSetting("Armor Durability",
+            "Percent left, uses left, or only a bar", "Percent", ARMOR_TEXT).visibleWhen(() -> armor.get()));
+    private final BooleanSetting armorHand = addSetting(new BooleanSetting("Armor Held Item",
+            "Also show the item in your main hand", true).visibleWhen(() -> armor.get()));
     private final ModeSetting separator = addSetting(new ModeSetting("Separator", "Between the watermark parts", "Dot", SEPARATORS));
     private final BooleanSetting showUser = addSetting(new BooleanSetting("Show Username", "Watermark part", true));
     private final BooleanSetting showFps = addSetting(new BooleanSetting("Show FPS", "Watermark part", true));
@@ -62,9 +77,11 @@ public final class HudWidgets extends Module {
     private Module islandModule;
     private long islandAt;
     private float islandW = -1f;
+    /** Right edge of the cards in the left column this frame (Keybinds, Potions). */
+    private float leftEdge;
 
     public HudWidgets() {
-        super("HUD Widgets", "Watermark, Dynamic Island, keybinds, potions and target HUD", Category.UTILITY);
+        super("HUD Widgets", "Watermark, Dynamic Island, keybinds, potions, armor and target HUD", Category.UTILITY);
         VoidVisuals.events().subscribe(Events.HudRender.class, e -> render(e.context));
         VoidVisuals.events().subscribe(Events.Attack.class, e -> {
             if (e.target instanceof LivingEntity living) {
@@ -131,11 +148,15 @@ public final class HudWidgets extends Module {
             renderWatermark(ctx, mc, sw, top);
         }
         float left = sh * 0.3f;
+        leftEdge = 0f;
         if (keybinds.get()) {
             left = renderKeybinds(ctx, 6f, left) + 6f;
         }
         if (potions.get()) {
-            renderPotions(ctx, mc.player, 6f, left);
+            left = renderPotions(ctx, mc.player, 6f, left);
+        }
+        if (armor.get()) {
+            renderArmor(ctx, mc, s, sw, sh, left);
         }
         if (target.get()) {
             renderTarget(ctx, mc, sw, sh, now);
@@ -258,6 +279,7 @@ public final class HudWidgets extends Module {
             w = Math.max(w, TextDraw.width(b.label(), FontStyle.SMALL) + TextDraw.width(b.key(), FontStyle.CAPTION) + 24f);
         }
         float h = 16f + list.size() * ROW + 3f;
+        leftEdge = Math.max(leftEdge, x + w);
         card(ctx, x, y, w, h, 5f);
         TextDraw.draw(ctx, "Keybinds", FontStyle.SMALL_MEDIUM, x + 6f, y + 11f, Theme.TEXT);
         Shapes.rect(ctx, x + 6f, y + 15f, w - 12f, 0.6f, 0f, 0x18FFFFFF);
@@ -289,7 +311,8 @@ public final class HudWidgets extends Module {
         return (secs / 60) + ":" + (secs % 60 < 10 ? "0" : "") + (secs % 60);
     }
 
-    private void renderPotions(DrawContext ctx, ClientPlayerEntity player, float x, float y) {
+    /** Draws the potions card at (x, y) and returns where the next left-column widget goes. */
+    private float renderPotions(DrawContext ctx, ClientPlayerEntity player, float x, float y) {
         List<StatusEffectInstance> effects = new ArrayList<>();
         for (StatusEffectInstance e : player.getStatusEffects()) {
             if (e.shouldShowIcon()) {
@@ -297,7 +320,7 @@ public final class HudWidgets extends Module {
             }
         }
         if (effects.isEmpty()) {
-            return;
+            return y;
         }
         List<String> names = new ArrayList<>();
         float w = 70f;
@@ -307,6 +330,7 @@ public final class HudWidgets extends Module {
             w = Math.max(w, TextDraw.width(n, FontStyle.SMALL) + TextDraw.width(duration(e), FontStyle.CAPTION) + 34f);
         }
         float h = 16f + effects.size() * ROW + 3f;
+        leftEdge = Math.max(leftEdge, x + w);
         card(ctx, x, y, w, h, 5f);
         TextDraw.draw(ctx, "Potions", FontStyle.SMALL_MEDIUM, x + 6f, y + 11f, Theme.TEXT);
         Shapes.rect(ctx, x + 6f, y + 15f, w - 12f, 0.6f, 0f, 0x18FFFFFF);
@@ -321,6 +345,144 @@ public final class HudWidgets extends Module {
             TextDraw.drawRight(ctx, duration(e), FontStyle.CAPTION, x + w - 6f, base - 0.5f,
                     themed.get() ? ColorUtil.fade(color, 0.95f) : Theme.SUBTEXT);
             ry += ROW;
+        }
+        return y + h + 6f;
+    }
+
+    // ------------------------------------------------------------------ armor
+
+    private List<ItemStack> armorStacks(ClientPlayerEntity player) {
+        List<ItemStack> out = new ArrayList<>(5);
+        for (EquipmentSlot slot : ARMOR_SLOTS) {
+            ItemStack st = player.getEquippedStack(slot);
+            if (!st.isEmpty()) {
+                out.add(st);
+            }
+        }
+        if (armorHand.get() && !player.getMainHandStack().isEmpty()) {
+            out.add(player.getMainHandStack());
+        }
+        return out;
+    }
+
+    /** Fraction of durability left, or -1 for items that don't wear out. */
+    private static float durability(ItemStack st) {
+        if (!st.isDamageable() || st.getMaxDamage() <= 0) {
+            return -1f;
+        }
+        return MathHelper.clamp(1f - st.getDamage() / (float) st.getMaxDamage(), 0f, 1f);
+    }
+
+    /** Text under or next to the item: durability left, or the stack size for stackable items. */
+    private String armorLabel(ItemStack st) {
+        float f = durability(st);
+        if (f < 0f) {
+            return st.getCount() > 1 ? String.valueOf(st.getCount()) : "";
+        }
+        return switch (armorText.get()) {
+            case "Uses" -> String.valueOf(st.getMaxDamage() - st.getDamage());
+            case "Bar" -> "";
+            default -> Math.round(f * 100f) + "%";
+        };
+    }
+
+    /** White when healthy, then yellow, then red; under 10% the red pulses. */
+    private static int durabilityColor(float f, long now) {
+        if (f < 0f || f > 0.5f) {
+            return Theme.TEXT;
+        }
+        if (f > 0.25f) {
+            return 0xFFFFD84F;
+        }
+        if (f > 0.1f) {
+            return Theme.DANGER;
+        }
+        float pulse = 0.55f + 0.45f * (float) Math.sin(now / 160.0);
+        return ColorUtil.fade(Theme.DANGER, pulse);
+    }
+
+    private static int barColor(float f) {
+        return MathHelper.hsvToRgb(f / 3f, 0.6f, 1f) | 0xFF000000;
+    }
+
+    private void durabilityBar(DrawContext ctx, float x, float y, float w, float f) {
+        Shapes.rect(ctx, x, y, w, 2f, 1f, 0x33FFFFFF);
+        Shapes.rect(ctx, x, y, Math.max(2f, w * f), 2f, 1f, barColor(f));
+    }
+
+    private void renderArmor(DrawContext ctx, MinecraftClient mc, float s, float sw, float sh, float leftY) {
+        List<ItemStack> stacks = armorStacks(mc.player);
+        if (stacks.isEmpty()) {
+            return;
+        }
+        long now = System.currentTimeMillis();
+        boolean bar = armorText.get().equals("Bar");
+        List<String> labels = new ArrayList<>(stacks.size());
+        float textW = 0f;
+        for (ItemStack st : stacks) {
+            String l = armorLabel(st);
+            labels.add(l);
+            textW = Math.max(textW, TextDraw.width(l, FontStyle.CAPTION));
+        }
+        if (armorPosition.get().equals("Hotbar")) {
+            // A row beside the hotbar, on the side away from the off-hand slot and the attack indicator.
+            float cell = Math.max(20f, textW + 4f);
+            float w = 4f + stacks.size() * cell;
+            boolean anyText = labels.stream().anyMatch(l -> !l.isEmpty());
+            float h = bar && !anyText ? 25f : 29f;
+            float realW = ctx.getScaledWindowWidth();
+            float realH = ctx.getScaledWindowHeight();
+            boolean rightHanded = mc.player.getMainArm() == Arm.RIGHT;
+            float gap = 6f + (mc.options.getAttackIndicator().getValue() == AttackIndicator.HOTBAR ? 22f : 0f);
+            float x = rightHanded ? (realW * 0.5f + 91f + gap) / s : (realW * 0.5f - 91f - gap) / s - w;
+            float y = (realH - 1f) / s - h;
+            x = MathHelper.clamp(x, 2f, Math.max(2f, sw - w - 2f));
+            card(ctx, x, y, w, h, 5f);
+            for (int i = 0; i < stacks.size(); i++) {
+                ItemStack st = stacks.get(i);
+                float cx = x + 2f + i * cell;
+                ctx.drawItem(st, Math.round(cx + (cell - 16f) * 0.5f), Math.round(y + 3f));
+                float f = durability(st);
+                if (bar && f >= 0f) {
+                    durabilityBar(ctx, cx + 3f, y + 21f, cell - 6f, f);
+                } else if (!labels.get(i).isEmpty()) {
+                    TextDraw.drawCentered(ctx, labels.get(i), FontStyle.CAPTION, cx + cell * 0.5f, y + 26f, durabilityColor(f, now));
+                }
+            }
+            return;
+        }
+        // A column card with a header, like Keybinds and Potions.
+        float row = 18f;
+        float w = Math.max(70f, 26f + (bar ? 30f : textW) + 6f);
+        float h = 16f + stacks.size() * row + 2f;
+        float x;
+        float y;
+        if (armorPosition.get().equals("Right")) {
+            x = sw - w - 6f;
+            y = (sh - h) * 0.5f;
+        } else if (leftY + h <= sh - 6f) {
+            x = 6f;
+            y = leftY;
+        } else {
+            // No room under Keybinds and Potions: sit beside them instead of running off the screen.
+            x = leftEdge > 0f ? leftEdge + 6f : 6f;
+            y = sh * 0.3f;
+        }
+        y = MathHelper.clamp(y, 4f, Math.max(4f, sh - h - 4f));
+        card(ctx, x, y, w, h, 5f);
+        TextDraw.draw(ctx, "Armor", FontStyle.SMALL_MEDIUM, x + 6f, y + 11f, Theme.TEXT);
+        Shapes.rect(ctx, x + 6f, y + 15f, w - 12f, 0.6f, 0f, 0x18FFFFFF);
+        float ry = y + 16f;
+        for (int i = 0; i < stacks.size(); i++) {
+            ItemStack st = stacks.get(i);
+            ctx.drawItem(st, Math.round(x + 5f), Math.round(ry + 1f));
+            float f = durability(st);
+            if (bar && f >= 0f) {
+                durabilityBar(ctx, x + w - 6f - 30f, ry + 8f, 30f, f);
+            } else if (!labels.get(i).isEmpty()) {
+                TextDraw.drawRight(ctx, labels.get(i), FontStyle.CAPTION, x + w - 6f, ry + 12f, durabilityColor(f, now));
+            }
+            ry += row;
         }
     }
 

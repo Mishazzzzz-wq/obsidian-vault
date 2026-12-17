@@ -254,7 +254,7 @@ All PvP modules are off by default.
 | 29 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
 | 30 | Staff Alert | Warns when likely staff come near. |
 | 31 | Spotify | HUD card with the song playing on your Spotify. |
-| 32 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions and target HUD. |
+| 32 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
 
 ## Performance
 
