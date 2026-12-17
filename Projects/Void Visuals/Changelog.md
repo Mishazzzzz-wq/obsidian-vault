@@ -10,7 +10,7 @@ Same jar name (`files/void-visuals-v3.jar`), rebuilt with the changes below. Dev
 
 ### Weapon cosmetics #cosmetics
 - New **Weapons** slot in the wardrobe. The equipped weapon changes how any held sword looks, in first person, third person and the wardrobe preview. The item, reach and damage don't change. Weapons sync like other cosmetics; older clients ignore the new slot.
-- Eight original voxel weapons, based on the user's reference pictures and clip:
+- Ten original voxel weapons, based on the user's reference pictures and clip:
   - Ember Greatsword
   - Dawn Axe
   - Nebula Pickaxe
@@ -19,6 +19,8 @@ Same jar name (`files/void-visuals-v3.jar`), rebuilt with the changes below. Dev
   - Frost Scythe
   - Sunsteel Axe
   - Abyss Sickle
+  - Twinblade Axe (`058eb40`)
+  - Harvest Scythe (`058eb40`)
 - The blade or head takes the cosmetic's colors, so the wardrobe can recolor it. Handles, guards and gems keep their colors. Flame blades flicker, and gems and edges glow.
 - With a weapon on and no sword in hand, the wardrobe preview puts a sword in your hand so you can see the weapon.
 - Fixed: glowing cosmetics showed dark circles in the wardrobe preview (additive blending into the preview's transparent buffer). The menu now blends glows normally.
@@ -26,6 +28,7 @@ Same jar name (`files/void-visuals-v3.jar`), rebuilt with the changes below. Dev
   - `files/v3-weapons-wardrobe.png`
   - `files/v3-weapons-firstperson.jpg`
   - `files/v3-weapons-designs.png`
+  - `files/v3-weapons-wardrobe-2.png` (Twinblade Axe and Harvest Scythe)
 - Commit: `f95af26`.
 
 ### Freecam: works with the Freecam mod #utility
