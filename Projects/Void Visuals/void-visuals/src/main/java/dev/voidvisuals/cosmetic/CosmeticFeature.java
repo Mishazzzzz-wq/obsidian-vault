@@ -60,6 +60,7 @@ public final class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderSta
         boolean preview = !FrameState.worldFrame;
         PlayerEntityModel model = getContextModel();
         Pose p = pose(client, state, preview);
+        p.remote = look != Looks.LOCAL;
 
         CharacterModel character = look.character();
         if (character != null) {

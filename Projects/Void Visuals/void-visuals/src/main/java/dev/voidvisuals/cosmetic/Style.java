@@ -88,6 +88,7 @@ public final class Style {
     }
 
     private static float clamp(float v, float lo, float hi) {
-        return Math.max(lo, Math.min(hi, v));
+        // NaN (possible in a look from the cosmetics server) becomes the low end.
+        return v >= lo ? Math.min(hi, v) : lo;
     }
 }

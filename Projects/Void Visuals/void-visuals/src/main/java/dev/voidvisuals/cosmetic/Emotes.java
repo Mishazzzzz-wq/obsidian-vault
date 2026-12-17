@@ -4,10 +4,16 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.entity.player.PlayerEntity;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Local-only emotes. They change how your own player model is posed on your screen; nothing is
- * sent to the server and other players see nothing.
+ * Emotes pose a player's model for a few seconds. Never sent to the Minecraft server: your own
+ * emote is posed locally and, with cosmetics sync on, sent to the cosmetics server so other Void
+ * Visuals users see it on your model too (see {@code dev.voidvisuals.sync.CosmeticSync}).
  */
 public final class Emotes {
     public enum Emote {
@@ -24,44 +30,108 @@ public final class Emotes {
         public String label() {
             return label;
         }
+
+        /** The emote with this name, or null (names come from the cosmetics server). */
+        public static Emote byName(String name) {
+            for (Emote e : values()) {
+                if (e.name().equals(name)) {
+                    return e;
+                }
+            }
+            return null;
+        }
     }
 
-    private static Emote current;
-    private static long startNanos;
+    /** One emote being played, from when, and (for other players) where they stood. */
+    private static final class Playing {
+        final Emote emote;
+        final long startNanos;
+        double x = Double.NaN;
+        double z;
+
+        Playing(Emote emote) {
+            this.emote = emote;
+            this.startNanos = dev.voidvisuals.ui.anim.UiClock.nanoTime();
+        }
+
+        float elapsed() {
+            return (dev.voidvisuals.ui.anim.UiClock.nanoTime() - startNanos) / 1e9f;
+        }
+
+        /** A sit lasts until the player moves; nothing lasts longer than a minute. */
+        boolean over() {
+            float t = elapsed();
+            return emote.seconds > 0 ? t > emote.seconds : t > 60f;
+        }
+    }
+
+    private static Playing local;
+    private static final Map<UUID, Playing> REMOTE = new ConcurrentHashMap<>();
 
     private Emotes() {
     }
 
     public static void play(Emote emote) {
-        current = emote;
-        startNanos = dev.voidvisuals.ui.anim.UiClock.nanoTime();
+        local = new Playing(emote);
+        dev.voidvisuals.sync.CosmeticSync.get().sendEmote(emote);
     }
 
     public static void stop() {
-        current = null;
+        if (local != null) {
+            local = null;
+            dev.voidvisuals.sync.CosmeticSync.get().sendEmote(null);
+        }
     }
 
     public static Emote current() {
-        return current;
+        Playing p = local;
+        return p == null ? null : p.emote;
     }
 
-    private static float elapsed() {
-        return (dev.voidvisuals.ui.anim.UiClock.nanoTime() - startNanos) / 1e9f;
+    /** Another player started (or, with null, stopped) an emote. Main thread. */
+    public static void playRemote(UUID player, Emote emote) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (emote == null || client.world == null || client.world.getPlayerByUuid(player) == null) {
+            REMOTE.remove(player);
+            return;
+        }
+        REMOTE.put(player, new Playing(emote));
     }
 
-    /** Called each client tick: timed emotes end, and sitting ends when you move. */
+    public static void clearRemote() {
+        REMOTE.clear();
+    }
+
+    /** Called each client tick: emotes end on time, and when the player walks off. */
     public static void tick(ClientPlayerEntity player) {
-        if (current == null) {
-            return;
-        }
-        if (current.seconds > 0 && elapsed() > current.seconds) {
-            current = null;
-            return;
-        }
-        if (player != null && (player.input.getMovementInput().lengthSquared() > 0.01f || player.isSneaking() || !player.isOnGround())) {
-            if (current == Emote.SIT || elapsed() > 0.3f) {
-                current = null;
+        Playing p = local;
+        if (p != null) {
+            if (p.emote.seconds > 0 && p.elapsed() > p.emote.seconds) {
+                local = null;
+            } else if (player != null && (player.input.getMovementInput().lengthSquared() > 0.01f
+                    || player.isSneaking() || !player.isOnGround())
+                    && (p.emote == Emote.SIT || p.elapsed() > 0.3f)) {
+                // Ended early: tell other mod users so they stop it too.
+                stop();
             }
+        }
+        if (!REMOTE.isEmpty()) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            REMOTE.entrySet().removeIf(e -> {
+                PlayerEntity other = client.world == null ? null : client.world.getPlayerByUuid(e.getKey());
+                Playing r = e.getValue();
+                if (other == null || r.over()) {
+                    return true;
+                }
+                if (Double.isNaN(r.x)) {
+                    r.x = other.getX();
+                    r.z = other.getZ();
+                    return false;
+                }
+                double dx = other.getX() - r.x;
+                double dz = other.getZ() - r.z;
+                return r.elapsed() > 0.3f && dx * dx + dz * dz > 0.04;
+            });
         }
     }
 
@@ -72,23 +142,22 @@ public final class Emotes {
         }
     }
 
-    /** Extra body yaw (degrees) for cosmetics to follow a spin. */
-    public static float yawOffset() {
-        return current == Emote.SPIN ? elapsed() * 360f * 1.5f : 0f;
-    }
-
-    /** How far the body is lowered (blocks), so cosmetics follow a sit. */
-    public static float drop() {
-        return current == Emote.SIT ? Math.min(1f, elapsed() * 4f) * 0.6f : 0f;
-    }
-
-    /** Poses the model; called after vanilla setAngles for your own player only. */
-    public static void apply(PlayerEntityModel model) {
-        Emote e = current;
-        if (e == null) {
-            return;
+    /** Poses the model of the player with this entity id if they play an emote. Render thread. */
+    public static void apply(PlayerEntityModel model, int entityId) {
+        Playing p = local;
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || entityId != client.player.getId()) {
+            if (REMOTE.isEmpty() || client.world == null) {
+                return;
+            }
+            p = client.world.getEntityById(entityId) instanceof PlayerEntity other ? REMOTE.get(other.getUuid()) : null;
         }
-        float t = elapsed();
+        if (p != null) {
+            apply(model, p.emote, p.elapsed());
+        }
+    }
+
+    private static void apply(PlayerEntityModel model, Emote e, float t) {
         float in = Math.min(1f, t * 5f);
         ModelPart ra = model.rightArm;
         ModelPart la = model.leftArm;
@@ -116,7 +185,7 @@ public final class Emotes {
                 la.pitch = lerp(la.pitch, -0.6f, in);
             }
             case SPIN -> {
-                model.getRootPart().yaw += (float) Math.toRadians(yawOffset());
+                model.getRootPart().yaw += (float) Math.toRadians(t * 360f * 1.5f);
                 ra.roll = lerp(ra.roll, 1.2f, in);
                 la.roll = lerp(la.roll, -1.2f, in);
             }

@@ -98,7 +98,8 @@ final class Capes {
     }
 
     private static void customCape(Brush b, Pose p) {
-        int[] grid = CapeImages.grid(b.style().variant);
+        // Custom cape images are files on your own computer, so other players' custom capes use the pattern.
+        int[] grid = p.remote ? null : CapeImages.grid(b.style().variant);
         if (grid == null) {
             cloth(b, p, COLS, ROWS, (s, u, v, c, r, t) -> ((c + r) & 1) == 0 ? 0xFF2A2A31 : 0xFF1C1C22, null);
         } else {

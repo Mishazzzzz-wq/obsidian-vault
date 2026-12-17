@@ -75,7 +75,11 @@ public final class CosmeticsPage extends Page {
 
     @Override
     public String subtitle() {
-        return Modules.COSMETICS.isEnabled() ? "Only you can see these · drawn on your client" : "Cosmetics are turned off (Visuals › Cosmetics)";
+        if (!Modules.COSMETICS.isEnabled()) {
+            return "Cosmetics are turned off (Visuals › Cosmetics)";
+        }
+        dev.voidvisuals.sync.CosmeticSync sync = dev.voidvisuals.sync.CosmeticSync.get();
+        return sync.active() ? "Sync: " + sync.status() : "Only you see these · turn on Sync to share";
     }
 
     @Override

@@ -24,8 +24,10 @@ public final class VoidVisuals {
     public static final String MOD_ID = "voidvisuals";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     /** Version shown in the menu, read from the mod metadata ("v3"). */
+    /** Release name shown in the UI ("v3"): the build metadata of the mod version "3.0.0+v3". */
     public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID)
-            .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("v3");
+            .map(c -> c.getMetadata().getVersion().getFriendlyString())
+            .map(v -> v.indexOf('+') >= 0 ? v.substring(v.indexOf('+') + 1) : v).orElse("v3");
 
     private static final EventBus EVENTS = new EventBus();
     private static ModuleManager modules;
@@ -46,6 +48,7 @@ public final class VoidVisuals {
 
         WorldRenderHub.init();
         dev.voidvisuals.character.CharacterRenderer.init();
+        dev.voidvisuals.sync.CosmeticSync.init();
         // Characters and cosmetics are drawn on the posed player model, for every player renderer.
         net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register(
                 (type, renderer, helper, context) -> {
@@ -76,9 +79,11 @@ public final class VoidVisuals {
             config.tick(modules);
             dev.voidvisuals.cosmetic.Wardrobe.get().tick();
             dev.voidvisuals.cosmetic.Emotes.tick(client.player);
+            dev.voidvisuals.sync.CosmeticSync.get().tick(client);
             devBench(client);
             devScales(client);
             devCosmeticCycle();
+            devEmote(client);
             devOpenMenu(client);
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -142,6 +147,21 @@ public final class VoidVisuals {
 
     private static int devCycleTicks;
     private static int devCycleIndex;
+
+    private static int devEmoteTicks;
+
+    /** Dev-only: with -Dvoidvisuals.devEmote=NAME the emote is played every 5 seconds in a world. */
+    private static void devEmote(net.minecraft.client.MinecraftClient client) {
+        String name = System.getProperty("voidvisuals.devEmote");
+        if (name == null || client.player == null || ++devEmoteTicks % 100 != 0) {
+            return;
+        }
+        dev.voidvisuals.cosmetic.Emotes.Emote e = dev.voidvisuals.cosmetic.Emotes.Emote.byName(name);
+        if (e != null) {
+            dev.voidvisuals.cosmetic.Emotes.play(e);
+            LOGGER.info("VVEMOTE {}", name);
+        }
+    }
 
     /**
      * Dev-only: with -Dvoidvisuals.devCosmeticCycle=TICKS every cosmetic is worn alone in turn, each
@@ -234,10 +254,6 @@ public final class VoidVisuals {
                     dev.voidvisuals.cosmetic.Wardrobe.get().toggle(c);
                 }
             }
-        }
-        String emote = System.getProperty("voidvisuals.devEmote");
-        if (emote != null) {
-            dev.voidvisuals.cosmetic.Emotes.play(dev.voidvisuals.cosmetic.Emotes.Emote.valueOf(emote));
         }
         String give = System.getProperty("voidvisuals.devGive");
         if (give != null && client.player != null) {

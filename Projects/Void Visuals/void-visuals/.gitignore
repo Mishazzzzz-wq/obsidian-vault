@@ -4,3 +4,5 @@ run/
 .idea/
 *.iml
 .vscode/
+server/*.db
+server/__pycache__/

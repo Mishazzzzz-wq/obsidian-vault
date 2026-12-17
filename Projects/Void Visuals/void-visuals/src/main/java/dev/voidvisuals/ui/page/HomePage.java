@@ -52,7 +52,7 @@ public final class HomePage extends Page {
 
     @Override
     public String subtitle() {
-        return "Purely visual · " + KeybindButton.keyName(VoidVisuals.config().ui().menuKey.get()) + " toggles this menu";
+        return "Client-side · " + KeybindButton.keyName(VoidVisuals.config().ui().menuKey.get()) + " toggles this menu";
     }
 
     @Override

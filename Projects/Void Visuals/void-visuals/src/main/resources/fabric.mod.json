@@ -3,7 +3,7 @@
   "id": "voidvisuals",
   "version": "${version}",
   "name": "Void Visuals",
-  "description": "Client-side visuals: sky, fog, effects, cosmetics, characters, skin switcher, with a modern settings UI. Only you see it.",
+  "description": "Void Visuals v3 · client-side visuals: sky, fog, effects, cosmetics, characters, skin switcher, PvP tweaks and utilities, with a modern settings UI. Cosmetics can be shared with other Void Visuals users through a self-hosted cosmetics server.",
   "authors": ["Void Visuals contributors"],
   "contact": {},
   "license": "MIT",

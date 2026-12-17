@@ -25,4 +25,6 @@ public final class Pose {
     public float petYaw;
     /** True when drawn in the menu preview rather than the world. */
     public boolean preview;
+    /** Another player's look (from the cosmetics server): your own local files must not be used. */
+    public boolean remote;
 }

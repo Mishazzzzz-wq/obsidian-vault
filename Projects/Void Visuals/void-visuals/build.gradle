@@ -91,10 +91,12 @@ loom {
     }
 }
 
+// Fabric wants a semantic version in fabric.mod.json; "+v3" keeps the release name in it.
+def metadataVersion = project.mod_metadata_version
 processResources {
-    inputs.property 'version', project.version
+    inputs.property 'version', metadataVersion
     filesMatching('fabric.mod.json') {
-        expand 'version': project.version
+        expand 'version': metadataVersion
     }
 }
 
@@ -108,9 +110,10 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
+def archivesNameProvider = base.archivesName
 jar {
     from('LICENSE') {
-        rename { "${it}_${project.base.archivesName.get()}" }
+        rename { "${it}_${archivesNameProvider.get()}" }
     }
 }
 
