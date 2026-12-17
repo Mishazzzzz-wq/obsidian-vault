@@ -5,6 +5,44 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-17 — v3 additions #v3
+Same jar name (`files/void-visuals-v3.jar`), rebuilt with the changes below. Devlog: [[Devlog/2026-12-17]].
+
+### Weapon cosmetics #cosmetics
+- New **Weapons** slot in the wardrobe. The equipped weapon changes how any held sword looks, in first person, third person and the wardrobe preview. The item, reach and damage don't change. Weapons sync like other cosmetics; older clients ignore the new slot.
+- Eight original voxel weapons, based on the user's reference pictures and clip:
+  - Ember Greatsword
+  - Dawn Axe
+  - Nebula Pickaxe
+  - Inferno Axe
+  - Cinder Scythe
+  - Frost Scythe
+  - Sunsteel Axe
+  - Abyss Sickle
+- The blade or head takes the cosmetic's colors, so the wardrobe can recolor it. Handles, guards and gems keep their colors. Flame blades flicker, and gems and edges glow.
+- With a weapon on and no sword in hand, the wardrobe preview puts a sword in your hand so you can see the weapon.
+- Fixed: glowing cosmetics showed dark circles in the wardrobe preview (additive blending into the preview's transparent buffer). The menu now blends glows normally.
+- Screenshots:
+  - `files/v3-weapons-wardrobe.png`
+  - `files/v3-weapons-firstperson.jpg`
+  - `files/v3-weapons-designs.png`
+- Commit: `f95af26`.
+
+### Freecam: works with the Freecam mod #utility
+- **Utility → Freecam** has a new **Engine** setting, "Freecam Mod" or "Void". With the Freecam mod installed and Engine on "Freecam Mod", F4 and the module toggle drive that mod. Its toggle key follows ours, and **Freecam Mod Settings → Open** opens its config.
+- With "Void" (or without the mod), our own Freecam runs and the mod is kept off. Noclip Freecam (F6) always uses ours.
+- The uploaded `freecam-fabric-1.3.5_mc1.21.10.jar` is **not bundled**: it is built for 1.21.10 and crashes on 1.21.11 (see [[Decisions]]).
+- Commit: `6589615`.
+
+### Armor HUD #hud
+- HUD Widgets → **Armor HUD** (on by default):
+  - Shows worn armor and the held item.
+  - **Armor Position:** Hotbar, Left or Right.
+  - **Armor Durability:** Percent, Uses or Bar.
+- Durability turns yellow at 50%, red at 25%, and pulses under 10%. In Hotbar mode the row sits next to the hotbar, away from the off-hand slot and the attack indicator, and mirrors for left-handed players.
+- Screenshot: `files/v3-armor-hud.png`.
+- Commit: `b514ebe`.
+
 ## 2026-12-17 — v3 #v3
 Version **v3** everywhere: jar `files/void-visuals-v3.jar`, mod metadata `3.0.0+v3` (Fabric's version format), and "v3" in the menu and mod description. Devlog: [[Devlog/2026-12-17]].
 

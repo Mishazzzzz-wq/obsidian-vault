@@ -6,6 +6,8 @@ tags: [voidvisuals, issues]
 #voidvisuals · [[Roadmap]]
 
 ## v3 #v3
+- **Freecam Mod engine is untested with a working build.** The key sync and toggle wiring were checked against the patched 1.21.10 jar, which then crashed inside the mod. It needs a Freecam build made for 1.21.11 in the mods folder to test end to end.
+- **Weapons:** only swords are swapped (not axes, maces or tridents). A sword in the off hand shows the weapon too. Light on held weapons is approximate: the handle darkens at night, and glowing parts stay bright. From behind, the body hides the weapon, as with vanilla swords. On the title screen (no world), the preview shows the weapon without a body.
 - **Noclip Freecam and Geode Finder can see through walls.** Both are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
 - Sync: Mojang sign-in (`VV_AUTH=mojang`) is untested; the dev container can't reach Mojang. The offline path (`VV_AUTH=none`) and the "sign-in refused" path were tested.
 - Sync: imported characters and custom cape images aren't shared; other players see the cape's pattern and your normal skin instead of an imported character.

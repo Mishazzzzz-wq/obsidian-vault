@@ -6,6 +6,8 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
+- Freecam: install the official Freecam build for 1.21.11 and test **Engine → Freecam Mod** end to end (F4, settings button, key sync).
+- Weapons: maybe a size slider per weapon, and swapping axes, maces and tridents too. Check them on a real GPU and in PvP.
 - v3 is done: `files/void-visuals-v3.jar`. See [[Changelog]].
 - Test the sync server with real Mojang sign-in (`VV_AUTH=mojang`) on a host that can reach Mojang; only the offline path was tested here.
 - Sync: share imported characters and custom cape images (needs uploads and size limits on the server).
