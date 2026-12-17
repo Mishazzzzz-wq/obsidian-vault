@@ -11,6 +11,8 @@ import java.util.Map;
 public final class VVLayers {
     public static final RenderLayer COLOR = RenderLayer.of("voidvisuals_color",
             RenderSetup.builder(VVPipelines.WORLD_COLOR).translucent().expectedBufferSize(1 << 16).build());
+    public static final RenderLayer COSMETIC = RenderLayer.of("voidvisuals_cosmetic",
+            RenderSetup.builder(VVPipelines.COSMETIC_COLOR).translucent().expectedBufferSize(1 << 16).build());
     public static final RenderLayer COLOR_ADDITIVE = RenderLayer.of("voidvisuals_color_additive",
             RenderSetup.builder(VVPipelines.WORLD_COLOR_ADDITIVE).translucent().expectedBufferSize(1 << 16).build());
     public static final RenderLayer GLOW = RenderLayer.of("voidvisuals_glow",

@@ -21,5 +21,13 @@ public abstract class AbstractClientPlayerEntityMixin {
         if (override != null) {
             cir.setReturnValue(override);
         }
+        String devModel = System.getProperty("voidvisuals.devSkinModel");
+        if (devModel != null) {
+            // Dev only: force slim or wide arms to check cosmetics on both models.
+            SkinTextures s = cir.getReturnValue();
+            cir.setReturnValue(new SkinTextures(s.body(), s.cape(), s.elytra(),
+                    devModel.equals("slim") ? net.minecraft.entity.player.PlayerSkinType.SLIM
+                            : net.minecraft.entity.player.PlayerSkinType.WIDE, s.secure()));
+        }
     }
 }

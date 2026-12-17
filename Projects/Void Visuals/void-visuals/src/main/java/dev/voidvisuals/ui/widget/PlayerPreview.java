@@ -86,16 +86,19 @@ public final class PlayerPreview extends Widget {
             TextDraw.drawCentered(ctx, "Join a world to see yourself", FontStyle.SMALL, feetX,
                     y + 18f, Theme.SUBTEXT);
         }
-        // Cosmetics: anything behind the body plane is hidden when the vanilla body is drawn over it.
-        float t = UiClock.nowSeconds();
-        mesh.begin(feetX, feetY, scale, yaw, TILT, player != null && !character ? -0.16f : -1e9f);
-        if (other) {
-            CharacterRenderer.renderStill(mesh, focus, t, true);
-        } else {
-            CharacterRenderer.renderPreview(mesh, t);
+        // With a player, the character and cosmetics are drawn on the posed model by CosmeticFeature.
+        // Without one (title screen), or for another character, they are projected into a mesh.
+        if (player == null || other) {
+            float t = UiClock.nowSeconds();
+            mesh.begin(feetX, feetY, scale, yaw, TILT, -1e9f);
+            if (other) {
+                CharacterRenderer.renderStill(mesh, focus, t, true);
+            } else {
+                CharacterRenderer.renderPreview(mesh, t);
+                CosmeticRenderer.renderPreview(mesh, t);
+            }
+            mesh.submit(ctx, (int) x, (int) y, (int) Math.ceil(x + width), (int) Math.ceil(y + height));
         }
-        CosmeticRenderer.renderPreview(mesh, t);
-        mesh.submit(ctx, (int) x, (int) y, (int) Math.ceil(x + width), (int) Math.ceil(y + height));
         TextDraw.drawCentered(ctx, "Drag · scroll to zoom", FontStyle.SMALL, feetX, y + height - 7f,
                 ColorUtil.fade(Theme.SUBTEXT, 0.8f));
     }

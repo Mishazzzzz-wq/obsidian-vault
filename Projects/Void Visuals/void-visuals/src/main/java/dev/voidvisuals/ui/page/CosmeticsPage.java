@@ -35,6 +35,8 @@ public final class CosmeticsPage extends Page {
     private static final float TAB_H = 18f;
     private static final float TILE_H = 40f;
     private static final float GAP = 6f;
+    /** Narrowest tile that still shows a name like "Light Crown" next to "Edit". */
+    private static final float MIN_TILE_W = 124f;
     private static Slot lastSlot = Slot.HATS;
 
     private final PlayerPreview preview = new PlayerPreview();
@@ -54,7 +56,7 @@ public final class CosmeticsPage extends Page {
 
     public CosmeticsPage(VVScreen screen) {
         super(screen);
-        this.outfitName = new TextField(screen, "Name an outfit, Enter saves", 24);
+        this.outfitName = new TextField(screen, "Outfit name · Enter", 24);
         outfitName.leftInset(4f);
         outfitName.onSubmit(name -> {
             String n = name.trim();
@@ -163,7 +165,8 @@ public final class CosmeticsPage extends Page {
         // Grid.
         gridTop = y;
         gridBottom = contentY + contentHeight;
-        int cols = rw >= 330f ? 3 : 2;
+        // As many columns as fit while a tile keeps room for its name and the Edit action.
+        int cols = Math.max(1, Math.min(3, (int) ((rw + GAP) / (MIN_TILE_W + GAP))));
         float tileW = (rw - GAP * (cols - 1)) / cols;
         List<Tile> tiles = tiles();
         int rows = (tiles.size() + cols - 1) / cols;

@@ -31,6 +31,12 @@ loom {
             def devSize = project.hasProperty("devSize") ? project.property("devSize").toString().split("x") : ["1280", "720"]
             programArgs "--width", devSize[0], "--height", devSize[1]
             // Dev only: -PdevScales=1,2,3,4,0 steps Minecraft's GUI scale every 4 s (0 = Auto) for layout checks.
+            if (project.hasProperty("devCosmeticCycle")) {
+                vmArg "-Dvoidvisuals.devCosmeticCycle=${project.property("devCosmeticCycle")}"
+            }
+            if (project.hasProperty("devSkinModel")) {
+                vmArg "-Dvoidvisuals.devSkinModel=${project.property("devSkinModel")}"
+            }
             if (project.hasProperty("devScales")) {
                 vmArg "-Dvoidvisuals.devScales=${project.property("devScales")}"
             }

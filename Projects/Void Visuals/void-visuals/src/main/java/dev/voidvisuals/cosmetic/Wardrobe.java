@@ -168,8 +168,17 @@ public final class Wardrobe {
             return;
         }
         for (Slot slot : Slot.values()) {
-            if (obj.has(slot.name()) && CosmeticRegistry.byId(obj.get(slot.name()).getAsString()) != null) {
-                into.put(slot, obj.get(slot.name()).getAsString());
+            if (!obj.has(slot.name())) {
+                continue;
+            }
+            String id = obj.get(slot.name()).getAsString();
+            if (slot == Slot.HALOS && id.equals("halo_crown")) {
+                // v2 gave the Light Crown halo the same id as the Halo Crown hat.
+                id = "halo_light_crown";
+            }
+            Cosmetic c = CosmeticRegistry.byId(id);
+            if (c != null && c.slot() == slot) {
+                into.put(slot, id);
             }
         }
     }

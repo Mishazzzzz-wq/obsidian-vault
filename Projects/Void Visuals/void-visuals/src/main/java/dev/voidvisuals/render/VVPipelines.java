@@ -43,6 +43,21 @@ public final class VVPipelines {
                     .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
                     .build());
 
+    /**
+     * Cosmetics and characters drawn on a player model: like {@link #WORLD_COLOR} but writing depth,
+     * so the nearest surface wins whatever order the entity queue draws the body and the cosmetic in.
+     */
+    public static final RenderPipeline COSMETIC_COLOR = RenderPipelines.register(
+            RenderPipeline.builder(RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET)
+                    .withLocation(id("pipeline/cosmetic_color"))
+                    .withVertexShader("core/position_color")
+                    .withFragmentShader("core/position_color")
+                    .withBlend(BlendFunction.TRANSLUCENT)
+                    .withDepthWrite(true)
+                    .withCull(false)
+                    .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
+                    .build());
+
     /** Same as {@link #WORLD_COLOR} with additive blending, for glows. */
     public static final RenderPipeline WORLD_COLOR_ADDITIVE = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET)

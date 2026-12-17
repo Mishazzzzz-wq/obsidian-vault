@@ -1,15 +1,11 @@
 package dev.voidvisuals.character;
 
-import dev.voidvisuals.VoidVisuals;
 import dev.voidvisuals.cosmetic.Brush;
-import dev.voidvisuals.cosmetic.Emotes;
 import dev.voidvisuals.cosmetic.GuiMesh;
 import dev.voidvisuals.cosmetic.Sink;
 import dev.voidvisuals.cosmetic.Style;
-import dev.voidvisuals.cosmetic.WorldSink;
-import dev.voidvisuals.event.Events;
+import dev.voidvisuals.cosmetic.Looks;
 import dev.voidvisuals.render.VVLayers;
-import dev.voidvisuals.render.world.WorldDraw;
 import dev.voidvisuals.util.ColorUtil;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.model.ModelPart;
@@ -18,22 +14,22 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 /**
- * Draws the active character in place of your own player model: in the world (third person), in
- * the menu preview, and as the first-person arm. The vanilla body is hidden by
- * {@code PlayerEntityModelMixin} only while this is drawing it. Everything is client-side.
+ * Draws characters in place of the player model: on the posed model in the world and the menu
+ * preview (through {@code CosmeticFeature}, for you and for synced players), in GUI thumbnails, and
+ * as your first-person arm. The vanilla body is hidden by {@code PlayerEntityModelMixin} while a
+ * character is drawn in its place.
  */
 public final class CharacterRenderer {
     private static final Brush BRUSH = new Brush();
-    private static final WorldSink WORLD_SINK = new WorldSink();
     private static final ShadeSink SHADE = new ShadeSink();
-    private static final Rig WORLD_RIG = new Rig();
+    private static final Rig FEATURE_RIG = new Rig();
     private static final Rig PREVIEW_RIG = new Rig();
     private static final Rig REST_RIG = new Rig();
     private static final Style SCRATCH = new Style();
@@ -48,51 +44,30 @@ public final class CharacterRenderer {
     }
 
     public static void init() {
-        VoidVisuals.events().subscribe(Events.WorldRender.class, e -> renderWorld(e.draw));
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK
                 .register(client -> Characters.get().tick());
     }
 
     // ------------------------------------------------------------------ queries used by mixins
 
-    /** Whether the vanilla body of this entity should be hidden (your own player with a character on). */
+    /** Whether the vanilla body of this entity is hidden because a character is drawn in its place. */
     public static boolean hidesBody(int entityId) {
-        if (capturing) {
-            return false;
-        }
-        MinecraftClient client = MinecraftClient.getInstance();
-        return client.player != null && entityId == client.player.getId() && Characters.get().active() != null;
+        return !capturing && Looks.character(entityId) != null;
     }
 
     // ------------------------------------------------------------------ world
 
-    private static void renderWorld(WorldDraw draw) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        ClientPlayerEntity player = client.player;
-        Characters chars = Characters.get();
-        CharacterModel c = chars.active();
-        if (c == null || player == null || player.isInvisible() || player.isSpectator()
-                || client.options.getPerspective().isFirstPerson()) {
-            return;
-        }
-        float td = draw.tickDelta();
-        PlayerEntityRenderState state = capture(player, td, WORLD_RIG, false);
-        if (state == null) {
-            return;
-        }
-        Vec3d pos = player.getLerpedPos(td);
-        float y = -Emotes.drop();
-        if (state.isInSneakingPose) {
-            y -= 0.125f;
-        }
-        CharacterPrefs prefs = chars.prefs(c);
-        int light = client.getEntityRenderDispatcher().getLight(player, td);
-        SHADE.begin(WORLD_SINK.begin(draw, pos.x, pos.y + y, pos.z), lightFactor(client, light, prefs.style.glow));
-        float yaw = state.bodyYaw + Emotes.yawOffset();
-        Brush b = begin(SHADE, c, prefs, (player.age + td) / 20f);
-        b.rotY((float) Math.toRadians(-yaw));
-        b.scale(prefs.style.scale * state.baseScale);
-        c.draw(b, WORLD_RIG, prefs);
+    /**
+     * Draws a character on the posed player model, from {@code CosmeticFeature}. The sink's space is
+     * pose space at the model root (feet), already turned and tilted with the body.
+     */
+    public static void drawCharacter(Sink out, CharacterModel c, CharacterPrefs prefs, BipedEntityModel<?> model,
+                                     int light, float time) {
+        FEATURE_RIG.capture(model);
+        SHADE.begin(out, lightFactor(MinecraftClient.getInstance(), light, prefs.style.glow));
+        Brush b = begin(SHADE, c, prefs, time);
+        b.scale(prefs.style.scale);
+        c.draw(b, FEATURE_RIG, prefs);
     }
 
     /** Poses the player model from the live player and copies its part angles into the rig. */

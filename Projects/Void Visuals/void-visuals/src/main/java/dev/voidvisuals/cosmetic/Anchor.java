@@ -1,16 +1,16 @@
 package dev.voidvisuals.cosmetic;
 
 /**
- * Where a cosmetic's model space is attached. Model space: +Y up, +Z forward (the way the player
- * faces), +X to the player's left, units in blocks.
+ * Which part of the posed player model a cosmetic is attached to (see {@link CosmeticFeature}).
+ * Model space: +Y up, +Z forward (the way the player faces), +X to the player's left, in blocks.
  */
 public enum Anchor {
-    /** Origin at the neck pivot, turned with the head (yaw and pitch). The head spans y 0..0.5. */
+    /** The head part: origin at the neck pivot, turned and tilted with the head. The head spans y 0..0.5. */
     HEAD,
-    /** Origin at the neck pivot, turned with the body. The torso spans y -0.75..0, its back is at z -0.13. */
+    /** The body part: origin at the neck pivot, leaning with the torso. The torso spans y -0.75..0, its back is at z -0.13. */
     BODY,
-    /** Origin at the feet, turned with the body. */
+    /** The model root: origin at the feet, turned and tilted with the whole body. */
     FEET,
-    /** Origin at the feet, not rotated. */
+    /** The model root on players; in the world pass (pets) the feet, not rotated. */
     WORLD
 }

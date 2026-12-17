@@ -25,7 +25,7 @@ final class Halos {
                 style(Material.METALLIC, 0xFFDADAE0, 0xFF5C5C66, 0xFFFFFFFF), Halos::spiked));
         out.add(new Cosmetic("halo_glitch", "Glitch Halo", Slot.HALOS, Anchor.HEAD,
                 style(Material.HOLOGRAPHIC, 0xFF4FFFB0, 0xFFFF3D7F, 0xFFFFFFFF), Halos::glitch));
-        out.add(new Cosmetic("halo_crown", "Light Crown", Slot.HALOS, Anchor.HEAD,
+        out.add(new Cosmetic("halo_light_crown", "Light Crown", Slot.HALOS, Anchor.HEAD,
                 style(Material.GLOW, 0xFF6BFFF0, 0xFF1FC8D8, 0xFFFFFFFF), Halos::crown));
     }
 

@@ -1,13 +1,13 @@
 package dev.voidvisuals.cosmetic;
 
-/** Per-frame snapshot of the wearer that cosmetics animate from. Angles are in degrees (MC convention). */
+/**
+ * Per-frame animation inputs for a cosmetic. Where it sits comes from its {@link Anchor} on the posed
+ * player model; this only carries what makes it move. Angles are in degrees (MC convention).
+ */
 public final class Pose {
     public float bodyYaw;
-    public float headYaw;
-    public float pitch;
+    /** True while crouching (the anchors already follow the crouch; this is for extra motion). */
     public boolean sneaking;
-    /** Height of the neck pivot above the feet. */
-    public float neckY = 1.5f;
     /** Horizontal speed in blocks per tick. */
     public float speed;
     /** Vertical speed in blocks per tick (positive up). */

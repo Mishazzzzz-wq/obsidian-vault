@@ -151,6 +151,9 @@ final class Capes {
                 float x1 = width * 0.5f - (c + 1) * width / cols;
                 b.rawQuad(x0, YS[r], ZS[r], x1, YS[r], ZS[r], x1, YS[r + 1], ZS[r + 1], x0, YS[r + 1], ZS[r + 1],
                         shaded, shaded, shaded, shaded, add);
+                // Cloth is one sheet: draw the other side too, so it shows from every angle.
+                b.rawQuad(x0, YS[r + 1], ZS[r + 1], x1, YS[r + 1], ZS[r + 1], x1, YS[r], ZS[r], x0, YS[r], ZS[r],
+                        shaded, shaded, shaded, shaded, add);
             }
         }
     }

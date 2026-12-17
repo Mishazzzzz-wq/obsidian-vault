@@ -46,6 +46,19 @@ public final class VoidVisuals {
 
         WorldRenderHub.init();
         dev.voidvisuals.character.CharacterRenderer.init();
+        // Characters and cosmetics are drawn on the posed player model, for every player renderer.
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register(
+                (type, renderer, helper, context) -> {
+                    if (renderer instanceof net.minecraft.client.render.entity.PlayerEntityRenderer<?> player) {
+                        helper.register(new dev.voidvisuals.cosmetic.CosmeticFeature(player));
+                    }
+                });
+        // A worn cosmetic cape (or a character) replaces the vanilla cape instead of clipping into it.
+        net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRenderEvents.ALLOW_CAPE_RENDER.register(state -> {
+            dev.voidvisuals.cosmetic.Look look = dev.voidvisuals.cosmetic.Looks.of(state.id);
+            return look == null || (look.character() == null
+                    && look.equipped(dev.voidvisuals.cosmetic.Slot.CAPES) == null);
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> dev.voidvisuals.nameswitch.Nameswitch.get().tick());
         CombatTracker.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -65,6 +78,7 @@ public final class VoidVisuals {
             dev.voidvisuals.cosmetic.Emotes.tick(client.player);
             devBench(client);
             devScales(client);
+            devCosmeticCycle();
             devOpenMenu(client);
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -124,6 +138,43 @@ public final class VoidVisuals {
             LOGGER.info("VVBENCH fps_avg={} samples={} heap_used_mb={}", benchFpsSum / (double) benchFrames, benchFrames, used);
             benchFrames = -1_000_000;
         }
+    }
+
+    private static int devCycleTicks;
+    private static int devCycleIndex;
+
+    /**
+     * Dev-only: with -Dvoidvisuals.devCosmeticCycle=TICKS every cosmetic is worn alone in turn, each
+     * for TICKS ticks, and logged as "VVCOSMETIC id" (for one-by-one placement checks).
+     */
+    private static void devCosmeticCycle() {
+        String every = System.getProperty("voidvisuals.devCosmeticCycle");
+        if (every == null || !devMenuOpened) {
+            return;
+        }
+        int period = Integer.parseInt(every);
+        if (devCycleTicks++ % period != 0) {
+            return;
+        }
+        java.util.List<dev.voidvisuals.cosmetic.Cosmetic> all = new java.util.ArrayList<>();
+        for (dev.voidvisuals.cosmetic.Slot slot : dev.voidvisuals.cosmetic.Slot.values()) {
+            if (slot.equippable()) {
+                all.addAll(dev.voidvisuals.cosmetic.CosmeticRegistry.inSlot(slot));
+            }
+        }
+        dev.voidvisuals.cosmetic.Wardrobe w = dev.voidvisuals.cosmetic.Wardrobe.get();
+        for (dev.voidvisuals.cosmetic.Slot slot : dev.voidvisuals.cosmetic.Slot.values()) {
+            if (slot.equippable()) {
+                w.unequip(slot);
+            }
+        }
+        if (devCycleIndex >= all.size()) {
+            LOGGER.info("VVCOSMETIC done");
+            return;
+        }
+        dev.voidvisuals.cosmetic.Cosmetic c = all.get(devCycleIndex++);
+        w.toggle(c);
+        LOGGER.info("VVCOSMETIC {} {}", c.id(), devCycleIndex);
     }
 
     private static int devScaleTicks;
