@@ -113,9 +113,10 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 - **Utility → Storage ESP** (off by default): shows containers through terrain, as outlines or filled boxes.
   - Chests, trapped chests, ender chests, shulker boxes, barrels and other containers each have a switch and a color.
   - Range up to 256 blocks, within the chunks the server has sent. It can't show what's inside.
-- **Utility → Sus Chunk Finder** (off by default): marks chunks with signs of player bases, and says where and why in chat (only you see it).
-  - Signs: deepslate placed sideways, kelp grown to full age, and blocks that never generate (beacons, pistons, shulker boxes and more).
-  - **Min Score** sets how sure it has to be. Each sign can be turned off. Marks stay after a chunk unloads, until you leave the world.
+- **Utility → Sus Chunk Finder** (off by default): marks chunks with signs of player bases.
+  - Signs: fully grown kelp, very long vines, fully grown amethyst, sideways deepslate, sculk away from the deep dark, and blocks that never generate (beacons, pistons, shulker boxes and more).
+  - Each sign has a switch and an amount that is enough by itself. Smaller amounts of several signs add up.
+  - **Sensitivity** (1–10) scales every amount: 5 uses them as set, 10 needs half. Marks stay after a chunk unloads, until you leave the world.
 - **Utility → Auto Reconnect** (off by default): joins the server again after a kick, a lost connection or
   a failed connect, and keeps trying until you're in the world.
   - Settings: delay (5 s), max attempts (0 = unlimited) and a countdown on the disconnect screen.

@@ -6,7 +6,7 @@ tags: [voidvisuals, issues]
 #voidvisuals · [[Roadmap]]
 
 ## v3 #v3
-- Sus Chunk Finder: a mark is a hint, not proof. Some ancient city pieces contain sideways deepslate, so a city can be marked. Anti-X-ray servers that hide or fake blocks can cause misses or false marks. Not tested on a public server or in the Nether or End.
+- Sus Chunk Finder: a mark is a hint, not proof. Shortening Vine Length below about 16 marks natural jungle and swamp. Some ancient city pieces contain sideways deepslate, so a city can be marked. Anti-X-ray servers that hide or fake blocks can cause misses or false marks. Not tested on a public server or in the Nether or End.
 - Storage ESP: chest and hopper minecarts aren't shown. Servers with anti-X-ray may hide containers from the client. FPS with thousands of containers wasn't measured.
 - Auto Reconnect retries after every kick, including bans and "logged in from another location". Use Cancel or Max Attempts there. Server transfers and proxies weren't tested.
 - **Weapons:** only swords are swapped (not axes, maces or tridents). A sword in the off hand shows the weapon too. Light on held weapons is approximate: the handle darkens at night, and glowing parts stay bright. From behind, the body hides the weapon, as with vanilla swords. On the title screen (no world), the preview shows the weapon without a body.

@@ -71,3 +71,4 @@ tags: [voidvisuals, decisions]
 - **Our own take on the idea in Krypton client,** which is closed; none of its code was seen or used. Off by default, a fourth fair-play exception on the user's request.
 - **Signs were checked against the game's data.** Kelp generates at age 20–23, so 25 means it grew. Blocks found in structure files (hoppers, repeaters, brewing stands...) are left out. Player blocks aren't counted in the End, because end cities have ender chests and shulker boxes.
 - **Counts per section, 4 chunks per tick on the main thread.** The palette check skips almost every section, so it needs no worker thread.
+- **Vines, amethyst and sculk were added on request, with limits measured on 2,711 untouched chunks** (seed 12345): the longest natural vines were under 20 blocks, no geode had 10 crystals that were nearly all full clusters, and all sculk was within one chunk of deep dark. Min Score became Sensitivity plus an amount per sign.
