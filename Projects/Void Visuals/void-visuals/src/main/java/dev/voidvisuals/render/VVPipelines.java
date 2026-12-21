@@ -16,7 +16,7 @@ import net.minecraft.util.Identifier;
  * not mid-game). {@link #init()} only forces this class to load early.
  *
  * <p>World pipelines use the default LEQUAL depth test, so effects are hidden behind blocks. The one
- * exception is the two {@code XRAY_*} pipelines, used only by the Geode Finder module (off by
+ * exception is the two {@code XRAY_*} pipelines, used only by Geode Finder and Storage ESP (off by
  * default), which draw its highlights through terrain.
  */
 public final class VVPipelines {
@@ -59,7 +59,7 @@ public final class VVPipelines {
                     .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
                     .build());
 
-    /** Geode Finder fill: like {@link #WORLD_COLOR} but drawn over terrain (no depth test). */
+    /** Geode Finder and Storage ESP fill: like {@link #WORLD_COLOR} but drawn over terrain (no depth test). */
     public static final RenderPipeline XRAY_COLOR = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.TRANSFORMS_AND_PROJECTION_SNIPPET)
                     .withLocation(id("pipeline/xray_color"))
@@ -72,7 +72,7 @@ public final class VVPipelines {
                     .withVertexFormat(VertexFormats.POSITION_COLOR, VertexFormat.DrawMode.QUADS)
                     .build());
 
-    /** Geode Finder outlines: vanilla's line shader drawn over terrain (no depth test). */
+    /** Geode Finder and Storage ESP outlines: vanilla's line shader drawn over terrain (no depth test). */
     public static final RenderPipeline XRAY_LINES = RenderPipelines.register(
             RenderPipeline.builder(RenderPipelines.TRANSFORMS_PROJECTION_FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
                     .withLocation(id("pipeline/xray_lines"))

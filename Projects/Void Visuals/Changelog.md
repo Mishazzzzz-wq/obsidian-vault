@@ -5,10 +5,11 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
-## 2026-12-21 — Auto Reconnect, one Freecam #v3 #utility
+## 2026-12-21 — Auto Reconnect, Storage ESP, one Freecam #v3 #utility
 Same jar name (`files/void-visuals-v3.jar`), rebuilt. Devlog: [[Devlog/2026-12-21]].
 
 - **Auto Reconnect** (Utility, off by default): rejoins after a kick, lost connection or failed connect. Settings: Delay, Max Attempts, Show Countdown; Cancel button on the disconnect screen. Code: `module/impl/utility/AutoReconnect.java`, `mixin/ConnectScreenMixin.java`. Screenshot: `files/v3-auto-reconnect.png`.
+- **Storage ESP** (Utility, off by default): shows containers through terrain, with a switch and color per type, Range, and Outline or Filled. Code: `module/impl/utility/StorageEsp.java`. Screenshot: `files/v3-storage-esp.png`.
 - **One Freecam:** the colliding Freecam and the Freecam mod bridge are gone, and Noclip Freecam is now **Freecam** (default key F4). Saved Noclip Freecam settings carry over, including its key.
 
 ## 2026-12-17 — v3 additions #v3

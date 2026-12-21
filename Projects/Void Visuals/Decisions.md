@@ -62,3 +62,7 @@ tags: [voidvisuals, decisions]
 - **Triggered by vanilla's disconnected screen.** Pressing Disconnect or cancelling a connect goes to a menu instead, so on-purpose leaving needs no flag; reaching a menu also forgets the server.
 - **Failed first connects are retried too** (server offline or full), not only drops from a server you had already joined.
 - **Server transfers keep the first address,** because transferred-to servers usually refuse direct joins.
+
+## 2026-12-21 — Storage ESP #utility
+- **A third fair-play exception, on the user's request.** Off by default, with the X-ray warning in its description and the README.
+- **Own code, not Meteor's** (which is GPL). It reads each loaded chunk's block entity list twice a second, so it needs no block scan, thread or mixin.
