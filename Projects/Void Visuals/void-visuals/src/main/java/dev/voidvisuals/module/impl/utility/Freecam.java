@@ -1,87 +1,57 @@
 package dev.voidvisuals.module.impl.utility;
 
-import dev.voidvisuals.compat.FreecamMod;
 import dev.voidvisuals.hud.Notifications;
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
-import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.setting.ActionSetting;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.KeybindSetting;
-import dev.voidvisuals.setting.ModeSetting;
 import dev.voidvisuals.setting.NumberSetting;
-import dev.voidvisuals.setting.Setting;
 import dev.voidvisuals.setting.TextSetting;
 import java.util.List;
 import java.util.Locale;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.MarkerEntity;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Freecam: the view detaches and flies on its own while your real player stands still. The camera
- * is a client-only entity that is never added to the world or sent to the server, and every input
- * that would move or act with your real player is held back while it is on (see the freecam
- * mixins). Two instances exist: {@code Freecam} stops at blocks (always in multiplayer), and
- * {@code Noclip Freecam} passes through blocks and walls like spectator mode. Only one is on at a time.
- * Both are client-side only: the real player never moves and nothing is sent to the server.
+ * Freecam: the view detaches and flies through blocks and walls, like spectator mode, while your real
+ * player stands still. The camera is a client-only entity that is never added to the world or sent to
+ * the server, and every input that would move or act with your real player is held back while it is
+ * on (see the freecam mixins). The real player never moves and nothing is sent to the server.
  *
- * <p>{@code Freecam} can instead run the Freecam mod when it is installed (Engine = Freecam Mod, the
- * default). The module then only mirrors that mod's on/off state, binds its toggle key to this
- * module's Toggle Key, and opens its settings; the mod moves the camera itself (see {@link FreecamMod}).
+ * <p>This used to be "Noclip Freecam", next to a regular Freecam that stopped at blocks; that one
+ * (and its bridge to the Freecam mod) was removed, and its name went to this module.
  */
 public final class Freecam extends Module {
-    /** Cheap gate read by the mixins: true while either freecam is on. */
+    /** Cheap gate read by the mixins: true while freecam is on. */
     public static volatile boolean active;
-    /** The freecam that is on right now (null when none is). */
+    /** The module while it is on (null when off). */
     private static Freecam current;
 
-    private static final String ENGINE_MOD = "Freecam Mod";
-    private static final String ENGINE_VOID = "Void";
-
-    private final boolean noclip;
-    private final ModeSetting engine = addSetting(new ModeSetting("Engine",
-            "Freecam Mod: the installed Freecam mod by hashalite (its own settings). Void: the built-in camera",
-            // Always defaults to the mod; usesMod() falls back to Void without saving that choice.
-            ENGINE_MOD, List.of(ENGINE_MOD, ENGINE_VOID))
-            .visibleWhen(() -> !isNoclip() && FreecamMod.AVAILABLE));
-    private final ActionSetting modSettings = addSetting(new ActionSetting("Freecam Mod Settings",
-            "Speed, collision, visuals, tripods and keys of the Freecam mod", "Open",
-            () -> FreecamMod.openSettings(MinecraftClient.getInstance().currentScreen)).visibleWhen(this::usesMod));
-    public final KeybindSetting toggleKey;
+    public final KeybindSetting toggleKey = addSetting(new KeybindSetting("Toggle Key", "Turns Freecam on or off",
+            GLFW.GLFW_KEY_F4));
     private final NumberSetting speed = addSetting(new NumberSetting("Horizontal Speed", "Flying speed; scroll while flying to change it",
-            1.0, 0.1, 5.0, 0.05).suffix(" b/t").visibleWhen(() -> !usesMod()));
+            1.0, 0.1, 5.0, 0.05).suffix(" b/t"));
     private final NumberSetting vertical = addSetting(new NumberSetting("Vertical Speed", "Up (jump) and down (sneak) speed",
-            0.8, 0.1, 5.0, 0.05).suffix(" b/t").visibleWhen(() -> !usesMod()));
-    private final BooleanSetting smooth = addSetting(new BooleanSetting("Smooth Acceleration", "Ease into and out of movement", true)
-            .visibleWhen(() -> !usesMod()));
-    private final BooleanSetting collide = addSetting(new BooleanSetting("Collide In Singleplayer",
-            "Stop at blocks in singleplayer (always on in multiplayer)", false).visibleWhen(() -> !isNoclip() && !usesMod()));
-    private final BooleanSetting showBody = addSetting(new BooleanSetting("Show Own Body", "Draw your real player where it stands", true)
-            .visibleWhen(() -> !usesMod()));
-    private final BooleanSetting hideHand = addSetting(new BooleanSetting("Hide Hand", "No first-person hand while flying", true)
-            .visibleWhen(() -> !usesMod()));
-    private final BooleanSetting hideHud = addSetting(new BooleanSetting("Hide HUD", "Hide the HUD while flying", false)
-            .visibleWhen(() -> !usesMod()));
-    private final BooleanSetting toast = addSetting(new BooleanSetting("Toast", "Show “Freecam ON/OFF”", true)
-            .visibleWhen(() -> !usesMod()));
+            0.8, 0.1, 5.0, 0.05).suffix(" b/t"));
+    private final BooleanSetting smooth = addSetting(new BooleanSetting("Smooth Acceleration", "Ease into and out of movement", true));
+    private final BooleanSetting showBody = addSetting(new BooleanSetting("Show Own Body", "Draw your real player where it stands", true));
+    private final BooleanSetting hideHand = addSetting(new BooleanSetting("Hide Hand", "No first-person hand while flying", true));
+    private final BooleanSetting hideHud = addSetting(new BooleanSetting("Hide HUD", "Hide the HUD while flying", false));
+    private final BooleanSetting toast = addSetting(new BooleanSetting("Toast", "Show “Freecam ON/OFF”", true));
     public final KeybindSetting returnKey = addSetting(new KeybindSetting("Return Key", "Bring the camera back to your player",
-            KeybindSetting.UNBOUND).visibleWhen(() -> !usesMod()));
+            KeybindSetting.UNBOUND));
     public final KeybindSetting[] tripodKeys = {
-            addSetting(new KeybindSetting("Tripod 1 Key", "Jump to tripod 1 (hold Shift to save it here)", KeybindSetting.UNBOUND)
-                    .visibleWhen(() -> !usesMod())),
-            addSetting(new KeybindSetting("Tripod 2 Key", "Jump to tripod 2 (hold Shift to save it here)", KeybindSetting.UNBOUND)
-                    .visibleWhen(() -> !usesMod())),
-            addSetting(new KeybindSetting("Tripod 3 Key", "Jump to tripod 3 (hold Shift to save it here)", KeybindSetting.UNBOUND)
-                    .visibleWhen(() -> !usesMod()))};
+            addSetting(new KeybindSetting("Tripod 1 Key", "Jump to tripod 1 (hold Shift to save it here)", KeybindSetting.UNBOUND)),
+            addSetting(new KeybindSetting("Tripod 2 Key", "Jump to tripod 2 (hold Shift to save it here)", KeybindSetting.UNBOUND)),
+            addSetting(new KeybindSetting("Tripod 3 Key", "Jump to tripod 3 (hold Shift to save it here)", KeybindSetting.UNBOUND))};
     private final TextSetting[] tripods = {
             addSetting(new TextSetting("Tripod 1", "Saved camera spot", "", 200).visibleWhen(() -> false)),
             addSetting(new TextSetting("Tripod 2", "Saved camera spot", "", 200).visibleWhen(() -> false)),
@@ -94,7 +64,7 @@ public final class Freecam extends Module {
         } else {
             loadTripod(i - 3);
         }
-    }).visibleWhen(() -> !usesMod()));
+    }));
 
     private MarkerEntity camera;
     private Entity previousCamera;
@@ -105,94 +75,19 @@ public final class Freecam extends Module {
     private double vz;
     private boolean frozen;
     private double scrollScale = 1.0;
-    /** True while this module is on because the Freecam mod's camera is on. */
-    private boolean viaMod;
-    /** Set while mirroring the Freecam mod's state, so on/off doesn't toggle the mod back. */
-    private boolean syncing;
-    /** The key last given to the Freecam mod's toggle binding (MIN_VALUE until the first sync). */
-    private int syncedKey = Integer.MIN_VALUE;
 
-    /**
-     * @param noclip true for Noclip Freecam (passes through blocks, off by default, its own key);
-     *               false for the regular freecam that stops at blocks.
-     */
-    public Freecam(boolean noclip) {
-        super(noclip ? "Noclip Freecam" : "Freecam",
-                noclip ? "Fly the camera through blocks and walls, like spectator (F6)"
-                        : "Fly the camera while your player stays put (F4); uses the Freecam mod if installed", Category.UTILITY);
-        this.noclip = noclip;
-        this.toggleKey = addSetting(new KeybindSetting("Toggle Key", noclip ? "Turns Noclip Freecam on or off"
-                : "Turns Freecam on or off (also the Freecam mod's toggle key)", noclip ? GLFW.GLFW_KEY_F6 : GLFW.GLFW_KEY_F4));
-        if (!noclip) {
-            ClientTickEvents.END_CLIENT_TICK.register(client -> syncWithMod());
-        }
+    public Freecam() {
+        super("Freecam", "Fly the camera through blocks and walls while your player stays put (F4)", Category.UTILITY);
     }
 
-    public boolean isNoclip() {
-        return noclip;
-    }
-
-    /** True when this is the regular Freecam and it runs the bundled Freecam mod. */
-    public boolean usesMod() {
-        return !noclip && FreecamMod.AVAILABLE && ENGINE_MOD.equals(engine.get());
-    }
-
-    /** True while any freecam is on: Void's own (either kind) or the Freecam mod's. */
-    public static boolean anyActive() {
-        return active || FreecamMod.isEnabled();
-    }
-
-    @Override
-    protected void onSettingChanged(Setting<?> setting) {
-        if (setting == engine && isEnabled()) {
-            // Switching engines while flying: land the running camera first.
-            setEnabled(false);
-        }
-    }
-
-    /**
-     * Every client tick (regular Freecam only): gives the Freecam mod's toggle binding this module's
-     * key in Freecam Mod engine and no key otherwise, and mirrors the mod's on/off state, since its
-     * own key, death, dimension changes and disconnects turn it on and off without this module.
-     */
-    private void syncWithMod() {
-        if (!FreecamMod.AVAILABLE) {
-            return;
-        }
-        boolean mod = usesMod();
-        int want = mod ? toggleKey.get() : KeybindSetting.UNBOUND;
-        if (want != syncedKey) {
-            FreecamMod.setToggleKey(want);
-            syncedKey = want;
-        }
-        boolean on = FreecamMod.isEnabled();
-        if (!mod) {
-            if (on) {
-                // Shouldn't happen (its key is unbound in Void engine), but never run two freecams.
-                dev.voidvisuals.VoidVisuals.LOGGER.info("Freecam mod turned on while Engine is Void; turning it off");
-                FreecamMod.toggle();
-            }
-            return;
-        }
-        if (on != (isEnabled() && viaMod)) {
-            syncing = true;
-            try {
-                setEnabled(on);
-            } finally {
-                syncing = false;
-            }
-        }
-    }
-
-    /** The freecam that is on right now, or null. */
+    /** The module while it is on, or null. */
     public static Freecam get() {
         return current;
     }
 
-    /** True while Noclip Freecam is on (vanilla's spectator-in-a-wall culling rule then applies). */
+    /** True while freecam is on (vanilla's spectator-in-a-wall culling rule then applies). */
     public static boolean noclipActive() {
-        Freecam c = current;
-        return active && c != null && c.noclip;
+        return active;
     }
 
     public static boolean hideHand() {
@@ -205,32 +100,16 @@ public final class Freecam extends Module {
         return active && c != null && !c.showBody.get();
     }
 
-    private static boolean multiplayer(MinecraftClient mc) {
-        return !mc.isInSingleplayer();
-    }
-
     // ------------------------------------------------------------------ on / off
 
     @Override
     protected void onEnable() {
         MinecraftClient mc = MinecraftClient.getInstance();
         ClientPlayerEntity player = mc.player;
-        if (usesMod()) {
-            enableMod(mc);
-            return;
-        }
         if (player == null || mc.world == null || !player.isAlive()) {
             // Never left on across restarts or without a world.
             setEnabled(false);
             return;
-        }
-        if (noclip && Modules.FREECAM.viaMod) {
-            // The Freecam mod's camera lands first, so the noclip camera starts from the player.
-            Modules.FREECAM.setEnabled(false);
-        }
-        if (current != null && current != this) {
-            // Only one freecam at a time: the other one hands the camera back first.
-            current.setEnabled(false);
         }
         world = mc.world;
         camera = new MarkerEntity(EntityType.MARKER, mc.world);
@@ -256,42 +135,10 @@ public final class Freecam extends Module {
         }
     }
 
-    /** Freecam Mod engine: turns the mod's camera on (unless it already is) and Noclip Freecam off. */
-    private void enableMod(MinecraftClient mc) {
-        viaMod = true;
-        if (Modules.NOCLIP_FREECAM.isEnabled()) {
-            Modules.NOCLIP_FREECAM.setEnabled(false);
-            Entity modCamera = FreecamMod.camera();
-            if (syncing && modCamera != null) {
-                // The mod's own key turned it on: Noclip Freecam just handed the view back to the player.
-                mc.setCameraEntity(modCamera);
-            }
-        }
-        if (!syncing && !FreecamMod.isEnabled()) {
-            FreecamMod.toggle();
-            if (!FreecamMod.isEnabled()) {
-                // The mod refused (no world, or the server restricts it): stay off.
-                syncing = true;
-                try {
-                    setEnabled(false);
-                } finally {
-                    syncing = false;
-                }
-            }
-        }
-    }
-
     @Override
     protected void onDisable() {
-        if (viaMod) {
-            viaMod = false;
-            if (!syncing && FreecamMod.isEnabled()) {
-                FreecamMod.toggle();
-            }
-            return;
-        }
         if (current != this) {
-            // Not the active freecam (e.g. turned off while the other one runs): nothing to restore.
+            // Never got a camera (no world when turned on): nothing to restore.
             camera = null;
             return;
         }
@@ -380,10 +227,6 @@ public final class Freecam extends Module {
             double x = Double.parseDouble(p[0]);
             double y = Double.parseDouble(p[1]);
             double z = Double.parseDouble(p[2]);
-            if (mustCollide() && !world.isSpaceEmpty(box(x, y, z))) {
-                Notifications.push("Tripod " + (i + 1) + " is inside a block");
-                return;
-            }
             camera.setPos(x, y, z);
             camera.setYaw(Float.parseFloat(p[3]));
             camera.setPitch(Float.parseFloat(p[4]));
@@ -477,34 +320,8 @@ public final class Freecam extends Module {
         move(vx, vy, vz);
     }
 
-    private boolean mustCollide() {
-        return !noclip && (multiplayer(MinecraftClient.getInstance()) || collide.get());
-    }
-
-    private static Box box(double x, double y, double z) {
-        return new Box(x - 0.2, y - 0.2, z - 0.2, x + 0.2, y + 0.2, z + 0.2);
-    }
-
-    /** Moves the camera, sliding along blocks when collision is on (in small steps, so it can't tunnel). */
     private void move(double dx, double dy, double dz) {
-        double x = camera.getX();
-        double y = camera.getY();
-        double z = camera.getZ();
-        if (!mustCollide()) {
-            camera.setPos(x + dx, y + dy, z + dz);
-            return;
-        }
-        int steps = (int) Math.ceil(Math.max(Math.abs(dx), Math.max(Math.abs(dy), Math.abs(dz))) / 0.15);
-        steps = Math.max(1, steps);
-        double sx = dx / steps;
-        double sy = dy / steps;
-        double sz = dz / steps;
-        for (int i = 0; i < steps; i++) {
-            if (sx != 0 && world.isSpaceEmpty(box(x + sx, y, z))) x += sx; else { sx = 0; vx = 0; }
-            if (sy != 0 && world.isSpaceEmpty(box(x, y + sy, z))) y += sy; else { sy = 0; vy = 0; }
-            if (sz != 0 && world.isSpaceEmpty(box(x, y, z + sz))) z += sz; else { sz = 0; vz = 0; }
-        }
-        camera.setPos(x, y, z);
+        camera.setPos(camera.getX() + dx, camera.getY() + dy, camera.getZ() + dz);
     }
 
     private void syncLast() {

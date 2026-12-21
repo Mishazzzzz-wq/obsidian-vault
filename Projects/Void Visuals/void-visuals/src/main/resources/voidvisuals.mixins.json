@@ -8,6 +8,7 @@
     "ClientPlayNetworkHandlerMixin",
     "ClientPlayerInteractionManagerMixin",
     "ClientWorldMixin",
+    "ConnectScreenMixin",
     "EndCrystalEntityModelMixin",
     "EndCrystalEntityRendererMixin",
     "FreecamClientMixin",

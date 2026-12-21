@@ -37,14 +37,10 @@ public final class KeyHandler {
             }
         }
         if (client.world != null) {
-            // Each freecam has its own toggle key; turning one on turns the other off.
-            for (dev.voidvisuals.module.impl.utility.Freecam cam : new dev.voidvisuals.module.impl.utility.Freecam[]{
-                    dev.voidvisuals.module.Modules.FREECAM, dev.voidvisuals.module.Modules.NOCLIP_FREECAM}) {
-                // In Freecam Mod engine the mod's own key binding (set to this key) toggles it.
-                if (cam.toggleKey.isBound() && key == cam.toggleKey.get() && !cam.usesMod()) {
-                    cam.toggle();
-                    return true;
-                }
+            dev.voidvisuals.module.impl.utility.Freecam cam = dev.voidvisuals.module.Modules.FREECAM;
+            if (cam.toggleKey.isBound() && key == cam.toggleKey.get()) {
+                cam.toggle();
+                return true;
             }
             dev.voidvisuals.module.impl.utility.Freecam on = dev.voidvisuals.module.impl.utility.Freecam.get();
             if (on != null) {

@@ -6,7 +6,6 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
-- Freecam: install the official Freecam build for 1.21.11 and test **Engine → Freecam Mod** end to end (F4, settings button, key sync).
 - Weapons: maybe a size slider per weapon, and swapping axes, maces and tridents too. Check them on a real GPU and in PvP.
 - v3 is done: `files/void-visuals-v3.jar`. See [[Changelog]].
 - Test the sync server with real Mojang sign-in (`VV_AUTH=mojang`) on a host that can reach Mojang; only the offline path was tested here.
@@ -21,7 +20,7 @@ tags: [voidvisuals, roadmap]
 - All phases (1–8) are done. The v2 jar is `files/void-visuals-2.0.0.jar`.
 - Test on a real PC with a GPU: re-run the [[Performance]] checks there (Debug Overlay, Post Effects Quality Low vs High, Potato Mode).
 - Check on a real client: Sodium and Iris together with Void Visuals, including Freecam (they can't be downloaded in the dev container).
-- Check on a real server: Freecam block collision in multiplayer, and Staff Alert detection with real staff players.
+- Check on a real server: Staff Alert detection with real staff players.
 - Check on a real client: a live Nameswitch lookup (Mojang hosts are blocked in the dev container).
 - Check by eye: the v1 visuals listed in [[Known Issues]].
 

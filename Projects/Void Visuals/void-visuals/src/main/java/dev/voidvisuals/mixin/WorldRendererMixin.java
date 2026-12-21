@@ -46,8 +46,8 @@ public abstract class WorldRendererMixin {
     }
 
     /**
-     * Noclip Freecam: vanilla turns chunk culling off for a spectator whose camera is inside an
-     * opaque block; the noclip camera gets the same rule so walls don't render as empty void.
+     * Freecam: vanilla turns chunk culling off for a spectator whose camera is inside an
+     * opaque block; the freecam camera gets the same rule so walls don't render as empty void.
      */
     @WrapOperation(method = "render", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/network/ClientPlayerEntity;isSpectator()Z"))

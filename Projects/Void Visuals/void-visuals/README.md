@@ -10,10 +10,10 @@ Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Void Visuals gives an unfair advantage. Two modules added in v3 are the
+Out of the box, nothing in Void Visuals gives an unfair advantage. Two modules are the
 exception, and both are **off by default**:
 
-- **Noclip Freecam** flies the camera through blocks, so it can show what's behind walls.
+- **Freecam** flies the camera through blocks, so it can show what's behind walls.
 - **Geode Finder** highlights amethyst geodes through terrain, which is X-ray.
 
 Many servers treat seeing through walls as cheating and may ban you for it. Check the server's rules
@@ -23,7 +23,8 @@ before you turn either one on. Everything below describes the mod with those two
   markers, text) is depth-tested against the scene.
 - **Chams are depth-tested only.** The fill and outline cover only the parts of a player you can
   already see. There is no through-walls option, and invisible players are skipped.
-- **No reach, hitbox or movement changes, and no automation.** Crystal and cart scaling change only
+- **No reach, hitbox or movement changes, and no gameplay automation.** Auto Reconnect
+  (off by default) only joins the server again; it never acts in the world. Crystal and cart scaling change only
   the drawn model.
 - **No extra packets.** The mod only *reads* what the client already receives (explosions, totem
   pops, your own attacks).
@@ -31,8 +32,7 @@ before you turn either one on. Everything below describes the mod with those two
   (and to rain splashes and sounds). Client-side gameplay checks, such as trident riptide
   prediction, still see the server's real weather and time.
 - **Swing speed is animation only.** The swing packet is sent on every swing exactly as in vanilla.
-- **Freecam collides with blocks in multiplayer** (it can't pass through walls), and your real
-  player sends nothing while it's on.
+- **Your real player sends nothing while Freecam is on.** It stays where it is and gets no input.
 - **Cosmetics, characters and Nameswitch never touch the Minecraft server.** Your real skin and name
   stay the same for everyone else. With Cosmetics → Sync on, your cosmetic choices go to the sync
   server you set, not to the Minecraft server.
@@ -73,7 +73,6 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 | **Right Shift** | Open or close the menu (Settings → Menu Key) |
 | **B** (hold) | Emote wheel (Cosmetics module → Emote Wheel Key) |
 | **F4** | Freecam on/off (Utility → Freecam → Toggle Key) |
-| **F6** | Noclip Freecam on/off (Utility → Noclip Freecam → Toggle Key); the module is off by default |
 | Scroll (in freecam) | Freecam speed |
 | Unbound by default | Freecam: return camera to player, tripods 1–3 (Shift + key saves) |
 | **Ctrl+F** in the menu | Search |
@@ -101,23 +100,18 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith), or import your own Blockbench
   `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors, scale, first-person arm and a
   bone-mapping editor.
-- **Utility → Freecam**: fly the camera while your player stays where it is.
+- **Utility → Freecam** (**F4**): fly the camera through blocks and walls, like spectator mode,
+  while your player stays where it is. Works in singleplayer and multiplayer.
   - The camera is a client-only entity, never added to the world or sent to the server.
   - While it's on, your real player gets no movement, attacks, item use, block breaking, picking, dropping or slot changes.
   - Settings: horizontal and vertical speed (scroll to change it while flying), smooth acceleration, show your own body, hide hand or HUD, a return key, three tripod slots and an ON/OFF toast.
-  - It turns off on death, dimension change or disconnect.
-  - In multiplayer the camera always collides with blocks, so it can't be used to look through walls. In singleplayer, collision is optional.
-  - Own implementation; no code from other freecam mods.
-  - **With the Freecam mod installed** (by hashalite, for your Minecraft version), Utility → Freecam runs
-    that mod instead (Engine: Freecam Mod, or Void for the built-in camera). F4 still toggles it,
-    the menu card turns it on and off, and **Freecam Mod Settings → Open** shows the mod's own
-    settings. Its toggle key follows Void's Toggle Key, so the two never fire together. Void
-    Visuals doesn't ship the mod.
-- **Utility → Noclip Freecam** (off by default, **F6**): the same camera, but it passes through blocks
-  like spectator mode, in singleplayer and multiplayer.
-  - It has its own toggle key and settings. Turning one freecam on turns the other off.
-  - Your real body doesn't move, and the camera goes back to your player when it turns off.
+  - It turns off on death, dimension change or disconnect, and the camera goes back to your player.
   - It can see through walls, which many servers count as cheating. See [Fair play](#fair-play).
+  - Own implementation; no code from other freecam mods.
+- **Utility → Auto Reconnect** (off by default): joins the server again after a kick, a lost connection or
+  a failed connect, and keeps trying until you're in the world.
+  - Settings: delay (5 s), max attempts (0 = unlimited) and a countdown on the disconnect screen.
+  - **Cancel** on that screen stops it. Leaving on purpose never reconnects.
 - **Utility → Geode Finder** (off by default): outlines amethyst geodes, through terrain.
   - Finds budding amethyst, amethyst blocks, and amethyst clusters and buds. Calcite and smooth
     basalt (the geode shell) are optional.
@@ -259,9 +253,9 @@ All PvP modules are off by default.
 
 | # | Module | What it does |
 |---|---|---|
-| 27 | Freecam | Fly the camera while your player stays put; collides with blocks in multiplayer. |
-| 28 | Noclip Freecam | Freecam that passes through blocks. Off by default. Can see through walls. |
-| 29 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
+| 27 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
+| 28 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
+| 29 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
 | 30 | Staff Alert | Warns when likely staff come near. |
 | 31 | Spotify | HUD card with the song playing on your Spotify. |
 | 32 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |

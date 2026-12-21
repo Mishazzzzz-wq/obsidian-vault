@@ -95,6 +95,7 @@ public final class ConfigManager {
      * Modules missing from the snapshot are left untouched.
      */
     public static void applyModules(ModuleManager manager, JsonObject root) {
+        root = migrate(root);
         for (Module module : manager.all()) {
             JsonElement entry = root.get(module.name());
             if (entry == null || !entry.isJsonObject()) {
@@ -114,5 +115,19 @@ public final class ConfigManager {
             }
             module.onSettingsLoaded();
         }
+    }
+
+    /**
+     * Older saves had two freecams: "Freecam" (stopped at blocks) and "Noclip Freecam". The regular one
+     * was removed and Noclip Freecam took the name, so a saved "Noclip Freecam" entry now belongs to
+     * "Freecam" and replaces the old regular freecam's settings. Returns a copy; the input is unchanged.
+     */
+    private static JsonObject migrate(JsonObject root) {
+        if (!root.has("Noclip Freecam")) {
+            return root;
+        }
+        JsonObject copy = root.deepCopy();
+        copy.add("Freecam", copy.remove("Noclip Freecam"));
+        return copy;
     }
 }

@@ -64,6 +64,7 @@ public final class VoidVisuals {
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> dev.voidvisuals.nameswitch.Nameswitch.get().tick());
         CombatTracker.init();
+        dev.voidvisuals.module.Modules.AUTO_RECONNECT.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.world != null) {
                 CombatTracker.tick();

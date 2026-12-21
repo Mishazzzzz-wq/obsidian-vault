@@ -6,7 +6,7 @@ tags: [voidvisuals, overview]
 #voidvisuals
 
 A client-side, purely cosmetic Fabric mod for **Minecraft 1.21.11** (Java 21, Fabric Loader 0.20.1+, Fabric API).
-It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. v3 adds two opt-in exceptions, Noclip Freecam and Geode Finder (off by default, may be bannable; see [[Decisions]]).
+It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. v3 adds two opt-in exceptions, Freecam (passes through blocks) and Geode Finder (off by default, may be bannable; see [[Decisions]]).
 
 Current version: **v3** (`files/void-visuals-v3.jar`).
 
@@ -19,7 +19,7 @@ Current version: **v3** (`files/void-visuals-v3.jar`).
 - **Characters:** original 3D player-model replacements and a `.bbmodel` / `.geo.json` importer
 - **Nameswitch:** shows another player's skin and name on your own player, locally only
 - **Cosmetics sync (v3):** optional self-hosted server so other Void Visuals users see your cosmetics, character and emotes
-- **Utility:** Freecam, Noclip Freecam, Geode Finder, Staff Alert, Spotify, HUD Widgets
+- **Utility:** Freecam, Geode Finder, Auto Reconnect, Staff Alert, Spotify, HUD Widgets
 - **v1 modules:** sky, fog, particles, time and weather, glass hands, item view, chams, shockwave, PvP visuals, crosshair, configs
 
 ## Keybinds
@@ -29,8 +29,7 @@ Current version: **v3** (`files/void-visuals-v3.jar`).
 | Esc | Back one page, then close |
 | Ctrl+F | Global search (in the menu) |
 | B (hold) | Emote wheel (rebindable in Visuals › Cosmetics) |
-| F4 | Freecam |
-| F6 | Noclip Freecam (module off by default) |
+| F4 | Freecam (passes through blocks; module off by default) |
 
 ## Folders (inside `.minecraft/config/voidvisuals/`)
 | Folder | Purpose |

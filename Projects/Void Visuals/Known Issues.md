@@ -6,9 +6,9 @@ tags: [voidvisuals, issues]
 #voidvisuals · [[Roadmap]]
 
 ## v3 #v3
-- **Freecam Mod engine is untested with a working build.** The key sync and toggle wiring were checked against the patched 1.21.10 jar, which then crashed inside the mod. It needs a Freecam build made for 1.21.11 in the mods folder to test end to end.
+- Auto Reconnect retries after every kick, including bans and "logged in from another location". Use Cancel or Max Attempts there. Server transfers and proxies weren't tested.
 - **Weapons:** only swords are swapped (not axes, maces or tridents). A sword in the off hand shows the weapon too. Light on held weapons is approximate: the handle darkens at night, and glowing parts stay bright. From behind, the body hides the weapon, as with vanilla swords. On the title screen (no world), the preview shows the weapon without a body.
-- **Noclip Freecam and Geode Finder can see through walls.** Both are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
+- **Freecam and Geode Finder can see through walls.** Both are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
 - Sync: Mojang sign-in (`VV_AUTH=mojang`) is untested; the dev container can't reach Mojang. The offline path (`VV_AUTH=none`) and the "sign-in refused" path were tested.
 - Sync: imported characters and custom cape images aren't shared; other players see the cape's pattern and your normal skin instead of an imported character.
 - Sync: Nameswitch stays local.
@@ -31,13 +31,12 @@ tags: [voidvisuals, issues]
 - Nameswitch: other mods that read the skin from the network profile directly won't see the switched skin.
 - Sodium and Iris haven't been run with Void Visuals: Modrinth isn't reachable from the dev container. The render hooks are optional so a clash shouldn't crash, but an effect could silently be off; check the log for "did not hook".
 - Freecam: vanilla only draws the hotbar and hearts for a player camera, so they disappear while flying even with Hide HUD off.
-- Freecam: multiplayer collision was checked in singleplayer with the collision option on, not on a real server.
 - Freecam with Sodium/Iris is untested (they can't be downloaded here). Culling follows the camera entity, so it should work.
 - Staff Alert: detection of other players hasn't been tested on a real server (singleplayer has nobody else); only the alert visuals and keyword matching were checked. Vanished staff (not sent to the client) can't be detected.
 - Performance was only measured with software rendering in the dev container; real-GPU numbers are still to do ([[Performance]]).
 - The menu redraws every frame (only text measuring is cached), and textures stay loaded once seen; see "Not done" in [[Performance]].
 - Characters outside the font subset (e.g. CJK) render in the Minecraft font instead of Inter.
-- Freecam multiplayer collision and Staff Alert detection weren't tested on a real server.
+- Staff Alert detection wasn't tested on a real server.
 - Staff Alert can't see permissions (LuckPerms `/ban`, `/vanish`) or fully vanished players; it relies on ranks shown in tab, name tags or chat. Hidden From Tab can flag NPC plugins that don't use version-2 UUIDs; turn that signal off on such servers.
 - Spotify: real linking and live now-playing weren't tested (Spotify hosts are blocked in the dev container). Only the demo track and the JSON parsing were checked.
 - Cosmetics preview: zooming out (scroll on the preview) shrinks the player body but leaves the cosmetics misplaced, e.g. the crown at the waist (`ui/widget/PlayerPreview.java`; the GUI entity renderer and the cosmetic mesh use different pivots when zoom != 1). Zoom 1 is correct. Found while recording the showcase; not fixed yet.
