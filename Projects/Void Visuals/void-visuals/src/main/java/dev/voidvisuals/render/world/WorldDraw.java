@@ -15,7 +15,7 @@ import org.joml.Matrix4f;
  * Immediate-mode helpers for world-space effects. Every method takes absolute world coordinates and
  * writes camera-relative vertices into the frame's vertex consumers, which vanilla flushes at the end
  * of the main pass. Layers are depth-tested, so effects are hidden behind blocks, except the two
- * {@code xray} layers that only Geode Finder and Storage ESP use.
+ * {@code xray} layers that only the X-ray style Utility modules use.
  * Helpers reuse fields instead of allocating.
  */
 public final class WorldDraw {
@@ -70,12 +70,12 @@ public final class WorldDraw {
         return consumers.getBuffer(VVLayers.GLOW);
     }
 
-    /** Flat-color quads drawn over terrain (Geode Finder and Storage ESP only). */
+    /** Flat-color quads drawn over terrain (X-ray style Utility modules only). */
     public VertexConsumer xrayColor() {
         return consumers.getBuffer(VVLayers.XRAY_COLOR);
     }
 
-    /** Lines drawn over terrain (Geode Finder and Storage ESP only). */
+    /** Lines drawn over terrain (X-ray style Utility modules only). */
     public VertexConsumer xrayLines() {
         return consumers.getBuffer(VVLayers.XRAY_LINES);
     }

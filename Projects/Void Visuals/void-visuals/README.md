@@ -10,15 +10,16 @@ Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Void Visuals gives an unfair advantage. Three modules are the
+Out of the box, nothing in Void Visuals gives an unfair advantage. Four modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
 - **Geode Finder** highlights amethyst geodes through terrain, which is X-ray.
 - **Storage ESP** highlights containers through terrain, which is X-ray too.
+- **Sus Chunk Finder** marks chunks where players probably built, using blocks you can't see.
 
 Many servers treat seeing through walls as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those three off.
+before you turn any of them on. Everything below describes the mod with those four off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -112,6 +113,9 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 - **Utility → Storage ESP** (off by default): shows containers through terrain, as outlines or filled boxes.
   - Chests, trapped chests, ender chests, shulker boxes, barrels and other containers each have a switch and a color.
   - Range up to 256 blocks, within the chunks the server has sent. It can't show what's inside.
+- **Utility → Sus Chunk Finder** (off by default): marks chunks with signs of player bases, and says where and why in chat (only you see it).
+  - Signs: deepslate placed sideways, kelp grown to full age, and blocks that never generate (beacons, pistons, shulker boxes and more).
+  - **Min Score** sets how sure it has to be. Each sign can be turned off. Marks stay after a chunk unloads, until you leave the world.
 - **Utility → Auto Reconnect** (off by default): joins the server again after a kick, a lost connection or
   a failed connect, and keeps trying until you're in the world.
   - Settings: delay (5 s), max attempts (0 = unlimited) and a countdown on the disconnect screen.
@@ -260,10 +264,11 @@ All PvP modules are off by default.
 | 27 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
 | 28 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
 | 29 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
-| 30 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
-| 31 | Staff Alert | Warns when likely staff come near. |
-| 32 | Spotify | HUD card with the song playing on your Spotify. |
-| 33 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+| 30 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
+| 31 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
+| 32 | Staff Alert | Warns when likely staff come near. |
+| 33 | Spotify | HUD card with the song playing on your Spotify. |
+| 34 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
 
 ## Performance
 

@@ -66,3 +66,8 @@ tags: [voidvisuals, decisions]
 ## 2026-12-21 — Storage ESP #utility
 - **A third fair-play exception, on the user's request.** Off by default, with the X-ray warning in its description and the README.
 - **Own code, not Meteor's** (which is GPL). It reads each loaded chunk's block entity list twice a second, so it needs no block scan, thread or mixin.
+
+## 2026-12-21 — Sus Chunk Finder #utility
+- **Our own take on the idea in Krypton client,** which is closed; none of its code was seen or used. Off by default, a fourth fair-play exception on the user's request.
+- **Signs were checked against the game's data.** Kelp generates at age 20–23, so 25 means it grew. Blocks found in structure files (hoppers, repeaters, brewing stands...) are left out. Player blocks aren't counted in the End, because end cities have ender chests and shulker boxes.
+- **Counts per section, 4 chunks per tick on the main thread.** The palette check skips almost every section, so it needs no worker thread.
