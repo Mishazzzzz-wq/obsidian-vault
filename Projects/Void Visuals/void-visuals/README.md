@@ -1,0 +1,314 @@
+# Void Visuals v3
+
+A client-side visuals mod for Minecraft **1.21.11** (Fabric). It adds a custom sky, fog, color grading,
+world effects and PvP readability tweaks, plus cosmetics, playable characters, emotes and a skin
+switcher, all in one text-only settings menu with shareable configs.
+
+It works on vanilla servers and sends no packets a vanilla client wouldn't send. Cosmetics are drawn
+only on your screen unless you turn on **Cosmetics → Sync**, which shares your choices with other Void
+Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
+
+## Fair play
+
+Out of the box, nothing in Void Visuals gives an unfair advantage. Two modules added in v3 are the
+exception, and both are **off by default**:
+
+- **Noclip Freecam** flies the camera through blocks, so it can show what's behind walls.
+- **Geode Finder** highlights amethyst geodes through terrain, which is X-ray.
+
+Many servers treat seeing through walls as cheating and may ban you for it. Check the server's rules
+before you turn either one on. Everything below describes the mod with those two off.
+
+- **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
+  markers, text) is depth-tested against the scene.
+- **Chams are depth-tested only.** The fill and outline cover only the parts of a player you can
+  already see. There is no through-walls option, and invisible players are skipped.
+- **No reach, hitbox or movement changes, and no automation.** Crystal and cart scaling change only
+  the drawn model.
+- **No extra packets.** The mod only *reads* what the client already receives (explosions, totem
+  pops, your own attacks).
+- **Time and weather changes are visual only.** The overrides apply only while a frame is being drawn
+  (and to rain splashes and sounds). Client-side gameplay checks, such as trident riptide
+  prediction, still see the server's real weather and time.
+- **Swing speed is animation only.** The swing packet is sent on every swing exactly as in vanilla.
+- **Freecam collides with blocks in multiplayer** (it can't pass through walls), and your real
+  player sends nothing while it's on.
+- **Cosmetics, characters and Nameswitch never touch the Minecraft server.** Your real skin and name
+  stay the same for everyone else. With Cosmetics → Sync on, your cosmetic choices go to the sync
+  server you set, not to the Minecraft server.
+
+## Requirements
+
+| | Version |
+|---|---|
+| Minecraft | 1.21.11 |
+| Fabric Loader | 0.20.1 or newer |
+| Fabric API | 0.141.7+1.21.11 or newer |
+| Java | 21 |
+
+Optional: **Sodium** and **Iris** (see [Compatibility](#compatibility)).
+
+## Install
+
+1. Install Fabric Loader for 1.21.11 and put Fabric API in your `mods` folder.
+2. Put `void-visuals-v3.jar` in `mods`.
+3. Start the game and press **Right Shift** to open the menu. You can rebind it under Settings.
+
+## Build from source
+
+Needs JDK 21. The first build downloads Minecraft and the mappings.
+
+```sh
+./gradlew build            # jar in build/libs/void-visuals-v3.jar
+./gradlew runClient        # development client
+./gradlew runClient -PquickPlay="New World"   # join a singleplayer world directly
+```
+
+If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
+
+## Keybinds
+
+| Key | Action |
+|---|---|
+| **Right Shift** | Open or close the menu (Settings → Menu Key) |
+| **B** (hold) | Emote wheel (Cosmetics module → Emote Wheel Key) |
+| **F4** | Freecam on/off (Utility → Freecam → Toggle Key) |
+| **F6** | Noclip Freecam on/off (Utility → Noclip Freecam → Toggle Key); the module is off by default |
+| Scroll (in freecam) | Freecam speed |
+| Unbound by default | Freecam: return camera to player, tripods 1–3 (Shift + key saves) |
+| **Ctrl+F** in the menu | Search |
+| **Backspace** in the menu | Back |
+| Any key you set | Load a saved config (Configs page, per config) |
+
+## The menu
+
+- **Home**: text cards for Visuals, PvP, Configs and Settings, with how many modules are on. The
+  menu has no icons or logos.
+- **Cosmetics**: hats, capes, wings, back items, auras, halos, pets, masks and weapons, all original and
+  procedural. Each has materials (solid, metallic, glass, glow, gradient, rainbow, galaxy, holo,
+  outline) and colorways. Save outfits, and use emotes from the wheel.
+  - Every cosmetic is attached to a part of the player model, so it follows walking, sprinting,
+    sneaking, swimming, riding and elytra flight: hats, halos and masks to the head, wings and back
+    items to the upper back, capes to the shoulders, auras around the body.
+  - Cosmetic capes replace the vanilla cape, and capes are hidden while you wear an elytra. Back
+    items move out of the way of a chestplate or a vanilla cape.
+  - **Weapons** change how a held sword looks (any sword, either hand), in first and third person:
+    Ember Greatsword, Dawn Axe, Nebula Pickaxe, Inferno Axe, Cinder Scythe, Frost Scythe, Sunsteel
+    Axe, Abyss Sickle, Twinblade Axe and Harvest Scythe. They are original voxel models; the blade or head takes the cosmetic's
+    colors. The sword itself is unchanged: same item, same reach, same damage. With a weapon
+    equipped, the wardrobe preview puts a sword in your hand so you can see it.
+- **Characters**: play as a 3D character instead of your skin. Six built-in originals (Iron Tyrant,
+  Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith), or import your own Blockbench
+  `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors, scale, first-person arm and a
+  bone-mapping editor.
+- **Utility → Freecam**: fly the camera while your player stays where it is.
+  - The camera is a client-only entity, never added to the world or sent to the server.
+  - While it's on, your real player gets no movement, attacks, item use, block breaking, picking, dropping or slot changes.
+  - Settings: horizontal and vertical speed (scroll to change it while flying), smooth acceleration, show your own body, hide hand or HUD, a return key, three tripod slots and an ON/OFF toast.
+  - It turns off on death, dimension change or disconnect.
+  - In multiplayer the camera always collides with blocks, so it can't be used to look through walls. In singleplayer, collision is optional.
+  - Own implementation; no code from other freecam mods.
+  - **With the Freecam mod installed** (by hashalite, for your Minecraft version), Utility → Freecam runs
+    that mod instead (Engine: Freecam Mod, or Void for the built-in camera). F4 still toggles it,
+    the menu card turns it on and off, and **Freecam Mod Settings → Open** shows the mod's own
+    settings. Its toggle key follows Void's Toggle Key, so the two never fire together. Void
+    Visuals doesn't ship the mod.
+- **Utility → Noclip Freecam** (off by default, **F6**): the same camera, but it passes through blocks
+  like spectator mode, in singleplayer and multiplayer.
+  - It has its own toggle key and settings. Turning one freecam on turns the other off.
+  - Your real body doesn't move, and the camera goes back to your player when it turns off.
+  - It can see through walls, which many servers count as cheating. See [Fair play](#fair-play).
+- **Utility → Geode Finder** (off by default): outlines amethyst geodes, through terrain.
+  - Finds budding amethyst, amethyst blocks, and amethyst clusters and buds. Calcite and smooth
+    basalt (the geode shell) are optional.
+  - Settings: range (16–128 blocks), color (pink by default), Outline or Filled.
+  - Chunks are scanned on a background thread and cached per chunk. Placing or breaking a block
+    rescans only its chunk.
+  - This is X-ray, which many servers count as cheating. See [Fair play](#fair-play).
+- **Utility → Spotify**: a small HUD card with the song playing on your Spotify account: cover, title, artist and a live progress bar.
+  - One-time setup (Spotify needs every app to have its own Client ID):
+    1. Go to `developer.spotify.com/dashboard`, log in and press **Create app**.
+    2. Use any name and description. Set the Redirect URI to exactly `http://127.0.0.1:43821/callback` and tick **Web API**.
+    3. Copy the app's **Client ID** into Spotify → Client ID in the menu.
+    4. Press **Run** next to Account → Link account, then press **Agree** on the Spotify page that opens in your browser.
+  - Settings: corner, scale, offsets, cover, progress bar, hide when paused, card opacity.
+  - Optional Play/Pause, Next and Previous keys (unbound by default). Spotify only allows these with Premium.
+  - It reads your Spotify every 3 s while music plays and backs off when offline or rate limited. Nothing goes to the Minecraft server. Covers are cached in `config/voidvisuals/cache/spotify/`.
+  - The app stays in Spotify's development mode: your own account works, and other people need to be added under User Management in the dashboard.
+- **Utility → Staff Alert**: warns when a *likely* staff member comes near.
+  - The client can't see permission levels, so it uses signals you can switch on and off:
+    - Creative or Spectator in the tab list;
+    - tab name or team prefix keywords (default `owner, admin, mod, helper, staff, op, dev, [A], [M]`);
+    - your own staff list (add names, import from the clipboard, or add nearby Creative/Spectator players).
+  - It alerts within a radius (8–128 blocks, default 32), or optionally as soon as they come into view. There is a cooldown per player.
+  - The alert is a screen-edge flash plus a banner with their head, name and distance. Options: color and intensity, duration, sound and volume, banner position, and a chat line only you see.
+  - **What counts as staff.** Only information the server already sends you is used:
+    - rank text in the tab list, team prefix, suffix or team name, or the name tag (LuckPerms ranks usually show up here);
+    - **Chat Rank Signal**: the prefix in front of a player's name in chat, e.g. `[Admin] Steve: hi`;
+    - **Hidden From Tab Signal**: a player you can see who isn't in the tab list, a common vanish sign (Citizens-style NPCs are skipped);
+    - Creative or Spectator gamemode;
+    - your own staff list.
+  - It can't read permissions such as LuckPerms `/ban` or `/vanish`: servers never send other players' permissions to your client.
+  - A fully vanished player isn't sent to your client at all, so nothing can show them; invisible players never get the outline.
+  - **Outline Staff** (on by default): a red outline around players it flags, in a color and width you choose. It is depth-tested like Chams, so walls hide it: it never shows anyone through walls.
+  - Keywords and the staff list are kept per server in `config/voidvisuals/staff_alert.json`. It only uses what the client already receives.
+- **Nameswitch**: type a username to wear that player's skin and cape (looked up from Mojang and
+  cached). History, favorites, and an optional local nametag.
+- **Visuals / PvP**: searchable module cards. Click a card to open its settings. Every module has
+  "Reset to default".
+- **Configs**: save the current setup under a name, load it later, or copy it as a share code that
+  others can paste in.
+- **Settings**: accent color, menu blur strength, animation speed, GUI scale and the menu key, plus
+  the performance options:
+  - **Potato Mode**: the lowest quality for every effect, keeping the look as close as possible.
+  - **Post Effects Quality** (Low / Medium / High): resolution and passes of the blur and bloom
+    (sky glow, fog blur). Low renders them at quarter resolution with a single pass.
+  - **Particle Density**: scales Ambient Particles and glow particles (25–100%).
+  - **Debug Overlay**: a top-left panel with FPS, frame time, and the time each module and render
+    hook takes per frame. It costs nothing while off.
+
+The menu font is **Inter** (SIL Open Font License, see `OFL-Inter.txt`), drawn as SDF text so it stays
+sharp at any GUI scale. Panels are SDF rounded rectangles drawn by a custom shader. The background
+blur is vanilla's own screen blur pass (`DrawContext.applyBlur`), with its radius driven by the Blur
+Strength setting and faded in with the menu.
+
+Settings save automatically (debounced) to `config/voidvisuals/`:
+
+| File | Contents |
+|---|---|
+| `modules.json` | each module's on/off state and settings |
+| `settings.json` | menu settings |
+| `configs.json` | your saved configs |
+| `cosmetics.json` | equipped cosmetics, styles and outfits |
+| `characters.json` | active character and per-character settings |
+| `nameswitch.json` | current skin, history and favorites |
+| `spotify.json` | your Spotify Client ID and login (refresh) token; don't share this file |
+
+Folders you can drop files into (all under `config/voidvisuals/`):
+
+| Folder | What goes in it |
+|---|---|
+| `capes/` | PNG capes (64×32 vanilla layout or any image) for the Custom Cape cosmetic |
+| `characters/` | `.bbmodel`, or `.geo.json` with its `.png`, for imported characters |
+| `nameswitch/cache/` | cached skins (managed by the mod) |
+
+The Characters page has an **Open folder** button.
+
+## Cosmetics sync
+
+Off by default. With it on, other Void Visuals users who use the same sync server see your
+cosmetics, character and emotes, and you see theirs, on any Minecraft server.
+
+1. Run the server on a machine the players can reach: `python3 server/server.py` (Python 3.9 or
+   newer, nothing to install). It listens on port 8787. [`server/README.md`](server/README.md) has
+   the Docker steps, settings and the API.
+2. In the game: **Visuals → Cosmetics → Sync** on, and set **Server** to its address, for example
+   `http://203.0.113.5:8787`.
+3. The Cosmetics page shows the sync status, such as `Sync: Connected · live`.
+
+What is sent: your UUID and your cosmetic choices (equipped items, their styles, the built-in
+character you play, and the emote you start). Nothing else from your game or the Minecraft server
+is sent. Imported characters and custom cape images stay local, so others see the cape pattern
+instead.
+
+The mod asks the sync server for the looks of players near you, about once a second, and caches them
+for two minutes. If the server is down, cosmetics you already have stay on screen, nothing blocks
+the game, and it retries in the background.
+
+## Modules
+
+### Visuals
+
+| # | Module | What it does |
+|---|---|---|
+| 1 | Custom Sky | A shader sky that replaces the vanilla sky. Modes: Gradient, Aurora, Galaxy, Void. Presets: Galaxy, Sunset, Blood Moon, Ocean, Pale. Anti-aliased stars, sunset glow, optional sun, moon and clouds (color and height). Can tint the fog to match. |
+| 2 | Atmosphere | Fog color (Vanilla, Match Sky or Custom), start, end and density, with separate profiles for the Overworld, Nether and End. Also No Fog, distance fog blur, and water and lava fog overrides. Blindness, Darkness and powder snow fog are never changed. |
+| 3 | Ambient Particles | Dust, snow, fireflies or star motes around you. |
+| 4 | Time Changer | Visual time of day, with lock, speed and presets. |
+| 5 | Weather Changer | Visual clear, rain, snow or thunder, with intensity and a precipitation tint. |
+| 6 | Shader Skies | Sky bloom, tint, saturation and brightness. |
+| 7 | Glass Hands | Translucent first-person arms with a fresnel rim. |
+| 8 | Item View | Swing animation speed, item position, rotation and scale, "no equip dip", and presets. |
+| 9 | Chams | Depth-tested fill and outline on players (Others, Self, Hands), in Theme, Custom or Rainbow colors. |
+| 10 | Cosmetics | Your wardrobe, characters and emotes. Only you see them, unless Sync is on (see [Cosmetics sync](#cosmetics-sync)). |
+| 11 | World Cubes | Floating glowing cubes and fireflies. |
+| 12 | Vibrant | Saturation, contrast, brightness, bloom and RGB balance, optionally leaving the HUD and menus untouched. Turns Pale off. |
+| 13 | Pale | Washed-out look: desaturation, white lift, whiter fog, cool, neutral or warm tint, and vignette. Turns Vibrant off. |
+| 14 | Shockwave | Expanding Ring, Disk, Sphere or Double Ring waves on hits, kills, landings, totem pops, crystal and TNT-cart explosions, or a key. Gradient, Theme or Rainbow colors, plus radius, speed, thickness, fade curve, glow, follow ground, a screen-space distortion ripple, camera shake and footstep ripples. |
+
+### PvP
+
+All PvP modules are off by default.
+
+| # | Module | What it does |
+|---|---|---|
+| 15 | Low Fire | Lowers and fades the first-person fire overlay. |
+| 16 | Low Shield | Lowers the first-person shield and moves off-hand items. |
+| 17 | Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
+| 18 | Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
+| 19 | Hit Effects | Ripple, splash, crit stars, afterglow and a kill beam where you hit. |
+| 20 | No Hurt Cam | Removes the screen shake when you take damage. |
+| 21 | Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
+| 22 | Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
+| 23 | Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
+| 24 | PvP Preset | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
+| 25 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
+| 26 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
+
+### Utility
+
+| # | Module | What it does |
+|---|---|---|
+| 27 | Freecam | Fly the camera while your player stays put; collides with blocks in multiplayer. |
+| 28 | Noclip Freecam | Freecam that passes through blocks. Off by default. Can see through walls. |
+| 29 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
+| 30 | Staff Alert | Warns when likely staff come near. |
+| 31 | Spotify | HUD card with the song playing on your Spotify. |
+| 32 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+
+## Performance
+
+- A module that is off costs nothing: its event listeners are skipped and its render hooks return
+  before doing any work.
+- Geode Finder copies only chunk sections that contain amethyst (a palette check), and scans them
+  on one background thread, nearest chunks first.
+- The menu caches text widths, and the bundled fonts are subset to the scripts Minecraft can show
+  (Latin, Greek, Cyrillic, IPA, punctuation and symbols), which cut the jar from 1.46 MB to 1.03 MB.
+- If frames drop, turn on **Settings → Debug Overlay** to see which module costs time, then lower
+  **Post Effects Quality** or turn on **Potato Mode**.
+
+## Compatibility
+
+- The hooks into rendering classes (sky, fog, weather, world, particles, overlays, held items) are
+  in a separate mixin config, `voidvisuals.render.mixins.json`, where they are optional. If another
+  mod has rewritten one of those methods, only that effect is skipped, and the log names it. The
+  game does not crash.
+- **Sodium**: Void Visuals doesn't hook terrain rendering. Its hooks are in vanilla classes Sodium
+  leaves in place: sky, fog, weather, entity rendering through the command queue, HUD and particles.
+- **Iris**: when a shader pack is active, the shader pack owns the sky and post-processing. Custom Sky
+  then stands down, and Void Visuals' post effects (Shader Skies, fog blur, distortion ripple, Vibrant
+  and Pale grading, the damage vignette) switch off. Everything else keeps working. With Iris
+  installed but no pack enabled, all features work.
+- Detection runs through Fabric Loader (`isModLoaded`) plus a reflective Iris API check, so neither
+  mod is needed at compile time.
+
+## How it renders (short version)
+
+- **World geometry** (waves, particles, cubes, outlines, labels) is drawn at the end of the main world
+  pass (`WorldRenderEvents.END_MAIN`). It goes into the entity vertex consumers, so vanilla flushes it
+  with its own depth buffer.
+- **Post effects** run in three places:
+  - after the world but before the hand (sky bloom, fog blur, ripple);
+  - right before the GUI (Vibrant or Pale grading and the damage vignette);
+  - optionally after the GUI (grading with "Keep UI Unaffected" off).
+- They use the 1.21.11 `RenderPipeline` / `RenderPass` API with one std140 uniform block (`VVPost`).
+- **Custom Sky** replaces the vanilla sky disc with a fullscreen-triangle shader. View rays are rebuilt
+  from the inverse view-projection matrix, so it lines up with the camera and FOV.
+- **Chams** re-submit the player model through the command queue with two translucent layers:
+  - fill: depth-tested with a small depth bias;
+  - outline: an inverted hull that discards front faces.
+
+## License
+
+MIT for the code (see `LICENSE`). The Inter font is under the SIL Open Font License 1.1
+(`OFL-Inter.txt`).

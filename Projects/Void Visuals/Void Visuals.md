@@ -3,7 +3,7 @@ project: Void Visuals
 type: minecraft-mod
 loader: fabric
 minecraft: 1.21.11
-version: 1.0.0
+version: 2.0.0
 status: built, partly tested in game
 updated: 2026-12-13
 tags: [void-visuals, minecraft-mod, fabric, project]
@@ -19,7 +19,7 @@ It works on vanilla servers and sends no packets a vanilla client wouldn't.
 
 ## Files
 
-- Mod jar (put it in `mods`): [void-visuals-1.0.0.jar](files/void-visuals-1.0.0.jar)
+- Mod jar (put it in `mods`): [void-visuals-2.0.0.jar](files/void-visuals-2.0.0.jar) (v1: [void-visuals-1.0.0.jar](files/void-visuals-1.0.0.jar))
 - Full source: [void-visuals-src.zip](files/void-visuals-src.zip). It includes the build files, so
   `./gradlew build` rebuilds the jar.
 - Docs: [[Void Visuals - README]] and [[Void Visuals - API uncertainties]]
@@ -27,7 +27,7 @@ It works on vanilla servers and sends no packets a vanilla client wouldn't.
 ## Install
 
 1. Install Fabric Loader 0.20.1 or newer for Minecraft 1.21.11.
-2. Put **Fabric API** (0.141.7+1.21.11 or newer) and `void-visuals-1.0.0.jar` in the `mods` folder.
+2. Put **Fabric API** (0.141.7+1.21.11 or newer) and `void-visuals-2.0.0.jar` in the `mods` folder.
 3. Use Java 21.
 4. In game, press **Right Shift** to open the menu. You can rebind it in Settings.
 
@@ -92,7 +92,7 @@ These come from the original spec. Each is reflected in the code.
 | Loom | 1.17.21 (Gradle 9.9.4) |
 | Java | 21 |
 
-- Build the jar: `./gradlew build`, which writes `build/libs/void-visuals-1.0.0.jar`.
+- Build the jar: `./gradlew build`, which writes `build/libs/void-visuals-2.0.0.jar`.
 - Run a dev client: `./gradlew runClient`. Add `-PquickPlay="New World"` to join a world directly.
 - If Maven Central rate-limits the build, add `--max-workers=1`.
 - The jar is remapped to intermediary names, so it runs in normal launchers.

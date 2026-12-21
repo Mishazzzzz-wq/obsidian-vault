@@ -1,0 +1,79 @@
+package dev.voidvisuals.module;
+
+import dev.voidvisuals.module.impl.pvp.CartVisuals;
+import dev.voidvisuals.module.impl.pvp.ClearView;
+import dev.voidvisuals.module.impl.pvp.CrystalVisuals;
+import dev.voidvisuals.module.impl.pvp.CustomCrosshair;
+import dev.voidvisuals.module.impl.pvp.DamageTint;
+import dev.voidvisuals.module.impl.pvp.PvpPreset;
+import dev.voidvisuals.module.impl.utility.Freecam;
+import dev.voidvisuals.module.impl.utility.StaffAlert;
+import dev.voidvisuals.module.impl.pvp.HitColor;
+import dev.voidvisuals.module.impl.pvp.LowFire;
+import dev.voidvisuals.module.impl.pvp.LowShield;
+import dev.voidvisuals.module.impl.pvp.TotemPopVisuals;
+import dev.voidvisuals.module.impl.visuals.AmbientParticles;
+import dev.voidvisuals.module.impl.visuals.Atmosphere;
+import dev.voidvisuals.module.impl.visuals.Chams;
+import dev.voidvisuals.module.impl.visuals.Cosmetics;
+import dev.voidvisuals.module.impl.visuals.CustomSky;
+import dev.voidvisuals.module.impl.visuals.GlassHands;
+import dev.voidvisuals.module.impl.visuals.ItemView;
+import dev.voidvisuals.module.impl.visuals.Pale;
+import dev.voidvisuals.module.impl.visuals.ShaderSkies;
+import dev.voidvisuals.module.impl.visuals.Shockwave;
+import dev.voidvisuals.module.impl.visuals.TimeChanger;
+import dev.voidvisuals.module.impl.visuals.Vibrant;
+import dev.voidvisuals.module.impl.visuals.WeatherChanger;
+import dev.voidvisuals.module.impl.visuals.WorldCubes;
+
+import java.util.List;
+
+/** Typed handles to every module, for render hooks and mixins. Registered by {@link ModuleManager}. */
+public final class Modules {
+    public static final CustomSky CUSTOM_SKY = new CustomSky();
+    public static final Atmosphere ATMOSPHERE = new Atmosphere();
+    public static final AmbientParticles AMBIENT_PARTICLES = new AmbientParticles();
+    public static final TimeChanger TIME_CHANGER = new TimeChanger();
+    public static final WeatherChanger WEATHER_CHANGER = new WeatherChanger();
+    public static final ShaderSkies SHADER_SKIES = new ShaderSkies();
+    public static final GlassHands GLASS_HANDS = new GlassHands();
+    public static final ItemView ITEM_VIEW = new ItemView();
+    public static final Chams CHAMS = new Chams();
+    public static final Cosmetics COSMETICS = new Cosmetics();
+    public static final WorldCubes WORLD_CUBES = new WorldCubes();
+    public static final Vibrant VIBRANT = new Vibrant();
+    public static final Pale PALE = new Pale();
+    public static final Shockwave SHOCKWAVE = new Shockwave();
+
+    public static final LowFire LOW_FIRE = new LowFire();
+    public static final LowShield LOW_SHIELD = new LowShield();
+    public static final ClearView CLEAR_VIEW = new ClearView();
+    public static final HitColor HIT_COLOR = new HitColor();
+    public static final dev.voidvisuals.module.impl.pvp.HitEffects HIT_EFFECTS = new dev.voidvisuals.module.impl.pvp.HitEffects();
+    public static final dev.voidvisuals.module.impl.pvp.NoHurtCam NO_HURT_CAM = new dev.voidvisuals.module.impl.pvp.NoHurtCam();
+    public static final TotemPopVisuals TOTEM_POPS = new TotemPopVisuals();
+    public static final CartVisuals CART_VISUALS = new CartVisuals();
+    public static final CrystalVisuals CRYSTAL_VISUALS = new CrystalVisuals();
+    public static final CustomCrosshair CROSSHAIR = new CustomCrosshair();
+    public static final DamageTint DAMAGE_TINT = new DamageTint();
+    public static final PvpPreset PVP_PRESET = new PvpPreset();
+
+    public static final Freecam FREECAM = new Freecam(false);
+    public static final Freecam NOCLIP_FREECAM = new Freecam(true);
+    public static final StaffAlert STAFF_ALERT = new StaffAlert();
+    public static final dev.voidvisuals.module.impl.utility.GeodeFinder GEODE_FINDER = new dev.voidvisuals.module.impl.utility.GeodeFinder();
+    public static final dev.voidvisuals.module.impl.utility.Spotify SPOTIFY = new dev.voidvisuals.module.impl.utility.Spotify();
+    public static final dev.voidvisuals.module.impl.utility.HudWidgets HUD_WIDGETS = new dev.voidvisuals.module.impl.utility.HudWidgets();
+
+    private Modules() {
+    }
+
+    /** Every module in menu order. */
+    public static List<Module> all() {
+        return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
+                GLASS_HANDS, ITEM_VIEW, CHAMS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
+                LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM, NOCLIP_FREECAM, GEODE_FINDER, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
+    }
+}

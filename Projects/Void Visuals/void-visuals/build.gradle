@@ -1,0 +1,129 @@
+plugins {
+    id 'fabric-loom' version '1.17.21'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+loom {
+    runs {
+        client {
+            // Development client only: a 720p window keeps screenshots and testing consistent.
+            def devSize = project.hasProperty("devSize") ? project.property("devSize").toString().split("x") : ["1280", "720"]
+            programArgs "--width", devSize[0], "--height", devSize[1]
+            // Dev only: -PdevScales=1,2,3,4,0 steps Minecraft's GUI scale every 4 s (0 = Auto) for layout checks.
+            if (project.hasProperty("devCosmeticCycle")) {
+                vmArg "-Dvoidvisuals.devCosmeticCycle=${project.property("devCosmeticCycle")}"
+            }
+            if (project.hasProperty("devSkinModel")) {
+                vmArg "-Dvoidvisuals.devSkinModel=${project.property("devSkinModel")}"
+            }
+            if (project.hasProperty("devScales")) {
+                vmArg "-Dvoidvisuals.devScales=${project.property("devScales")}"
+            }
+            // Optional: ./gradlew runClient -PquickPlay="New World" joins that singleplayer world directly.
+            // Dev only: -PdevMenu=VISUALS opens the menu on that section at the title screen (for screenshots).
+            if (project.hasProperty("devMenu")) {
+                vmArg "-Dvoidvisuals.devOpenMenu=" + project.property("devMenu").toString()
+            }
+            if (project.hasProperty("devLookup")) {
+                vmArg "-Dvoidvisuals.devNameswitch=${project.property("devLookup")}"
+            }
+            if (project.hasProperty("devEquip")) {
+                vmArg "-Dvoidvisuals.devEquip=${project.property("devEquip")}"
+            }
+            if (project.hasProperty("devEmote")) {
+                vmArg "-Dvoidvisuals.devEmote=${project.property("devEmote")}"
+            }
+            if (project.hasProperty("devYaw")) {
+                vmArg "-Dvoidvisuals.devPreviewYaw=${project.property("devYaw")}"
+            }
+            if (project.hasProperty("devCmd")) {
+                vmArg "-Dvoidvisuals.devCmd=${project.property("devCmd")}"
+            }
+            if (project.hasProperty("devModules")) {
+                vmArg "-Dvoidvisuals.devModules=${project.property("devModules")}"
+            }
+            if (project.hasProperty("devBench")) {
+                vmArg "-Dvoidvisuals.devBench=true"
+            }
+            if (project.hasProperty("devTimeScale")) {
+                vmArg "-Dvoidvisuals.devTimeScale=${project.property("devTimeScale")}"
+            }
+            if (project.hasProperty("devSpotifyMock")) {
+                vmArg "-Dvoidvisuals.devSpotifyMock=true"
+            }
+            if (project.hasProperty("devStaffSelf")) {
+                vmArg "-Dvoidvisuals.devStaffSelf=true"
+            }
+            if (project.hasProperty("devStaffTest")) {
+                vmArg "-Dvoidvisuals.devStaffTest=true"
+            }
+            if (project.hasProperty("devGive")) {
+                vmArg "-Dvoidvisuals.devGive=${project.property("devGive")}"
+            }
+            if (project.hasProperty("devWorld")) {
+                vmArg "-Dvoidvisuals.devWorld=true"
+            }
+            if (project.hasProperty("quickPlay")) {
+                programArgs "--quickPlaySingleplayer", project.property("quickPlay").toString()
+            }
+        }
+    }
+}
+
+// Fabric wants a semantic version in fabric.mod.json; "+v3" keeps the release name in it.
+def metadataVersion = project.mod_metadata_version
+processResources {
+    inputs.property 'version', metadataVersion
+    filesMatching('fabric.mod.json') {
+        expand 'version': metadataVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+def archivesNameProvider = base.archivesName
+jar {
+    from('LICENSE') {
+        rename { "${it}_${archivesNameProvider.get()}" }
+    }
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = project.archives_base_name
+            from components.java
+        }
+    }
+    repositories {
+    }
+}
