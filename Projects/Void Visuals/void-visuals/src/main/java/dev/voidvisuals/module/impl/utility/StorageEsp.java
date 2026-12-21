@@ -174,44 +174,14 @@ public final class StorageEsp extends Module {
         boolean filled = FILLED.equals(style.get());
         VertexConsumer fill = d.xrayColor();
         for (Found f : found) {
-            drawFaces(d, fill, f.box, ColorUtil.fade(f.kind.color.resolved(), filled ? 0.38f : 0.09f));
+            d.boxFaces(fill, f.box, ColorUtil.fade(f.kind.color.resolved(), filled ? 0.38f : 0.09f));
         }
         if (filled) {
             return;
         }
         VertexConsumer lines = d.xrayLines();
         for (Found f : found) {
-            drawEdges(d, lines, f.box, f.kind.color.resolved());
-        }
-    }
-
-    private static void drawFaces(WorldDraw d, VertexConsumer v, Box b, int c) {
-        quad(d, v, c, b.minX, b.minY, b.minZ, b.minX, b.maxY, b.minZ, b.minX, b.maxY, b.maxZ, b.minX, b.minY, b.maxZ);
-        quad(d, v, c, b.maxX, b.minY, b.minZ, b.maxX, b.minY, b.maxZ, b.maxX, b.maxY, b.maxZ, b.maxX, b.maxY, b.minZ);
-        quad(d, v, c, b.minX, b.minY, b.minZ, b.minX, b.minY, b.maxZ, b.maxX, b.minY, b.maxZ, b.maxX, b.minY, b.minZ);
-        quad(d, v, c, b.minX, b.maxY, b.minZ, b.maxX, b.maxY, b.minZ, b.maxX, b.maxY, b.maxZ, b.minX, b.maxY, b.maxZ);
-        quad(d, v, c, b.minX, b.minY, b.minZ, b.maxX, b.minY, b.minZ, b.maxX, b.maxY, b.minZ, b.minX, b.maxY, b.minZ);
-        quad(d, v, c, b.minX, b.minY, b.maxZ, b.minX, b.maxY, b.maxZ, b.maxX, b.maxY, b.maxZ, b.maxX, b.minY, b.maxZ);
-    }
-
-    private static void quad(WorldDraw d, VertexConsumer v, int c, double x0, double y0, double z0, double x1, double y1, double z1,
-                             double x2, double y2, double z2, double x3, double y3, double z3) {
-        d.vertex(v, x0, y0, z0, c);
-        d.vertex(v, x1, y1, z1, c);
-        d.vertex(v, x2, y2, z2, c);
-        d.vertex(v, x3, y3, z3, c);
-    }
-
-    /** The twelve edges: four along each axis. */
-    private static void drawEdges(WorldDraw d, VertexConsumer v, Box b, int c) {
-        for (int i = 0; i < 4; i++) {
-            double x = (i & 1) == 0 ? b.minX : b.maxX;
-            double y = (i & 1) == 0 ? b.minY : b.maxY;
-            double y2 = (i & 2) == 0 ? b.minY : b.maxY;
-            double z = (i & 2) == 0 ? b.minZ : b.maxZ;
-            d.line(v, b.minX, y, z, b.maxX, y, z, c, LINE_WIDTH);
-            d.line(v, x, b.minY, z, x, b.maxY, z, c, LINE_WIDTH);
-            d.line(v, x, y2, b.minZ, x, y2, b.maxZ, c, LINE_WIDTH);
+            d.boxEdges(lines, f.box, f.kind.color.resolved(), LINE_WIDTH);
         }
     }
 }

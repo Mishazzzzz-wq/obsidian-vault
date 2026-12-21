@@ -15,7 +15,7 @@ import org.joml.Matrix4f;
  * Immediate-mode helpers for world-space effects. Every method takes absolute world coordinates and
  * writes camera-relative vertices into the frame's vertex consumers, which vanilla flushes at the end
  * of the main pass. Layers are depth-tested, so effects are hidden behind blocks, except the two
- * {@code xray} layers that only the X-ray style Utility modules use.
+ * {@code xray} layers that only the X-ray style modules use.
  * Helpers reuse fields instead of allocating.
  */
 public final class WorldDraw {
@@ -70,12 +70,12 @@ public final class WorldDraw {
         return consumers.getBuffer(VVLayers.GLOW);
     }
 
-    /** Flat-color quads drawn over terrain (X-ray style Utility modules only). */
+    /** Flat-color quads drawn over terrain (X-ray style modules only). */
     public VertexConsumer xrayColor() {
         return consumers.getBuffer(VVLayers.XRAY_COLOR);
     }
 
-    /** Lines drawn over terrain (X-ray style Utility modules only). */
+    /** Lines drawn over terrain (X-ray style modules only). */
     public VertexConsumer xrayLines() {
         return consumers.getBuffer(VVLayers.XRAY_LINES);
     }
@@ -88,6 +88,29 @@ public final class WorldDraw {
     /** One vertex of a flat-color quad. */
     public void vertex(VertexConsumer vc, double x, double y, double z, int color) {
         vc.vertex(IDENTITY, (float) (x - camX), (float) (y - camY), (float) (z - camZ)).color(color);
+    }
+
+    /** The six faces of a box. */
+    public void boxFaces(VertexConsumer vc, Box b, int c) {
+        quad(vc, b.minX, b.minY, b.minZ, b.minX, b.maxY, b.minZ, b.minX, b.maxY, b.maxZ, b.minX, b.minY, b.maxZ, c, c, c, c);
+        quad(vc, b.maxX, b.minY, b.minZ, b.maxX, b.minY, b.maxZ, b.maxX, b.maxY, b.maxZ, b.maxX, b.maxY, b.minZ, c, c, c, c);
+        quad(vc, b.minX, b.minY, b.minZ, b.minX, b.minY, b.maxZ, b.maxX, b.minY, b.maxZ, b.maxX, b.minY, b.minZ, c, c, c, c);
+        quad(vc, b.minX, b.maxY, b.minZ, b.maxX, b.maxY, b.minZ, b.maxX, b.maxY, b.maxZ, b.minX, b.maxY, b.maxZ, c, c, c, c);
+        quad(vc, b.minX, b.minY, b.minZ, b.maxX, b.minY, b.minZ, b.maxX, b.maxY, b.minZ, b.minX, b.maxY, b.minZ, c, c, c, c);
+        quad(vc, b.minX, b.minY, b.maxZ, b.minX, b.maxY, b.maxZ, b.maxX, b.maxY, b.maxZ, b.maxX, b.minY, b.maxZ, c, c, c, c);
+    }
+
+    /** The twelve edges of a box: four along each axis. */
+    public void boxEdges(VertexConsumer vc, Box b, int color, float width) {
+        for (int i = 0; i < 4; i++) {
+            double x = (i & 1) == 0 ? b.minX : b.maxX;
+            double y = (i & 1) == 0 ? b.minY : b.maxY;
+            double y2 = (i & 2) == 0 ? b.minY : b.maxY;
+            double z = (i & 2) == 0 ? b.minZ : b.maxZ;
+            line(vc, b.minX, y, z, b.maxX, y, z, color, width);
+            line(vc, x, b.minY, z, x, b.maxY, z, color, width);
+            line(vc, x, y2, b.minZ, x, y2, b.maxZ, color, width);
+        }
     }
 
     /** A flat-color quad from four world-space corners. */

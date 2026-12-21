@@ -59,5 +59,9 @@ public abstract class LivingEntityRendererMixin {
                     : entity == MinecraftClient.getInstance().player ? Chams.KIND_SELF : Chams.KIND_OTHER;
         }
         ((ChamsKindHolder) state).vv$setChamsKind(kind);
+        // Player ESP: vanilla used the team color for the outline that PlayerEspMixin turned on.
+        if (Modules.PLAYER_ESP.outlines(entity)) {
+            state.outlineColor = Modules.PLAYER_ESP.outlineColor(entity);
+        }
     }
 }

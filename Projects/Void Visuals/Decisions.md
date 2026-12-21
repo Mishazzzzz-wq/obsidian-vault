@@ -72,3 +72,8 @@ tags: [voidvisuals, decisions]
 - **Signs were checked against the game's data.** Kelp generates at age 20–23, so 25 means it grew. Blocks found in structure files (hoppers, repeaters, brewing stands...) are left out. Player blocks aren't counted in the End, because end cities have ender chests and shulker boxes.
 - **Counts per section, 4 chunks per tick on the main thread.** The palette check skips almost every section, so it needs no worker thread.
 - **Vines, amethyst and sculk were added on request, with limits measured on 2,711 untouched chunks** (seed 12345): the longest natural vines were under 20 blocks, no geode had 10 crystals that were nearly all full clusters, and all sculk was within one chunk of deep dark. Min Score became Sensitivity plus an amount per sign.
+
+## 2026-12-21 — Player ESP #visuals
+- **A fifth fair-play exception, on the user's request.** Off by default, separate from Chams, which stays depth-tested.
+- **Meteor's ESP was the reference for features, not code** (it is GPL): styles, line or fill shape, fill opacity, fade distance and distance colors.
+- **The outline is vanilla's glowing effect,** turned on through `MinecraftClient.hasOutline`, which is also where other mods look before skipping hidden entities. Invisible players are left out on purpose.

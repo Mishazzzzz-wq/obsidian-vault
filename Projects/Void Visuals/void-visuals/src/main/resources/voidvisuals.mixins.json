@@ -28,6 +28,7 @@
     "PlayerEntityModelMixin",
     "PlayerEntityRendererMixin",
     "PlayerEntityRendererNameMixin",
+    "PlayerEspMixin",
     "PlayerListEntryMixin",
     "PlayerListHudMixin",
     "TntMinecartEntityMixin",

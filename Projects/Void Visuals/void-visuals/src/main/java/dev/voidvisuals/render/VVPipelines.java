@@ -16,7 +16,7 @@ import net.minecraft.util.Identifier;
  * not mid-game). {@link #init()} only forces this class to load early.
  *
  * <p>World pipelines use the default LEQUAL depth test, so effects are hidden behind blocks. The one
- * exception is the two {@code XRAY_*} pipelines, used only by the X-ray style Utility modules (off by
+ * exception is the two {@code XRAY_*} pipelines, used only by the X-ray style modules (off by
  * default), which draw their highlights through terrain.
  */
 public final class VVPipelines {

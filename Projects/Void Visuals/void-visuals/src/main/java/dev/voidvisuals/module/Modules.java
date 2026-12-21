@@ -41,6 +41,7 @@ public final class Modules {
     public static final GlassHands GLASS_HANDS = new GlassHands();
     public static final ItemView ITEM_VIEW = new ItemView();
     public static final Chams CHAMS = new Chams();
+    public static final dev.voidvisuals.module.impl.visuals.PlayerEsp PLAYER_ESP = new dev.voidvisuals.module.impl.visuals.PlayerEsp();
     public static final Cosmetics COSMETICS = new Cosmetics();
     public static final WorldCubes WORLD_CUBES = new WorldCubes();
     public static final Vibrant VIBRANT = new Vibrant();
@@ -75,7 +76,7 @@ public final class Modules {
     /** Every module in menu order. */
     public static List<Module> all() {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
-                GLASS_HANDS, ITEM_VIEW, CHAMS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
+                GLASS_HANDS, ITEM_VIEW, CHAMS, PLAYER_ESP, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
                 PVP_PRESET, CROSSHAIR, DAMAGE_TINT, FREECAM, GEODE_FINDER, STORAGE_ESP, SUS_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
     }
