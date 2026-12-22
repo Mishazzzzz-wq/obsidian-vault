@@ -160,6 +160,7 @@ client.interactionManager.stopUsingItem(self); // a drawn bow fires here
 - Draw in the `WorldRender` event through `WorldDraw`: `xrayLines()` and `xrayColor()` ignore depth. Draw fills before lines.
 - Merge touching blocks into one shape (`scan/BlockMesh.java`): far fewer lines, and it looks better.
 - Set a cap (40,000 blocks, nearest first) so choosing "stone" doesn't freeze the game.
+- For text and items, use the HUD instead: `FrameState.VIEW_PROJ` turns a camera-relative position into a screen position (skip it when `w` isn't positive).
 - Entity outlines miss players in chunk sections the game has never drawn. `PlayerEspWorldMixin` fixes that.
 
 ## Route finding and digging
@@ -231,7 +232,7 @@ Tips:
 | Auto Reconnect | `module/impl/utility/AutoReconnect.java` |
 | Storage ESP, Block ESP, Geode Finder | `module/impl/utility/`, `scan/`, `geode/` |
 | Sus Chunk Finder | `module/impl/utility/` |
-| Player ESP, Tracers | `module/impl/visuals/PlayerEsp.java`, `Tracers.java` |
+| Player ESP, Tracers, Nametags | `module/impl/visuals/PlayerEsp.java`, `Tracers.java`, `Nametags.java` |
 | Shieldbreaker, Auto Stun Slam, Auto Totem | `module/impl/pvp/` |
 | Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java`, `AuraWater.java`, `AuraWebs.java`, `AuraPlace.java`, `AuraBag.java` |
 | Auto Miner | `module/impl/utility/AutoMiner.java`, `mine/` |

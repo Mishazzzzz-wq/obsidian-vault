@@ -5,7 +5,8 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
-## 2026-12-22 — Tracers, Auto Totem #v3 #visuals #pvp
+## 2026-12-22 — Nametags, Tracers, Auto Totem #v3 #visuals #pvp
+- **Nametags** (Visuals, off by default): name tags with health, distance, ping, gamemode, gear and enchantments, also for mobs and items. Code: `module/impl/visuals/Nametags.java`, `mixin/PlayerEntityRendererNameMixin.java`.
 - **Tracers** (Visuals, off by default): lines to players, mobs and items through walls. Code: `module/impl/visuals/Tracers.java`; the line itself is `WorldDraw.tracer`, shared with Block ESP.
 - **Auto Totem** (PvP, off by default): keeps a totem in the offhand, always or at low health, and puts the old item back. Code: `module/impl/pvp/AutoTotem.java`.
 

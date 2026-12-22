@@ -1,5 +1,7 @@
 package dev.voidvisuals.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.nameswitch.Nameswitch;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
@@ -19,11 +21,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerEntityRendererNameMixin {
+    /** Nametags draws its own tag for these players. */
+    @ModifyReturnValue(method = "hasLabel(Lnet/minecraft/entity/PlayerLikeEntity;D)Z", at = @At("RETURN"))
+    private boolean vv$ownNametag(boolean original, PlayerLikeEntity entity, double squaredDistance) {
+        return original && !Modules.NAMETAGS.shows(entity);
+    }
+
     @Inject(method = "updateRenderState(Lnet/minecraft/entity/PlayerLikeEntity;Lnet/minecraft/client/render/entity/state/PlayerEntityRenderState;F)V",
             at = @At("TAIL"))
     private void vv$nameswitchTag(PlayerLikeEntity entity, PlayerEntityRenderState state, float tickDelta, CallbackInfo ci) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (entity != client.player || client.options.getPerspective().isFirstPerson() || client.options.hudHidden) {
+        if (entity != client.player || client.options.getPerspective().isFirstPerson() || client.options.hudHidden
+                || Modules.NAMETAGS.shows(entity)) {
             return;
         }
         String name = Nameswitch.get().nameOverride();

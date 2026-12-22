@@ -89,8 +89,9 @@ tags: [voidvisuals, decisions]
 - **Nothing hides it.** The request was for an undetectable version; evading anti-cheats and staff checks is left out on purpose.
 - **The switch happens inside the attack,** so the game's own code sends the slot change right before the hit.
 
-## 2026-12-22 — Tracers, Auto Totem #visuals #pvp
-- **Off by default and listed with the fair-play exceptions.** Tracers follow Meteor Client's feature, with no code from it (GPL).
+## 2026-12-22 — Nametags, Tracers, Auto Totem #visuals #pvp
+- **Nametags are drawn on the HUD** at each player's screen position, so text and item icons stay sharp and show through walls. The vanilla tag is hidden for whoever gets one.
+- **Off by default and listed with the fair-play exceptions.** Tracers and Nametags follow Meteor Client's features, with no code from it (GPL).
 - **Auto Totem isn't hidden.** An undetectable version was requested and left out, like Shieldbreaker's; it shows a warning instead.
 - **A used totem is noticed by the pop itself** while a chest is open, because the server doesn't update the offhand then.
 

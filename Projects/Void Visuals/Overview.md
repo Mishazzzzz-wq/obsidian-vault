@@ -6,7 +6,7 @@ tags: [voidvisuals, overview]
 #voidvisuals
 
 A client-side, purely cosmetic Fabric mod for **Minecraft 1.21.11** (Java 21, Fabric Loader 0.20.1+, Fabric API).
-It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. v3 adds twelve opt-in exceptions, Shieldbreaker and Auto Stun Slam (automate part of a fight), Attack Aura (fights for you), Auto Miner (mines for you), Auto Totem (handles totems for you), Player ESP, Tracers, Block ESP, Freecam (passes through blocks), Geode Finder, Storage ESP and Sus Chunk Finder (off by default, may be bannable; see [[Decisions]]).
+It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. v3 adds thirteen opt-in exceptions, Shieldbreaker and Auto Stun Slam (automate part of a fight), Attack Aura (fights for you), Auto Miner (mines for you), Auto Totem (handles totems for you), Player ESP, Tracers, Nametags, Block ESP, Freecam (passes through blocks), Geode Finder, Storage ESP and Sus Chunk Finder (off by default, may be bannable; see [[Decisions]]).
 
 Current version: **v3** (`files/void-visuals-v3.jar`).
 

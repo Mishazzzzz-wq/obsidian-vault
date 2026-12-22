@@ -57,6 +57,11 @@ public final class KeyHandler {
                 tracers.toggle();
                 return true;
             }
+            dev.voidvisuals.module.impl.visuals.Nametags tags = dev.voidvisuals.module.Modules.NAMETAGS;
+            if (tags.toggleKey.isBound() && key == tags.toggleKey.get()) {
+                tags.toggle();
+                return true;
+            }
             dev.voidvisuals.module.impl.pvp.AutoTotem totem = dev.voidvisuals.module.Modules.AUTO_TOTEM;
             if (totem.toggleKey.isBound() && key == totem.toggleKey.get()) {
                 totem.toggle();

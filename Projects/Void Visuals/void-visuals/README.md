@@ -10,7 +10,7 @@ Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Void Visuals gives an unfair advantage. Twelve modules are the
+Out of the box, nothing in Void Visuals gives an unfair advantage. Thirteen modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
@@ -19,6 +19,7 @@ exception, and all are **off by default**:
 - **Storage ESP** highlights containers through terrain, which is X-ray too.
 - **Player ESP** shows other players through walls.
 - **Tracers** draws lines to players, mobs and items through walls.
+- **Nametags** shows name tags with health and gear through walls.
 - **Sus Chunk Finder** marks chunks where players probably built, using blocks you can't see.
 - **Shieldbreaker** switches to your axe when you hit a blocking player, which automates part of a fight.
 - **Auto Stun Slam** adds a mace hit after breaking a shield, which automates part of a fight too.
@@ -27,7 +28,7 @@ exception, and all are **off by default**:
 - **Auto Miner** finds blocks through terrain, which is X-ray, and mines them for you.
 
 Many servers treat seeing through walls and combat automation as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those twelve off.
+before you turn any of them on. Everything below describes the mod with those thirteen off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -124,6 +125,10 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 - **Visuals → Tracers** (off by default): lines from the middle of your screen to players, also through walls and behind you.
   - Players, Hostile Mobs, Other Mobs and Items each have a switch and a color, or Distance Colors goes from red (close) to green (far).
   - Line To picks the head, body or feet; Stem adds a line along their height. Width, Range and a Toggle Key. Invisible players stay hidden.
+- **Visuals → Nametags** (off by default): bigger name tags that replace the vanilla ones, also through walls.
+  - Health, Distance, Ping, Gamemode, Gear (armor and held items with durability) and Enchantments each have a switch.
+  - Through Walls off shows them only for players you can see. Own Tag, Mobs and Items add more tags.
+  - Name Color (team colors stay), Scale, Background, Range and a Toggle Key. Invisible players stay hidden.
 - **PvP → Auto Totem** (off by default): moves a totem from your inventory to your offhand, also while a chest is open.
   Most servers ban this, nothing hides it, and a warning shows each time it turns on.
   - **When**: Always, or Low Health, which takes one at the chosen health or before a fall that would leave you there.
@@ -298,11 +303,12 @@ the game, and it retries in the background.
 | 9 | Chams | Depth-tested fill and outline on players (Others, Self, Hands), in Theme, Custom or Rainbow colors. |
 | 10 | Player ESP | Shows players through walls as an outline, 3D box or 2D rectangle, in any color. Off by default. |
 | 11 | Tracers | Lines to players, mobs and items, also through walls. Off by default. |
-| 12 | Cosmetics | Your wardrobe, characters and emotes. Only you see them, unless Sync is on (see [Cosmetics sync](#cosmetics-sync)). |
-| 13 | World Cubes | Floating glowing cubes and fireflies. |
-| 14 | Vibrant | Saturation, contrast, brightness, bloom and RGB balance, optionally leaving the HUD and menus untouched. Turns Pale off. |
-| 15 | Pale | Washed-out look: desaturation, white lift, whiter fog, cool, neutral or warm tint, and vignette. Turns Vibrant off. |
-| 16 | Shockwave | Expanding Ring, Disk, Sphere or Double Ring waves on hits, kills, landings, totem pops, crystal and TNT-cart explosions, or a key. Gradient, Theme or Rainbow colors, plus radius, speed, thickness, fade curve, glow, follow ground, a screen-space distortion ripple, camera shake and footstep ripples. |
+| 12 | Nametags | Name tags with health, distance and gear, also through walls. Off by default. |
+| 13 | Cosmetics | Your wardrobe, characters and emotes. Only you see them, unless Sync is on (see [Cosmetics sync](#cosmetics-sync)). |
+| 14 | World Cubes | Floating glowing cubes and fireflies. |
+| 15 | Vibrant | Saturation, contrast, brightness, bloom and RGB balance, optionally leaving the HUD and menus untouched. Turns Pale off. |
+| 16 | Pale | Washed-out look: desaturation, white lift, whiter fog, cool, neutral or warm tint, and vignette. Turns Vibrant off. |
+| 17 | Shockwave | Expanding Ring, Disk, Sphere or Double Ring waves on hits, kills, landings, totem pops, crystal and TNT-cart explosions, or a key. Gradient, Theme or Rainbow colors, plus radius, speed, thickness, fade curve, glow, follow ground, a screen-space distortion ripple, camera shake and footstep ripples. |
 
 ### PvP
 
@@ -310,37 +316,37 @@ All PvP modules are off by default.
 
 | # | Module | What it does |
 |---|---|---|
-| 17 | Low Fire | Lowers and fades the first-person fire overlay. |
-| 18 | Low Shield | Lowers the first-person shield and moves off-hand items. |
-| 19 | Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
-| 20 | Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
-| 21 | Hit Effects | Ripple, splash, crit stars, afterglow and a kill beam where you hit. |
-| 22 | No Hurt Cam | Removes the screen shake when you take damage. |
-| 23 | Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
-| 24 | Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
-| 25 | Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
-| 26 | PvP Preset | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
-| 27 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
-| 28 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
-| 29 | Auto Totem | Puts totems in your offhand, always or at low health. Off by default. Most servers ban this. |
-| 30 | Shieldbreaker | When you hit a blocking player, hits with an axe from your hotbar and switches back. Off by default. This automates part of a fight. |
-| 31 | Auto Stun Slam | When you hit a blocking player while falling, breaks the shield with an axe and follows with a mace. Off by default. This automates part of a fight. |
-| 32 | Attack Aura | Fights the nearest visible player for you: Sword, Axe, Mace, SMP, Diamond SMP or UHC. Off by default. Almost every server bans this. |
+| 18 | Low Fire | Lowers and fades the first-person fire overlay. |
+| 19 | Low Shield | Lowers the first-person shield and moves off-hand items. |
+| 20 | Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
+| 21 | Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
+| 22 | Hit Effects | Ripple, splash, crit stars, afterglow and a kill beam where you hit. |
+| 23 | No Hurt Cam | Removes the screen shake when you take damage. |
+| 24 | Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
+| 25 | Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
+| 26 | Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
+| 27 | PvP Preset | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
+| 28 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
+| 29 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
+| 30 | Auto Totem | Puts totems in your offhand, always or at low health. Off by default. Most servers ban this. |
+| 31 | Shieldbreaker | When you hit a blocking player, hits with an axe from your hotbar and switches back. Off by default. This automates part of a fight. |
+| 32 | Auto Stun Slam | When you hit a blocking player while falling, breaks the shield with an axe and follows with a mace. Off by default. This automates part of a fight. |
+| 33 | Attack Aura | Fights the nearest visible player for you: Sword, Axe, Mace, SMP, Diamond SMP or UHC. Off by default. Almost every server bans this. |
 
 ### Utility
 
 | # | Module | What it does |
 |---|---|---|
-| 33 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
-| 34 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
-| 35 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
-| 36 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
-| 37 | Auto Miner | Digs to blocks you pick, mines them and fights off mobs. Off by default. This is X-ray and plays for you. |
-| 38 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
-| 39 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
-| 40 | Staff Alert | Warns when likely staff come near. |
-| 41 | Spotify | HUD card with the song playing on your Spotify. |
-| 42 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+| 34 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
+| 35 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
+| 36 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
+| 37 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
+| 38 | Auto Miner | Digs to blocks you pick, mines them and fights off mobs. Off by default. This is X-ray and plays for you. |
+| 39 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
+| 40 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
+| 41 | Staff Alert | Warns when likely staff come near. |
+| 42 | Spotify | HUD card with the song playing on your Spotify. |
+| 43 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
 
 ## Performance
 
