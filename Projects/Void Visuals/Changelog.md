@@ -5,6 +5,10 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Preview zoom fix #dune #cosmetics
+- **Fixed: zooming the wardrobe preview moved the player and their cosmetics off the floor.** The feet now stay on the floor line when you zoom out. Zoomed in past the panel's height, the head and hat stay in view and the feet leave at the bottom. Applies to every page with the preview. Code: `ui/widget/PlayerPreview.java`.
+- Dev only: `-PdevZooms=0.6,1,1.8` steps the preview through those zoom levels, 3 seconds each.
+
 ## 2026-12-22 — PvP Overlay #dune #pvp
 - **PvP Overlay** puts eleven modules into one: Low Fire, Low Shield, Clear View, Hit Color, Hit Effects, No Hurt Cam, Totem Pop Visuals, Cart Visuals, Crystal Visuals, Custom Crosshair and Damage Tint. One switch for all, and each part keeps its own switch and settings. Code: `module/impl/pvp/PvpOverlay.java`, parts in `module/Module.java`.
 - **Old saves, saved configs and share codes carry over** (`config/ConfigManager.java`): the parts you had on stay on. With none on, turning the overlay on starts the nine parts PvP Preset used to turn on.

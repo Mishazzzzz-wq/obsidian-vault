@@ -28,6 +28,11 @@ import org.joml.Vector3f;
  */
 public final class PlayerPreview extends Widget {
     private static final float TILT = 0.12f;
+    /** Blocks kept free above the feet: the player plus a tall hat or halo. */
+    private static final float HEADROOM = 2.3f;
+    private static final String DEV_ZOOMS = System.getProperty("voidvisuals.devPreviewZooms");
+    private long devZoomStart;
+    private int devZoomStep = -1;
     private final GuiMesh mesh = new GuiMesh();
     private float yaw = (float) Math.toRadians(-25);
     private float yawVelocity;
@@ -62,17 +67,23 @@ public final class PlayerPreview extends Widget {
                 yaw += dt * 0.5f;
             }
         }
+        if (DEV_ZOOMS != null) {
+            devZoom();
+        }
         int accent = Theme.accent();
         Shapes.rect(ctx, x, y, width, height, Theme.TILE_RADIUS, Theme.CARD);
         Shapes.gradientV(ctx, x, y + height * 0.55f, width, height * 0.45f, Theme.TILE_RADIUS,
                 ColorUtil.withAlpha(accent, 0), ColorUtil.withAlpha(accent, 0x26));
         Shapes.outline(ctx, x, y, width, height, Theme.TILE_RADIUS, 1f, 0x0DFFFFFF);
         float floorY = y + height - 22f;
-        Shapes.shadow(ctx, x + width * 0.5f - 26f * zoom, floorY - 3f, 52f * zoom, 6f, 3f, 6f, 0x70000000);
-
-        float scale = Math.min(width * 0.55f, (height - 44f) / 2.3f) * zoom;
+        float scale = Math.min(width * 0.55f, (height - 44f) / HEADROOM) * zoom;
         float feetX = x + width * 0.5f;
-        float feetY = floorY;
+        // The feet stand on the floor line. Zoomed in past the panel's height, the head stays in view
+        // and the feet leave at the bottom instead.
+        float feetY = Math.max(floorY, y + 8f + HEADROOM * scale);
+        if (feetY < y + height - 3f) {
+            Shapes.shadow(ctx, feetX - 26f * zoom, feetY - 3f, 52f * zoom, 6f, 3f, 6f, 0x70000000);
+        }
 
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
@@ -103,6 +114,21 @@ public final class PlayerPreview extends Widget {
                 ColorUtil.fade(Theme.SUBTEXT, 0.8f));
     }
 
+    /** Dev-only: with -Dvoidvisuals.devPreviewZooms=0.6,1,1.8 the zoom steps through the list, 3 s each. */
+    private void devZoom() {
+        String[] zooms = DEV_ZOOMS.split(",");
+        if (devZoomStart == 0L) {
+            devZoomStart = UiClock.nowMs();
+        }
+        int step = (int) Math.min(zooms.length - 1, (UiClock.nowMs() - devZoomStart) / 3000L);
+        float next = Float.parseFloat(zooms[step].trim());
+        if (step != devZoomStep) {
+            devZoomStep = step;
+            dev.voidvisuals.VoidVisuals.LOGGER.info("VVZOOM {}", next);
+        }
+        zoom = next;
+    }
+
     private void drawPlayer(DrawContext ctx, ClientPlayerEntity player, float feetX, float feetY, float scale) {
         MinecraftClient client = MinecraftClient.getInstance();
         EntityRenderer<? super ClientPlayerEntity, ?> renderer = client.getEntityRenderDispatcher().getRenderer(player);
@@ -113,7 +139,6 @@ public final class PlayerPreview extends Widget {
         }
         state.shadowPieces.clear();
         state.outlineColor = 0;
-        float height = 1.8f;
         if (state instanceof LivingEntityRenderState living) {
             living.bodyYaw = 180f + (float) Math.toDegrees(yaw);
             living.relativeHeadYaw = 0f;
@@ -121,7 +146,6 @@ public final class PlayerPreview extends Widget {
             living.width /= living.baseScale;
             living.height /= living.baseScale;
             living.baseScale = 1f;
-            height = living.height;
         }
         // The GUI entity renderer works in screen pixels, so map our panel-local box to the screen.
         Matrix3x2f pose = new Matrix3x2f(ctx.getMatrices());
@@ -132,11 +156,10 @@ public final class PlayerPreview extends Widget {
         pose.transformPosition(x + width, y + this.height, tmp);
         int x2 = Math.round(tmp.x);
         int y2 = Math.round(tmp.y);
-        // Center of the box in local units; the renderer centers the entity's mid-height there.
+        // The renderer's origin is the center of the box and +Y points down, in blocks. The entity's own
+        // origin is its feet, so move that to the floor line; this keeps the feet there at every zoom.
         float boxMidY = y + this.height * 0.5f;
-        float entityMidY = feetY - height * 0.5f * scale;
-        float offset = (boxMidY - entityMidY) / scale;
-        Vector3f translation = new Vector3f(0f, height * 0.5f + offset, 0f);
+        Vector3f translation = new Vector3f(0f, (feetY - boxMidY) / scale, 0f);
         Quaternionf rotation = new Quaternionf().rotateZ((float) Math.PI).rotateX(-TILT);
         ctx.addEntity(state, scale * s, translation, rotation, null, x1, y1, x2, y2);
     }
