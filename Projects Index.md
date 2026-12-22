@@ -1,4 +1,4 @@
 # Projects Index
 
-- [[Void Visuals]]: Fabric visuals mod for Minecraft 1.21.11 (v1.0.0, built 2026-12-13)
+- [[Overview|Dune Client]]: Fabric client mod for Minecraft 1.21.11 (v1, 2026-12-22; formerly [[Void Visuals]])
   - [[Utility Mod Coding Guide]]: how the utility and PvP modules are coded, tested and kept safe

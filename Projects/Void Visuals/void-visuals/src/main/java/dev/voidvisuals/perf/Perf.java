@@ -99,12 +99,12 @@ public final class Perf {
         float h = 30f + rows * 11f;
         float x = 6f;
         float y = 6f;
-        Shapes.rect(ctx, x, y, w, h, 6f, 0xCC101014);
+        Shapes.rect(ctx, x, y, w, h, 6f, 0xCC14110B);
         float total = 0f;
         for (int i = 0; i < count; i++) {
             total += AVG_MS[i];
         }
-        TextDraw.draw(ctx, String.format(Locale.ROOT, "Void Visuals · %d fps · %.2f ms", mc.getCurrentFps(), frameMs),
+        TextDraw.draw(ctx, String.format(Locale.ROOT, "Dune Client · %d fps · %.2f ms", mc.getCurrentFps(), frameMs),
                 FontStyle.SMALL_MEDIUM, x + 6f, y + 12f, Theme.TEXT);
         TextDraw.draw(ctx, String.format(Locale.ROOT, "Mod total %.2f ms per frame", total), f, x + 6f, y + 23f, Theme.SUBTEXT);
         for (int r = 0; r < rows; r++) {

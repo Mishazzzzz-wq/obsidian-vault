@@ -13,7 +13,11 @@ import java.util.List;
 
 /** Global UI preferences shown on the Settings page. Persisted to config/voidvisuals/settings.json. */
 public final class UiSettings {
-    public static final int DEFAULT_ACCENT = 0xFF8B7CFF;
+    /** Dune sand. */
+    public static final int DEFAULT_ACCENT = 0xFFE8BE5A;
+    public static final int DEFAULT_ACCENT_END = 0xFFF6E0A4;
+    /** The default before the client was renamed to Dune Client. */
+    private static final int OLD_DEFAULT_ACCENT = 0xFF8B7CFF;
 
     public final ColorSetting accent = new ColorSetting("Accent Color",
             "Used by every \"Theme\" color mode", DEFAULT_ACCENT);
@@ -101,6 +105,7 @@ public final class UiSettings {
         }
         obj.addProperty("lastSection", lastSection);
         obj.addProperty("accentEnd", accentEnd);
+        obj.addProperty("duneTheme", true);
         com.google.gson.JsonArray sw = new com.google.gson.JsonArray();
         swatches.forEach(sw::add);
         obj.add("swatches", sw);
@@ -130,6 +135,10 @@ public final class UiSettings {
             if (obj.has(s.name())) {
                 s.fromJson(obj.get(s.name()));
             }
+        }
+        // Saved before the Dune theme: move the old default accent over, but keep a color the user picked.
+        if (!obj.has("duneTheme") && accent.get() == OLD_DEFAULT_ACCENT && accentEnd == 0) {
+            accent.set(DEFAULT_ACCENT);
         }
         apply();
     }

@@ -67,7 +67,7 @@ public final class KeybindButton extends Widget {
         float pulse = 0.55f + 0.45f * (float) Math.sin(UiClock.nowSeconds() * 6.0);
         int border = ColorUtil.lerp(Theme.CONTROL_BORDER, ColorUtil.withAlpha(Theme.accent(), (int) (0xC0 * pulse)), l);
         Shapes.outline(ctx, x, y, width, height, 7f, 1f, border);
-        int text = ColorUtil.lerp(0xFFD8D8DE, Theme.accent(), l);
+        int text = ColorUtil.lerp(0xFFE4DAC0, Theme.accent(), l);
         String s = TextDraw.ellipsize(label(), FONT, width - 10f);
         TextDraw.drawCentered(ctx, s, FONT, x + width * 0.5f, TextDraw.centerBaseline(FONT, y + height * 0.5f), text);
     }

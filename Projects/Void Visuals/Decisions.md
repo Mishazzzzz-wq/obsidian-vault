@@ -89,6 +89,11 @@ tags: [voidvisuals, decisions]
 - **Nothing hides it.** The request was for an undetectable version; evading anti-cheats and staff checks is left out on purpose.
 - **The switch happens inside the attack,** so the game's own code sends the slot change right before the hit.
 
+## 2026-12-22 — Dune Client v1, Prime Chunk Finder #dune #utility
+- **Only the visible name changed.** The mod id, config folder and packages stay `voidvisuals`; changing them would lose everyone's settings, saved configs and share codes. The vault folder keeps its name so links work.
+- **Prime Chunk Finder needs two different signs,** so a village field or a mansion's chest room isn't enough.
+- **Its amounts were measured on about 10,500 untouched chunks** (seeds 12345 and 777) with villages, mansions, strongholds, trial chambers, ancient cities, bastions, fortresses and more: none is marked at the defaults. Ancient cities and trial chambers needed their own rules, because they contain repeaters, hoppers and dispensers.
+
 ## 2026-12-22 — Nametags, Tracers, Auto Totem #visuals #pvp
 - **Nametags are drawn on the HUD** at each player's screen position, so text and item icons stay sharp and show through walls. The vanilla tag is hidden for whoever gets one.
 - **Off by default and listed with the fair-play exceptions.** Tracers and Nametags follow Meteor Client's features, with no code from it (GPL).

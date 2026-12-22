@@ -122,7 +122,7 @@ public final class SpotifyClient {
                 Map<String, String> q = query(exchange.getRequestURI().getRawQuery());
                 boolean ok = state.equals(q.get("state")) && q.containsKey("code");
                 String body = ok
-                        ? "<h2>Spotify linked to Void Visuals.</h2><p>You can close this tab and go back to Minecraft.</p>"
+                        ? "<h2>Spotify linked to Dune Client.</h2><p>You can close this tab and go back to Minecraft.</p>"
                         : "<h2>Linking failed.</h2><p>" + escape(q.getOrDefault("error", "unexpected response")) + "</p>";
                 byte[] bytes = ("<!DOCTYPE html><html><body style=\"font-family:sans-serif;background:#111;color:#eee;padding:40px\">"
                         + body + "</body></html>").getBytes(StandardCharsets.UTF_8);

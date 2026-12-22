@@ -21,13 +21,15 @@ import org.slf4j.LoggerFactory;
 
 /** Core singleton: owns the module registry, the event bus and config persistence. */
 public final class VoidVisuals {
+    /** The internal id. It stays "voidvisuals" so saved settings, share codes and the cosmetics server keep working. */
     public static final String MOD_ID = "voidvisuals";
+    /** The name players see. */
+    public static final String NAME = "Dune Client";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    /** Version shown in the menu, read from the mod metadata ("v3"). */
-    /** Release name shown in the UI ("v3"): the build metadata of the mod version "3.0.0+v3". */
+    /** Release name shown in the UI ("v1"): the build metadata of the mod version "1.0.0+v1". */
     public static final String VERSION = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(MOD_ID)
             .map(c -> c.getMetadata().getVersion().getFriendlyString())
-            .map(v -> v.indexOf('+') >= 0 ? v.substring(v.indexOf('+') + 1) : v).orElse("v3");
+            .map(v -> v.indexOf('+') >= 0 ? v.substring(v.indexOf('+') + 1) : v).orElse("v1");
 
     private static final EventBus EVENTS = new EventBus();
     private static ModuleManager modules;
@@ -103,7 +105,7 @@ public final class VoidVisuals {
             dev.voidvisuals.perf.Perf.frame();
             dev.voidvisuals.perf.Perf.render(context);
         });
-        LOGGER.info("Void Visuals initialized with {} modules", modules.all().size());
+        LOGGER.info(NAME + " initialized with {} modules", modules.all().size());
     }
 
     private static boolean devMenuOpened;

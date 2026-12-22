@@ -38,7 +38,7 @@ import java.util.function.Supplier;
  */
 public final class PostFx {
     private static final int UBO_SIZE = 64 * 2 + 16 * 8 + 16 * 4 + 16 * 4;
-    private static final Supplier<String> PASS_LABEL = () -> "Void Visuals post";
+    private static final Supplier<String> PASS_LABEL = () -> "Dune Client post";
     private static final float[] P = new float[32];
     private static final float[] RINGS = new float[16];
     private static final float[] RING_PARAMS = new float[16];
@@ -285,7 +285,7 @@ public final class PostFx {
 
     private static GpuBuffer skyUbo() {
         if (skyUbo == null) {
-            skyUbo = RenderSystem.getDevice().createBuffer(() -> "Void Visuals sky UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, UBO_SIZE);
+            skyUbo = RenderSystem.getDevice().createBuffer(() -> "Dune Client sky UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, UBO_SIZE);
         }
         return skyUbo;
     }
@@ -294,7 +294,7 @@ public final class PostFx {
     private static GpuBuffer nextUbo() {
         int i = uboCursor++ % UBOS.length;
         if (UBOS[i] == null) {
-            UBOS[i] = RenderSystem.getDevice().createBuffer(() -> "Void Visuals post UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, UBO_SIZE);
+            UBOS[i] = RenderSystem.getDevice().createBuffer(() -> "Dune Client post UBO", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_COPY_DST, UBO_SIZE);
         }
         return UBOS[i];
     }
@@ -354,7 +354,7 @@ public final class PostFx {
                 texture.close();
             }
             GpuDevice device = RenderSystem.getDevice();
-            texture = device.createTexture("Void Visuals " + label,
+            texture = device.createTexture("Dune Client " + label,
                     GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING | GpuTexture.USAGE_COPY_DST,
                     TextureFormat.RGBA8, w, h, 1, 1);
             view = device.createTextureView(texture);

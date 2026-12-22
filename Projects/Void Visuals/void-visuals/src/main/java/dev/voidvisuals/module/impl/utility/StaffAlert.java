@@ -532,7 +532,7 @@ public final class StaffAlert extends Module {
             default -> 14f;
         };
         Shapes.pushAlpha(a);
-        Shapes.rect(ctx, bx, by, bw, bh, bh * 0.5f, 0xEE141418);
+        Shapes.rect(ctx, bx, by, bw, bh, bh * 0.5f, 0xEE1A160E);
         Shapes.outline(ctx, bx, by, bw, bh, bh * 0.5f, 1f, ColorUtil.fade(c | 0xFF000000, 0.8f));
         float x = bx + 10f;
         float cy = by + bh * 0.5f;

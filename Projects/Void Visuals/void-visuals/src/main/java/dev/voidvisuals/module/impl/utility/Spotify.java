@@ -144,7 +144,7 @@ public final class Spotify extends Module {
         long now = System.currentTimeMillis();
         if (MOCK) {
             if (track == null) {
-                track = new Track("mock", "Midnight Circuit", "Void Visuals Demo", "Neon Nights", "mock:art",
+                track = new Track("mock", "Midnight Circuit", "Dune Client Demo", "Neon Nights", "mock:art",
                         83_000L, 214_000L, true, now);
             }
             ensureArt(track.artUrl());

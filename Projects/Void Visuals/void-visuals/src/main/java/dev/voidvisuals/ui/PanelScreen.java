@@ -1,5 +1,6 @@
 package dev.voidvisuals.ui;
 
+import dev.voidvisuals.config.UiSettings;
 import dev.voidvisuals.VoidVisuals;
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
@@ -48,6 +49,7 @@ public final class PanelScreen extends Screen {
     }
 
     public static final List<GradientTheme> THEMES = List.of(
+            new GradientTheme("Dune", UiSettings.DEFAULT_ACCENT, UiSettings.DEFAULT_ACCENT_END),
             new GradientTheme("White - Silver", 0xFFFFFFFF, 0xFFA0A0A0),
             new GradientTheme("Green - Mint", 0xFF88FFB7, 0xFF5AF9C8),
             new GradientTheme("Mint - Cyan", 0xFF5AF9C8, 0xFF5AD8FF),
@@ -101,7 +103,7 @@ public final class PanelScreen extends Screen {
     }
 
     public PanelScreen() {
-        super(Text.literal("Void Visuals " + VoidVisuals.VERSION));
+        super(Text.literal(VoidVisuals.NAME + " " + VoidVisuals.VERSION));
         panels.add(category("visuals", "Visuals", Category.VISUALS));
         panels.add(category("pvp", "PvP", Category.PVP));
         panels.add(category("utility", "Utility", Category.UTILITY));
@@ -203,7 +205,7 @@ public final class PanelScreen extends Screen {
         if (client.world == null) {
             renderPanoramaBackground(ctx, delta);
         }
-        ctx.fill(0, 0, width, height, ColorUtil.fade(0x66050507, open.get()));
+        ctx.fill(0, 0, width, height, ColorUtil.fade(0x66080602, open.get()));
     }
 
     @Override
@@ -270,7 +272,7 @@ public final class PanelScreen extends Screen {
         float y = 12f;
         float h = 20f;
         Shapes.shadow(ctx, x0, y, total, h, 7f, 8f, 0x55000000);
-        Shapes.rect(ctx, x0, y, total, h, 7f, 0xE60E0E12);
+        Shapes.rect(ctx, x0, y, total, h, 7f, 0xE614110B);
         Shapes.outline(ctx, x0, y, total, h, 7f, 0.75f, 0x14FFFFFF);
         for (int i = 0; i < TABS.length; i++) {
             float tx = tabX(i, w, x0 + 3f);
@@ -310,7 +312,7 @@ public final class PanelScreen extends Screen {
         float y = pos[1];
         float h = panelHeight(p, y);
         Shapes.shadow(ctx, x, y + 4f, PANEL_W, h, 9f, 14f, 0x70000000);
-        Shapes.rect(ctx, x, y, PANEL_W, h, 9f, 0xF20C0C10);
+        Shapes.rect(ctx, x, y, PANEL_W, h, 9f, 0xF2120F09);
         Shapes.outline(ctx, x, y, PANEL_W, h, 9f, 0.75f, 0x12FFFFFF);
         TextDraw.draw(ctx, p.title(), FontStyle.SMALL_MEDIUM, x + 9f, y + 14f, Theme.TEXT);
         String tag = p.id().equals("client") ? VoidVisuals.VERSION : String.valueOf(p.entries().size());
@@ -367,7 +369,7 @@ public final class PanelScreen extends Screen {
         float right = x + PANEL_W - 9f;
         float base = ry + 8.5f;
         String name = st.name();
-        int textCol = hover ? Theme.TEXT : 0xFFB8B8C0;
+        int textCol = hover ? Theme.TEXT : 0xFFC6BB9F;
         if (st instanceof BooleanSetting b) {
             TextDraw.draw(ctx, TextDraw.ellipsize(name, FontStyle.CAPTION, PANEL_W - 38f), FontStyle.CAPTION, lx, base, textCol);
             float bx = right - 8f;
@@ -395,7 +397,7 @@ public final class PanelScreen extends Screen {
             String v = listening == k ? "..." : dev.voidvisuals.ui.widget.KeybindButton.keyName(k.get());
             float kw = TextDraw.width(v, FontStyle.CAPTION) + 6f;
             TextDraw.draw(ctx, TextDraw.ellipsize(name, FontStyle.CAPTION, PANEL_W - 32f - kw), FontStyle.CAPTION, lx, base, textCol);
-            Shapes.rect(ctx, right - kw, ry + 2f, kw, 9f, 2.5f, listening == k ? acc : 0xFF2A2A31);
+            Shapes.rect(ctx, right - kw, ry + 2f, kw, 9f, 2.5f, listening == k ? acc : 0xFF353025);
             TextDraw.draw(ctx, v, FontStyle.CAPTION, right - kw + 3f, base - 0.5f, Theme.TEXT);
         } else if (st instanceof ColorSetting c) {
             TextDraw.draw(ctx, TextDraw.ellipsize(name, FontStyle.CAPTION, PANEL_W - 38f), FontStyle.CAPTION, lx, base, textCol);
@@ -422,7 +424,7 @@ public final class PanelScreen extends Screen {
         float w = b[2];
         float h = b[3];
         Shapes.shadow(ctx, x, y + 4f, w, h, 12f, 16f, 0x70000000);
-        Shapes.rect(ctx, x, y, w, h, 12f, 0xF20C0C10);
+        Shapes.rect(ctx, x, y, w, h, 12f, 0xF2120F09);
         Shapes.outline(ctx, x, y, w, h, 12f, 0.75f, 0x12FFFFFF);
         Shapes.gradientH(ctx, x + 10f, y + 10f, w - 20f, 18f, 6f, accent(), accentEnd());
         int onCol = ColorUtil.luminance(accent()) > 0.6f ? Theme.TEXT_DARK : Theme.TEXT;
@@ -444,7 +446,7 @@ public final class PanelScreen extends Screen {
             if (hover) {
                 Shapes.rect(ctx, cx, cy, cw, ch, 7f, 0x18FFFFFF);
             }
-            if ((current | 0xFF000000) == t.from() && VoidVisuals.config().ui().accentEnd == t.to()) {
+            if ((current | 0xFF000000) == t.from() && Theme.accentEnd() == t.to()) {
                 Shapes.outline(ctx, cx, cy, cw, ch, 7f, 1.2f, 0xEEFFFFFF);
                 TextDraw.drawRight(ctx, "Active", FontStyle.CAPTION, cx + cw - 8f, cy + 12f, Theme.TEXT);
             }

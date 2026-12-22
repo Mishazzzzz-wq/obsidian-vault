@@ -99,7 +99,7 @@ public abstract class Page {
                     ColorUtil.lerp(Theme.CONTROL, Theme.CONTROL_HOVER, h));
             Shapes.outline(ctx, left + PAD, by, bw, BACK_HEIGHT, Theme.PILL_RADIUS, 1f, Theme.CONTROL_BORDER);
             TextDraw.drawCentered(ctx, "Back", FontStyle.SMALL_MEDIUM, left + PAD + bw * 0.5f,
-                    TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, midY), ColorUtil.lerp(0xFFCFCFD6, Theme.TEXT, h));
+                    TextDraw.centerBaseline(FontStyle.SMALL_MEDIUM, midY), ColorUtil.lerp(0xFFDDD2B8, Theme.TEXT, h));
             titleX = left + PAD + bw + 10f;
         }
         Widget hw = headerWidget();

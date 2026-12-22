@@ -57,7 +57,7 @@ public final class Notifications {
             float w = TextDraw.width(TEXT[i], font) + 20f;
             float x = right - w + (1f - in) * 12f;
             Shapes.pushAlpha(a);
-            Shapes.rect(ctx, x, y, w, 18f, 9f, 0xE6141418);
+            Shapes.rect(ctx, x, y, w, 18f, 9f, 0xE61A160E);
             Shapes.outline(ctx, x, y, w, 18f, 9f, 1f, 0x1AFFFFFF);
             TextDraw.draw(ctx, TEXT[i], font, x + 10f, TextDraw.centerBaseline(font, y + 9f), Theme.TEXT);
             Shapes.popAlpha();

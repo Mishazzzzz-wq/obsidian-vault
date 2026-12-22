@@ -31,7 +31,7 @@ public final class ToggleSwitch extends Widget {
         knob.animateTo(getter.getAsBoolean() ? 1f : 0f);
         hover.animateTo(isMouseOver(mouseX, mouseY) ? 1f : 0f);
         float t = knob.get();
-        int off = ColorUtil.lerp(Theme.TRACK_OFF, 0xFF34343C, hover.get());
+        int off = ColorUtil.lerp(Theme.TRACK_OFF, 0xFF403929, hover.get());
         int track = ColorUtil.lerp(off, Theme.accent(), t);
         Shapes.rect(ctx, x, y, width, height, Theme.PILL_RADIUS, track);
         float r = height * 0.5f - 2f;

@@ -42,7 +42,7 @@ public final class ShareCodes {
         try {
             compressed = Base64.getDecoder().decode(trimmed);
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("Not a Void Visuals code");
+            throw new IllegalArgumentException("Not a Dune Client code");
         }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try (InputStream in = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
@@ -64,7 +64,7 @@ public final class ShareCodes {
             throw new IllegalArgumentException("Code is damaged");
         }
         if (!parsed.isJsonObject() || !parsed.getAsJsonObject().has("modules")) {
-            throw new IllegalArgumentException("Not a Void Visuals code");
+            throw new IllegalArgumentException("Not a Dune Client code");
         }
         return parsed.getAsJsonObject();
     }

@@ -1,6 +1,6 @@
-# Void Visuals cosmetics server
+# Dune Client cosmetics server
 
-A small backend you host yourself so Void Visuals players can see each other's cosmetics,
+A small backend you host yourself so Dune Client players can see each other's cosmetics,
 characters and emotes on **any** Minecraft server (vanilla, Paper, Hypixel-style networks,
 singleplayer LAN). The Minecraft server is never involved: the mod talks to this server
 directly over HTTP.

@@ -5,6 +5,12 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Dune Client v1, Prime Chunk Finder #dune #utility
+- **Renamed:** Void Visuals v3 is now **Dune Client v1**, with the jar `dune-client-v1.jar`. The mod id, config folder and code packages stay `voidvisuals`.
+- **Dune theme:** sand-yellow accent and warm dark panels. The old purple default switches over by itself; a color the user picked stays. "Dune" is the first gradient theme in the Panels menu.
+- **Prime Chunk Finder** (Utility, off by default): green marks on chunks that very likely hold a base or farm. Code: `module/impl/utility/PrimeChunkFinder.java`, shared part in `ChunkFinder.java`.
+- **Fixed:** Sus Chunk Finder could drop a sculk mark while flying away from it.
+
 ## 2026-12-22 — Nametags, Tracers, Auto Totem #v3 #visuals #pvp
 - **Nametags** (Visuals, off by default): name tags with health, distance, ping, gamemode, gear and enchantments, also for mobs and items. Code: `module/impl/visuals/Nametags.java`, `mixin/PlayerEntityRendererNameMixin.java`.
 - **Tracers** (Visuals, off by default): lines to players, mobs and items through walls. Code: `module/impl/visuals/Tracers.java`; the line itself is `WorldDraw.tracer`, shared with Block ESP.

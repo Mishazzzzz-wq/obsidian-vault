@@ -49,7 +49,7 @@ public final class EmoteWheelScreen extends Screen {
             hovered = (int) Math.floor(((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2) * emotes.length);
         }
         Shapes.shadow(ctx, cx - RADIUS - 30f, cy - RADIUS - 26f, (RADIUS + 30f) * 2f, (RADIUS + 30f) * 2f, RADIUS + 30f, 18f, 0x80000000);
-        Shapes.circle(ctx, cx, cy, RADIUS + 30f, 0xE60E0E11);
+        Shapes.circle(ctx, cx, cy, RADIUS + 30f, 0xE614110B);
         Shapes.ring(ctx, cx, cy, RADIUS + 30f, 1f, Theme.PANEL_BORDER);
         int accent = Theme.accent();
         for (int i = 0; i < emotes.length; i++) {

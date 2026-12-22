@@ -47,7 +47,7 @@ public final class HomePage extends Page {
 
     @Override
     public String title() {
-        return "Void Visuals " + VoidVisuals.VERSION;
+        return VoidVisuals.NAME + " " + VoidVisuals.VERSION;
     }
 
     @Override

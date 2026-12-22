@@ -22,7 +22,7 @@ public final class RenderMixinPlugin implements IMixinConfigPlugin {
         boolean sodium = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("sodium");
         boolean iris = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
         if (sodium || iris) {
-            LOG.info("Void Visuals: {}{}{} found; render hooks are optional and step aside where needed",
+            LOG.info("Dune Client: {}{}{} found; render hooks are optional and step aside where needed",
                     sodium ? "Sodium" : "", sodium && iris ? " and " : "", iris ? "Iris" : "");
         }
     }
@@ -56,7 +56,7 @@ public final class RenderMixinPlugin implements IMixinConfigPlugin {
         String prefix = "vv$";
         long landed = targetClass.methods.stream().filter(m -> m.name.contains(prefix)).count();
         if (landed == 0) {
-            LOG.warn("Void Visuals: {} did not hook into {}; that effect is off", mixinClassName, targetClassName);
+            LOG.warn("Dune Client: {} did not hook into {}; that effect is off", mixinClassName, targetClassName);
         }
     }
 }

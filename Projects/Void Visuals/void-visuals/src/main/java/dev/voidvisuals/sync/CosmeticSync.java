@@ -32,7 +32,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * Shares your look and emotes through a Void Visuals cosmetics server (see {@code server/README.md})
+ * Shares your look and emotes through a Dune Client cosmetics server (see {@code server/README.md})
  * and fetches other players' looks, so mod users see each other's cosmetics on any Minecraft server.
  *
  * <p>Everything runs off the render thread: the client tick only decides what to ask for (once a

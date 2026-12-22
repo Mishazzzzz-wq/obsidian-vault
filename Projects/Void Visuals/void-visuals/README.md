@@ -1,16 +1,19 @@
-# Void Visuals v3
+# Dune Client v1
+
+Formerly Void Visuals. The mod id and config folder are still `voidvisuals`, so settings, saved configs and
+share codes carry over. Remove the old `void-visuals` jar when you install this one.
 
 A client-side visuals mod for Minecraft **1.21.11** (Fabric). It adds a custom sky, fog, color grading,
 world effects and PvP readability tweaks, plus cosmetics, playable characters, emotes and a skin
 switcher, all in one text-only settings menu with shareable configs.
 
 It works on vanilla servers and sends no packets a vanilla client wouldn't send. Cosmetics are drawn
-only on your screen unless you turn on **Cosmetics → Sync**, which shares your choices with other Void
-Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
+only on your screen unless you turn on **Cosmetics → Sync**, which shares your choices with other Dune
+Client users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Void Visuals gives an unfair advantage. Thirteen modules are the
+Out of the box, nothing in Dune Client gives an unfair advantage. Fourteen modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
@@ -21,6 +24,7 @@ exception, and all are **off by default**:
 - **Tracers** draws lines to players, mobs and items through walls.
 - **Nametags** shows name tags with health and gear through walls.
 - **Sus Chunk Finder** marks chunks where players probably built, using blocks you can't see.
+- **Prime Chunk Finder** marks chunks that very likely hold a base, also using blocks you can't see.
 - **Shieldbreaker** switches to your axe when you hit a blocking player, which automates part of a fight.
 - **Auto Stun Slam** adds a mace hit after breaking a shield, which automates part of a fight too.
 - **Attack Aura** fights other players for you. Almost every server bans this.
@@ -28,7 +32,7 @@ exception, and all are **off by default**:
 - **Auto Miner** finds blocks through terrain, which is X-ray, and mines them for you.
 
 Many servers treat seeing through walls and combat automation as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those thirteen off.
+before you turn any of them on. Everything below describes the mod with those fourteen off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -62,7 +66,7 @@ Optional: **Sodium** and **Iris** (see [Compatibility](#compatibility)).
 ## Install
 
 1. Install Fabric Loader for 1.21.11 and put Fabric API in your `mods` folder.
-2. Put `void-visuals-v3.jar` in `mods`.
+2. Put `dune-client-v1.jar` in `mods`.
 3. Start the game and press **Right Shift** to open the menu. You can rebind it under Settings.
 
 ## Build from source
@@ -70,7 +74,7 @@ Optional: **Sodium** and **Iris** (see [Compatibility](#compatibility)).
 Needs JDK 21. The first build downloads Minecraft and the mappings.
 
 ```sh
-./gradlew build            # jar in build/libs/void-visuals-v3.jar
+./gradlew build            # jar in build/libs/dune-client-v1.jar
 ./gradlew runClient        # development client
 ./gradlew runClient -PquickPlay="New World"   # join a singleplayer world directly
 ```
@@ -185,6 +189,10 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - Signs: fully grown kelp, very long vines, fully grown amethyst, sideways deepslate, sculk away from the deep dark, and blocks that never generate (beacons, pistons, shulker boxes and more).
   - Each sign has a switch and an amount that is enough by itself. Smaller amounts of several signs add up.
   - **Sensitivity** (1–10) scales every amount: 5 uses them as set, 10 needs half. Marks stay after a chunk unloads, until you leave the world.
+- **Utility → Prime Chunk Finder** (off by default): marks chunks in green that very likely hold a base or farm.
+  - Signs: Redstone (pistons, repeaters, observers and more), Hoppers, Storage, Workshop (furnaces, blast furnaces, beds and more), Farms and Building (glass, concrete, metal blocks).
+  - A chunk needs enough of them and at least two different signs (**Signs Needed**). Each sign has a switch and an amount.
+  - Villages, trial chambers, ancient cities and other natural structures stay unmarked at the default settings.
 - **Utility → Auto Reconnect** (off by default): joins the server again after a kick, a lost connection or
   a failed connect, and keeps trying until you're in the world.
   - Settings: delay (5 s), max attempts (0 = unlimited) and a countdown on the disconnect screen.
@@ -267,7 +275,7 @@ The Characters page has an **Open folder** button.
 
 ## Cosmetics sync
 
-Off by default. With it on, other Void Visuals users who use the same sync server see your
+Off by default. With it on, other Dune Client users who use the same sync server see your
 cosmetics, character and emotes, and you see theirs, on any Minecraft server.
 
 1. Run the server on a machine the players can reach: `python3 server/server.py` (Python 3.9 or
@@ -343,10 +351,11 @@ All PvP modules are off by default.
 | 37 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
 | 38 | Auto Miner | Digs to blocks you pick, mines them and fights off mobs. Off by default. This is X-ray and plays for you. |
 | 39 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
-| 40 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
-| 41 | Staff Alert | Warns when likely staff come near. |
-| 42 | Spotify | HUD card with the song playing on your Spotify. |
-| 43 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+| 40 | Prime Chunk Finder | Marks chunks that very likely hold a base or farm, in green. Off by default. Uses blocks you can't see, like X-ray. |
+| 41 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
+| 42 | Staff Alert | Warns when likely staff come near. |
+| 43 | Spotify | HUD card with the song playing on your Spotify. |
+| 44 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
 
 ## Performance
 
@@ -365,10 +374,10 @@ All PvP modules are off by default.
   in a separate mixin config, `voidvisuals.render.mixins.json`, where they are optional. If another
   mod has rewritten one of those methods, only that effect is skipped, and the log names it. The
   game does not crash.
-- **Sodium**: Void Visuals doesn't hook terrain rendering. Its hooks are in vanilla classes Sodium
+- **Sodium**: Dune Client doesn't hook terrain rendering. Its hooks are in vanilla classes Sodium
   leaves in place: sky, fog, weather, entity rendering through the command queue, HUD and particles.
 - **Iris**: when a shader pack is active, the shader pack owns the sky and post-processing. Custom Sky
-  then stands down, and Void Visuals' post effects (Shader Skies, fog blur, distortion ripple, Vibrant
+  then stands down, and Dune Client' post effects (Shader Skies, fog blur, distortion ripple, Vibrant
   and Pale grading, the damage vignette) switch off. Everything else keeps working. With Iris
   installed but no pack enabled, all features work.
 - Detection runs through Fabric Loader (`isModLoaded`) plus a reflective Iris API check, so neither

@@ -217,7 +217,7 @@ public final class SettingRow extends Widget {
 
         switch (kind) {
             case SLIDER -> {
-                TextDraw.drawRight(ctx, SliderControl.format(number), FontStyle.SMALL_MEDIUM, x + width - PAD_X, labelBaseline, 0xFFD0D0D8);
+                TextDraw.drawRight(ctx, SliderControl.format(number), FontStyle.SMALL_MEDIUM, x + width - PAD_X, labelBaseline, 0xFFDDD2B8);
                 control.render(ctx, mouseX, mouseY, delta);
             }
             case COLOR -> renderColor(ctx, mouseX, mouseY, delta);

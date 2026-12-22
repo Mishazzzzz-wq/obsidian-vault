@@ -16,11 +16,13 @@ tags: [voidvisuals, issues]
 - Shieldbreaker: anti-cheats may detect the instant axe switch, by design. It uses the first axe in the hotbar. Tested only on a vanilla server.
 - Block ESP: servers with anti-X-ray can send fake ores, which show up as real. Every block is drawn as a full cube. At most 500 tracers. Lines fade with distance like the fog. Not tested with Sodium or Iris.
 - Player ESP: the Outline style has a fixed width and doesn't fade up close. Not tested on players using a custom character model, or with Sodium or Iris.
+- Prime Chunk Finder: a mark is a strong hint, not proof. Bases of a few blocks stay unmarked, and so do bases below Y 0 near the deep dark or inside a trial chamber. High Sensitivity or Signs Needed 1 can mark villages and bastions. Not tested on a public server.
+- An old `void-visuals` jar next to the new one: Fabric sees the same mod twice and may load the old one, whose version number is higher. Delete the old jar.
 - Sus Chunk Finder: a mark is a hint, not proof. Shortening Vine Length below about 16 marks natural jungle and swamp. Some ancient city pieces contain sideways deepslate, so a city can be marked. Anti-X-ray servers that hide or fake blocks can cause misses or false marks. Not tested on a public server or in the Nether or End.
 - Storage ESP: chest and hopper minecarts aren't shown. Servers with anti-X-ray may hide containers from the client. FPS with thousands of containers wasn't measured.
 - Auto Reconnect retries after every kick, including bans and "logged in from another location". Use Cancel or Max Attempts there. Server transfers and proxies weren't tested.
 - **Weapons:** only swords are swapped (not axes, maces or tridents). A sword in the off hand shows the weapon too. Light on held weapons is approximate: the handle darkens at night, and glowing parts stay bright. From behind, the body hides the weapon, as with vanilla swords. On the title screen (no world), the preview shows the weapon without a body.
-- **Player ESP, Tracers, Nametags, Freecam, Geode Finder, Storage ESP, Block ESP and Sus Chunk Finder can see through walls.** All are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
+- **Player ESP, Tracers, Nametags, Freecam, Geode Finder, Storage ESP, Block ESP, Sus Chunk Finder and Prime Chunk Finder can see through walls.** All are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
 - Sync: Mojang sign-in (`VV_AUTH=mojang`) is untested; the dev container can't reach Mojang. The offline path (`VV_AUTH=none`) and the "sign-in refused" path were tested.
 - Sync: imported characters and custom cape images aren't shared; other players see the cape's pattern and your normal skin instead of an imported character.
 - Sync: Nameswitch stays local.
@@ -41,7 +43,7 @@ tags: [voidvisuals, issues]
 - The first-person character arm follows the vanilla arm's pivot, so very differently shaped arms can sit off-center.
 - Nameswitch: a live lookup against Mojang hasn't been tested (the dev container blocks those hosts); only cached skins and the offline error were checked.
 - Nameswitch: other mods that read the skin from the network profile directly won't see the switched skin.
-- Sodium and Iris haven't been run with Void Visuals: Modrinth isn't reachable from the dev container. The render hooks are optional so a clash shouldn't crash, but an effect could silently be off; check the log for "did not hook".
+- Sodium and Iris haven't been run with Dune Client: Modrinth isn't reachable from the dev container. The render hooks are optional so a clash shouldn't crash, but an effect could silently be off; check the log for "did not hook".
 - Freecam: vanilla only draws the hotbar and hearts for a player camera, so they disappear while flying even with Hide HUD off.
 - Freecam with Sodium/Iris is untested (they can't be downloaded here). Culling follows the camera entity, so it should work.
 - Staff Alert: detection of other players hasn't been tested on a real server (singleplayer has nobody else); only the alert visuals and keyword matching were checked. Vanished staff (not sent to the client) can't be detected.

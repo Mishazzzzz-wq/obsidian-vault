@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * While the Void Visuals menu is open, the vanilla menu blur uses the menu's own animated radius
+ * While the Dune Client menu is open, the vanilla menu blur uses the menu's own animated radius
  * (Settings -> Blur Strength, faded in with the open animation) instead of the video option.
  */
 @Mixin(GameOptions.class)

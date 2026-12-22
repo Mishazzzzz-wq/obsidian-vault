@@ -7,7 +7,7 @@ tags: [voidvisuals, roadmap]
 
 ## Next steps
 - Weapons: maybe a size slider per weapon, and swapping axes, maces and tridents too. Check them on a real GPU and in PvP.
-- v3 is done: `files/void-visuals-v3.jar`. See [[Changelog]].
+- Dune Client v1 (was Void Visuals v3): `files/dune-client-v1.jar`. See [[Changelog]].
 - Test the sync server with real Mojang sign-in (`VV_AUTH=mojang`) on a host that can reach Mojang; only the offline path was tested here.
 - Sync: share imported characters and custom cape images (needs uploads and size limits on the server).
 - Cosmetics: keep tall hats from covering the nametag.

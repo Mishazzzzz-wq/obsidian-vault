@@ -25,7 +25,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
- * The Void Visuals menu. The world behind it blurs in while the panel fades and scales from 95% to
+ * The Dune Client menu. The world behind it blurs in while the panel fades and scales from 95% to
  * 100% (~180 ms, ease-out); closing plays the same animation backwards. Pages slide and cross-fade
  * when navigating. All drawing happens in panel-local units: (0, 0) is the panel's top-left corner.
  */
@@ -62,7 +62,7 @@ public final class VVScreen extends Screen implements UiHost {
     private float lastMouseY;
 
     public VVScreen() {
-        super(Text.literal("Void Visuals " + dev.voidvisuals.VoidVisuals.VERSION));
+        super(Text.literal(VoidVisuals.NAME + " " + dev.voidvisuals.VoidVisuals.VERSION));
         this.section = Section.byName(VoidVisuals.config().ui().lastSection);
         this.page = section.create(this);
         this.page.markRoot();
@@ -173,7 +173,7 @@ public final class VVScreen extends Screen implements UiHost {
             ctx.applyBlur();
         }
         float p = open.get();
-        ctx.fill(0, 0, width, height, ColorUtil.fade(0x5A050507, p));
+        ctx.fill(0, 0, width, height, ColorUtil.fade(0x5A080602, p));
     }
 
     private static final int PERF_ID = dev.voidvisuals.perf.Perf.id("Menu UI");
@@ -284,7 +284,7 @@ public final class VVScreen extends Screen implements UiHost {
         float y = Math.min(lastMouseY + 12f, panelHeight - h - 4f);
         Shapes.pushAlpha(a);
         Shapes.shadow(ctx, x, y + 2f, w, h, 6f, 6f, 0x80000000);
-        Shapes.rect(ctx, x, y, w, h, 6f, 0xFF26262D);
+        Shapes.rect(ctx, x, y, w, h, 6f, 0xFF302A1D);
         Shapes.outline(ctx, x, y, w, h, 6f, 1f, 0x1AFFFFFF);
         TextDraw.draw(ctx, tooltip, font, x + 7f, TextDraw.centerBaseline(font, y + h * 0.5f), Theme.TEXT);
         Shapes.popAlpha();
@@ -303,7 +303,7 @@ public final class VVScreen extends Screen implements UiHost {
         float y = panelHeight - h - 12f + (1f - a) * 8f;
         Shapes.pushAlpha(a);
         Shapes.shadow(ctx, x, y + 3f, w, h, 11f, 8f, 0x80000000);
-        Shapes.rect(ctx, x, y, w, h, 11f, 0xFF222228);
+        Shapes.rect(ctx, x, y, w, h, 11f, 0xFF2A2519);
         Shapes.outline(ctx, x, y, w, h, 11f, 1f, 0x1AFFFFFF);
         int dot = toastError ? Theme.DANGER : Theme.SUCCESS;
         Shapes.circle(ctx, x + 11f, y + h * 0.5f, 2.5f, dot);

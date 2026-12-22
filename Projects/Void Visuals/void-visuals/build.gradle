@@ -91,7 +91,7 @@ loom {
     }
 }
 
-// Fabric wants a semantic version in fabric.mod.json; "+v3" keeps the release name in it.
+// Fabric wants a semantic version in fabric.mod.json; "+v1" keeps the release name in it.
 def metadataVersion = project.mod_metadata_version
 processResources {
     inputs.property 'version', metadataVersion

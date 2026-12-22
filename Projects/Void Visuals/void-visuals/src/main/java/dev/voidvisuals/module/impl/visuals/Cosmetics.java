@@ -14,14 +14,14 @@ import org.lwjgl.glfw.GLFW;
  * Master switch for the wardrobe (hats, capes, wings, back items, auras, halos, pets, masks) and
  * the emote wheel. Pick cosmetics on the Cosmetics page. They are drawn on your client only, unless
  * Sync is on: then your look and emotes go to the cosmetics server you set (your UUID and cosmetic
- * choices only), and you see other Void Visuals users' looks from it. Nothing goes to the Minecraft
+ * choices only), and you see other Dune Client users' looks from it. Nothing goes to the Minecraft
  * server either way.
  */
 public final class Cosmetics extends Module {
     public final KeybindSetting emoteKey = addSetting(new KeybindSetting("Emote Wheel Key",
             "Hold to open the emote wheel", GLFW.GLFW_KEY_B));
     public final BooleanSetting sync = addSetting(new BooleanSetting("Sync",
-            "Share your look and emotes with other Void Visuals users through a cosmetics server, and see theirs. "
+            "Share your look and emotes with other Dune Client users through a cosmetics server, and see theirs. "
                     + "Sends only your UUID and cosmetic choices.", false));
     public final TextSetting server = addSetting(new TextSetting("Server URL",
             "Cosmetics server address, e.g. http://your-host:8787 (see server/README.md)",

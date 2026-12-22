@@ -58,7 +58,7 @@ public final class PillButton extends Widget {
             }
             default -> {
                 bg = ColorUtil.lerp(Theme.CONTROL, Theme.CONTROL_HOVER, h);
-                text = ColorUtil.lerp(0xFFD8D8DE, Theme.TEXT, h);
+                text = ColorUtil.lerp(0xFFE4DAC0, Theme.TEXT, h);
             }
         }
         float inset = press.get() * 0.6f;

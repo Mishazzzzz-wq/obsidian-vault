@@ -5,7 +5,7 @@ tags: [voidvisuals, guide, fabric, coding]
 
 #voidvisuals · [[Overview]] · [[Decisions]] · [[Known Issues]] · [[Changelog]]
 
-What was learned building the utility and PvP modules of Void Visuals, for whoever codes the next one.
+What was learned building the utility and PvP modules of Dune Client (formerly Void Visuals), for whoever codes the next one.
 Everything is for **Minecraft 1.21.11, Fabric, Yarn names, Java 21**. Other versions rename and move things.
 Paths are relative to `void-visuals/src/main/java/dev/voidvisuals/`.
 
@@ -38,7 +38,7 @@ Paths are relative to `void-visuals/src/main/java/dev/voidvisuals/`.
 ```bash
 ./gradlew build
 ```
-The jar lands in `build/libs/void-visuals-v3.jar`. `./gradlew runClient` starts the game with the mod.
+The jar lands in `build/libs/dune-client-v1.jar`. `./gradlew runClient` starts the game with the mod.
 
 To check a name or a method's behavior, read the mapped game jar instead of guessing:
 ```bash
@@ -155,6 +155,7 @@ client.interactionManager.stopUsingItem(self); // a drawn bow fires here
 - `mine/BlockFinder.java`: for the single nearest block. Sorts sections by distance and stops as soon as no closer one is possible.
 - Only chunks the server has sent can be searched. Servers with anti-X-ray send fake ores.
 - Sus Chunk Finder scores signs of players (long kelp and vines, sideways deepslate, blocks that never generate) and adds them up.
+- Prime Chunk Finder counts blocks that also generate naturally, so its amounts were measured: score untouched chunks around every structure and stay above the highest. When a chunk can't be judged without its neighbors, keep its old mark, or marks vanish as you leave.
 
 ## Drawing through walls
 - Draw in the `WorldRender` event through `WorldDraw`: `xrayLines()` and `xrayColor()` ignore depth. Draw fills before lines.
@@ -231,7 +232,7 @@ Tips:
 | Freecam | `module/impl/utility/Freecam.java` |
 | Auto Reconnect | `module/impl/utility/AutoReconnect.java` |
 | Storage ESP, Block ESP, Geode Finder | `module/impl/utility/`, `scan/`, `geode/` |
-| Sus Chunk Finder | `module/impl/utility/` |
+| Sus Chunk Finder, Prime Chunk Finder | `module/impl/utility/`; the scanning and drawing they share is `ChunkFinder.java` |
 | Player ESP, Tracers, Nametags | `module/impl/visuals/PlayerEsp.java`, `Tracers.java`, `Nametags.java` |
 | Shieldbreaker, Auto Stun Slam, Auto Totem | `module/impl/pvp/` |
 | Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java`, `AuraWater.java`, `AuraWebs.java`, `AuraPlace.java`, `AuraBag.java` |

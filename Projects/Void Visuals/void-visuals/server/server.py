@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Void Visuals cosmetics server.
+"""Dune Client cosmetics server.
 
-A small self-hosted backend that lets Void Visuals players see each other's cosmetics, characters
+A small self-hosted backend that lets Dune Client players see each other's cosmetics, characters
 and emotes on any Minecraft server. It stores one JSON "look" per player UUID and relays emotes.
 
 Only Python 3.9+ standard library. Run:  python3 server.py   (see README.md for options)
@@ -387,7 +387,7 @@ def main():
     if AUTH not in ("mojang", "none"):
         raise SystemExit("VV_AUTH must be 'mojang' or 'none'")
     httpd = Server((HOST, PORT), Handler)
-    log("Void Visuals cosmetics server v%s on %s:%d (auth: %s, %d looks stored)"
+    log("Dune Client cosmetics server v%s on %s:%d (auth: %s, %d looks stored)"
         % (VERSION, HOST, PORT, AUTH, STORE.count()))
     if AUTH == "none":
         log("WARNING: auth is off, anyone can change any player's look")

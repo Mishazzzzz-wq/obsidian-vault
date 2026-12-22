@@ -1,15 +1,6 @@
 package dev.voidvisuals.module.impl.utility;
 
-import dev.voidvisuals.VoidVisuals;
-import dev.voidvisuals.event.Events;
-import dev.voidvisuals.module.Category;
-import dev.voidvisuals.module.Module;
-import dev.voidvisuals.render.world.WorldDraw;
-import dev.voidvisuals.setting.BooleanSetting;
-import dev.voidvisuals.setting.ColorSetting;
 import dev.voidvisuals.setting.NumberSetting;
-import dev.voidvisuals.util.ColorUtil;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.block.AmethystClusterBlock;
 import net.minecraft.block.AnvilBlock;
 import net.minecraft.block.Block;
@@ -18,13 +9,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.KelpBlock;
 import net.minecraft.block.PillarBlock;
 import net.minecraft.block.ShulkerBoxBlock;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.WorldChunk;
 
@@ -42,14 +28,11 @@ import java.util.Set;
  *   <li>Player blocks: never generate, such as beacons, pistons and shulker boxes.
  * </ul>
  *
- * <p>Off by default: like X-ray, it uses blocks you can't see. A few chunks are checked each tick, going round
- * the loaded area again and again. Sections without any of these blocks are skipped by their palette.
+ * <p>Off by default: like X-ray, it uses blocks you can't see. Sections without any of these blocks are skipped by
+ * their palette.
  */
-public final class SusChunkFinder extends Module {
-    private static final int CHUNKS_PER_TICK = 4;
+public final class SusChunkFinder extends ChunkFinder {
     private static final int KELP_FULLY_GROWN = 25;
-    /** The Sensitivity at which each sign's own amount is exactly enough. */
-    private static final double NORMAL_SENSITIVITY = 5;
 
     /** Blocks in no overworld or nether structure or terrain. (Hoppers, repeaters and the like do generate.) */
     private static final Set<Block> PLAYER_BLOCKS = Set.of(Blocks.ENDER_CHEST, Blocks.BEACON, Blocks.ENCHANTING_TABLE,
@@ -57,8 +40,6 @@ public final class SusChunkFinder extends Module {
             Blocks.RESPAWN_ANCHOR, Blocks.LODESTONE, Blocks.CONDUIT, Blocks.POWERED_RAIL, Blocks.JUKEBOX,
             Blocks.SCAFFOLDING, Blocks.DRIED_KELP_BLOCK);
 
-    private final NumberSetting sensitivity = addSetting(new NumberSetting("Sensitivity",
-            "Higher: more chunks, more false marks. 5 uses the amounts below, 10 needs half, 1 needs five times as much", 5, 1, 10, 1));
     private final Sign kelp = new Sign("Kelp", "Fully grown kelp: the chunk was loaded for a while", 8, 64);
     private final Sign vines = new Sign("Vines", "Very long vines: the chunk was loaded for a while", 3, 32);
     private final NumberSetting vineLength = addSetting(new NumberSetting("Vine Length",
@@ -67,66 +48,11 @@ public final class SusChunkFinder extends Module {
     private final Sign deepslate = new Sign("Deepslate", "Deepslate lying on its side: placed by a player", 6, 64);
     private final Sign sculk = new Sign("Sculk", "Sculk away from the deep dark: placed, or from a mob farm", 10, 64);
     private final Sign playerBlocks = new Sign("Player Blocks", "Blocks that never generate, like beacons, pistons and shulker boxes", 3, 32);
-    private final NumberSetting height = addSetting(new NumberSetting("Marker Height", "The Y level the markers are drawn at", 64, -64, 320, 4));
-    private final ColorSetting color = addSetting(new ColorSetting("Color", "Marker color", 0xFFFF3B5C));
-
-    /** Marked chunks of the current world, kept after they unload. */
-    private final LongOpenHashSet found = new LongOpenHashSet();
-    private ClientWorld world;
-    private int cursor;
-
-    /** One thing to look for: a switch, and the amount that marks a chunk by itself at normal sensitivity. */
-    private final class Sign {
-        final BooleanSetting on;
-        final NumberSetting amount;
-
-        Sign(String name, String description, int defaultAmount, int max) {
-            on = addSetting(new BooleanSetting(name, description, true));
-            amount = addSetting(new NumberSetting(name + " Amount", "How many are enough to mark a chunk", defaultAmount, 1, max, 1));
-            amount.visibleWhen(on::get);
-        }
-
-        double score(int count) {
-            return on.get() ? count / amount.get() : 0;
-        }
-    }
 
     public SusChunkFinder() {
-        super("Sus Chunk Finder", "Marks chunks with signs of player bases (like X-ray: check server rules)", Category.UTILITY, false);
+        super("Sus Chunk Finder", "Marks chunks with signs of player bases (like X-ray: check server rules)");
         vineLength.visibleWhen(vines.on::get);
-        VoidVisuals.events().subscribe(Events.WorldRender.class, e -> {
-            if (isEnabled()) {
-                render(e.draw);
-            }
-        });
-    }
-
-    @Override
-    protected void onDisable() {
-        found.clear();
-        world = null;
-    }
-
-    @Override
-    public void onTick() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.world != world) {
-            world = mc.world;
-            found.clear();
-            cursor = 0;
-        }
-        int radius = mc.options.getClampedViewDistance() + 1;
-        int side = radius * 2 + 1;
-        ChunkPos center = mc.player.getChunkPos();
-        int scanned = 0;
-        for (int looked = 0; looked < side * side && scanned < CHUNKS_PER_TICK; looked++) {
-            cursor = (cursor + 1) % (side * side);
-            WorldChunk chunk = world.getChunkManager().getWorldChunk(center.x - radius + cursor % side, center.z - radius + cursor / side);
-            if (chunk != null) {
-                scan(chunk);
-                scanned++;
-            }
-        }
+        addMarkerSettings(64, 0xFFFF3B5C);
     }
 
     /** What one chunk contains, added up over its sections. */
@@ -141,7 +67,8 @@ public final class SusChunkFinder extends Module {
         int playerBlocks;
     }
 
-    private void scan(WorldChunk chunk) {
+    @Override
+    protected double score(WorldChunk chunk) {
         Counts n = new Counts();
         // Length so far of the vine in each column, carried down from section to section.
         int[] vineRuns = null;
@@ -171,20 +98,19 @@ public final class SusChunkFinder extends Module {
         if (n.grownCrystals * 5 >= n.crystals * 4) {
             score += amethyst.score(n.grownCrystals);
         }
-        if (n.sculk > 0 && sculk.on.get() && isAwayFromDeepDark(chunk.getPos())) {
-            score += sculk.score(n.sculk);
+        if (n.sculk > 0 && sculk.on.get()) {
+            if (!hasNeighbors(chunk)) {
+                return UNKNOWN;
+            }
+            if (!isNearDeepDark(chunk)) {
+                score += sculk.score(n.sculk);
+            }
         }
         // End cities generate with ender chests and shulker boxes.
-        if (world.getRegistryKey() != World.END) {
+        if (chunk.getWorld().getRegistryKey() != World.END) {
             score += playerBlocks.score(n.playerBlocks);
         }
-
-        long key = chunk.getPos().toLong();
-        if (score * sensitivity.get() >= NORMAL_SENSITIVITY) {
-            found.add(key);
-        } else {
-            found.remove(key);
-        }
+        return score;
     }
 
     private static void add(Counts n, BlockState state, int count) {
@@ -226,24 +152,6 @@ public final class SusChunkFinder extends Module {
         return longVines;
     }
 
-    /** Sculk patches spill into the next chunk, so the neighbors must be loaded and free of deep dark too. */
-    private boolean isAwayFromDeepDark(ChunkPos pos) {
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dz = -1; dz <= 1; dz++) {
-                WorldChunk chunk = world.getChunkManager().getWorldChunk(pos.x + dx, pos.z + dz);
-                if (chunk == null) {
-                    return false;
-                }
-                for (ChunkSection section : chunk.getSectionArray()) {
-                    if (section.getBiomeContainer().hasAny(biome -> biome.matchesKey(BiomeKeys.DEEP_DARK))) {
-                        return false;
-                    }
-                }
-            }
-        }
-        return true;
-    }
-
     private static boolean isTrace(BlockState state) {
         return isSidewaysDeepslate(state) || state.isOf(Blocks.KELP) || isCrystal(state) || state.isOf(Blocks.SCULK)
                 || isPlayerBlock(state);
@@ -260,29 +168,5 @@ public final class SusChunkFinder extends Module {
     private static boolean isPlayerBlock(BlockState state) {
         Block block = state.getBlock();
         return PLAYER_BLOCKS.contains(block) || block instanceof ShulkerBoxBlock || block instanceof AnvilBlock;
-    }
-
-    private void render(WorldDraw d) {
-        if (found.isEmpty() || world != MinecraftClient.getInstance().world) {
-            return;
-        }
-        double y = height.get();
-        int edge = color.resolved();
-        int fill = ColorUtil.fade(edge, 0.25f);
-        VertexConsumer faces = d.xrayColor();
-        for (long key : found) {
-            int x = ChunkPos.getPackedX(key) << 4;
-            int z = ChunkPos.getPackedZ(key) << 4;
-            d.quad(faces, x, y, z, x, y, z + 16, x + 16, y, z + 16, x + 16, y, z, fill, fill, fill, fill);
-        }
-        VertexConsumer lines = d.xrayLines();
-        for (long key : found) {
-            int x = ChunkPos.getPackedX(key) << 4;
-            int z = ChunkPos.getPackedZ(key) << 4;
-            d.line(lines, x, y, z, x + 16, y, z, edge, 2f);
-            d.line(lines, x + 16, y, z, x + 16, y, z + 16, edge, 2f);
-            d.line(lines, x + 16, y, z + 16, x, y, z + 16, edge, 2f);
-            d.line(lines, x, y, z + 16, x, y, z, edge, 2f);
-        }
     }
 }

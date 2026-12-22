@@ -109,7 +109,7 @@ public final class SkinFetcher {
 
     private static HttpRequest request(String url) {
         return HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10))
-                .header("User-Agent", "VoidVisuals").GET().build();
+                .header("User-Agent", "DuneClient").GET().build();
     }
 
     private static CompletableFuture<JsonObject> getJson(String url) {

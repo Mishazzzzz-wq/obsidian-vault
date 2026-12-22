@@ -57,7 +57,7 @@ public final class SegmentedControl extends Widget {
         for (int i = 0; i < count; i++) {
             float cx = x + 2f + seg * i + seg * 0.5f;
             boolean selected = i == setting.index();
-            int color = selected ? Theme.TEXT : (i == hovered ? 0xFFC8C8D0 : Theme.SUBTEXT);
+            int color = selected ? Theme.TEXT : (i == hovered ? 0xFFD6CBAF : Theme.SUBTEXT);
             String label = TextDraw.ellipsize(modes.get(i), FONT, seg - 6f);
             TextDraw.drawCentered(ctx, label, FONT, cx, baseline, color);
         }

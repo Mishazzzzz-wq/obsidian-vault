@@ -47,7 +47,7 @@ public final class Sidebar {
 
     void layout(float panelWidth, float panelHeight) {
         compact = panelWidth < 560f;
-        float widest = TextDraw.width("Void Visuals", compact ? FontStyle.SMALL_MEDIUM : FontStyle.LABEL);
+        float widest = TextDraw.width(dev.voidvisuals.VoidVisuals.NAME, compact ? FontStyle.SMALL_MEDIUM : FontStyle.LABEL);
         for (Section s : Section.values()) {
             widest = Math.max(widest, TextDraw.width(s.label(), rowFont()));
         }
@@ -69,7 +69,7 @@ public final class Sidebar {
         int accent = Theme.accent();
         float tx = PX + textInset();
         FontStyle nameFont = compact ? FontStyle.SMALL_MEDIUM : FontStyle.LABEL;
-        TextDraw.draw(ctx, "Void Visuals", nameFont, tx, TOP * 0.5f - 1f, Theme.TEXT);
+        TextDraw.draw(ctx, dev.voidvisuals.VoidVisuals.NAME, nameFont, tx, TOP * 0.5f - 1f, Theme.TEXT);
         TextDraw.draw(ctx, dev.voidvisuals.VoidVisuals.VERSION, FontStyle.CAPTION, tx, TOP * 0.5f + 10f, accent);
 
         Section[] sections = Section.values();
@@ -96,7 +96,7 @@ public final class Sidebar {
                 Shapes.rect(ctx, PX, y, pw, row, 8f, ColorUtil.fade(0x0DFFFFFF, h));
             }
             boolean on = s == active;
-            int color = on ? Theme.TEXT : ColorUtil.lerp(Theme.SUBTEXT, 0xFFDADAE0, h);
+            int color = on ? Theme.TEXT : ColorUtil.lerp(Theme.SUBTEXT, 0xFFE6DCC2, h);
             TextDraw.draw(ctx, s.label(), font, tx, TextDraw.centerBaseline(font, y + row * 0.5f), color);
         }
     }
