@@ -35,21 +35,24 @@ public final class Shieldbreaker extends Module {
         super("Shieldbreaker", "Hits blocking players with your axe (many servers ban this: check the rules)", Category.PVP, false);
     }
 
+    /** Whether this module would switch to an axe for an attack on the target. */
+    public boolean wants(PlayerEntity self, Entity target) {
+        boolean aura = Modules.ATTACK_AURA.isAttacking();
+        if (!(isEnabled() || aura) || self.isSpectator() || !shieldBlocks(target, self)) {
+            return false;
+        }
+        if (self.getMainHandStack().isIn(ItemTags.AXES) || (!aura && onlyWithSword.get() && !self.getMainHandStack().isIn(ItemTags.SWORDS))) {
+            return false;
+        }
+        return hotbarSlot(self, stack -> stack.isIn(ItemTags.AXES)) >= 0;
+    }
+
     /** Before the attack is sent. The game sends the new slot itself, right before the attack. */
     public void beforeAttack(PlayerEntity self, Entity target) {
         previousSlot = NONE;
-        boolean aura = Modules.ATTACK_AURA.isAttacking();
-        if (!(isEnabled() || aura) || self.isSpectator() || !shieldBlocks(target, self)) {
-            return;
-        }
-        PlayerInventory inventory = self.getInventory();
-        if (self.getMainHandStack().isIn(ItemTags.AXES) || (!aura && onlyWithSword.get() && !self.getMainHandStack().isIn(ItemTags.SWORDS))) {
-            return;
-        }
-        int axe = hotbarSlot(self, stack -> stack.isIn(ItemTags.AXES));
-        if (axe >= 0) {
-            previousSlot = inventory.getSelectedSlot();
-            inventory.setSelectedSlot(axe);
+        if (wants(self, target)) {
+            previousSlot = self.getInventory().getSelectedSlot();
+            self.getInventory().setSelectedSlot(hotbarSlot(self, stack -> stack.isIn(ItemTags.AXES)));
         }
     }
 

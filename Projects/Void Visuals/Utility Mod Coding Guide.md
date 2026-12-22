@@ -88,6 +88,7 @@ public final class Example extends Module {
 | Mixin | Purpose |
 |---|---|
 | `ClientPlayerInteractionManagerMixin` | before and after every attack (Shieldbreaker, Auto Stun Slam) |
+| `SpearAttackMixin` | turns a spear stab into a normal attack when a shield module wants it; stabs never reach `attackEntity` |
 | `AutomationInputMixin` | presses movement keys (Attack Aura, Auto Miner, Base Hunter) |
 | `FreecamInputMixin` | stops movement while the camera flies |
 | `PlayerEspMixin`, `PlayerEspWorldMixin` | outlines, also in areas the game hasn't drawn |
@@ -238,7 +239,7 @@ Tips:
 | Shieldbreaker, Auto Stun Slam, Auto Totem | `module/impl/pvp/` |
 | Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java`, `AuraWater.java`, `AuraWebs.java`, `AuraPlace.java`, `AuraBag.java` |
 | Auto Miner | `module/impl/utility/AutoMiner.java`, `mine/` |
-| Base Hunter | `module/impl/utility/BaseHunter.java`, `BaseDetector.java`, `BaseInspector.java`, `mine/`; its AI is `ai/BaseAi.java`, trained by `void-visuals/tools/base-ai/train.py` |
+| Base Hunter | `module/impl/utility/BaseHunter.java`, `BaseDetector.java`, `BaseInspector.java`, `GriefCheck.java`, `mine/`; its AI is `ai/BaseAi.java` and `ai/BlockKinds.java`, trained by `void-visuals/tools/base-ai/train.py` |
 
 ## Not built yet
 Attack Aura modes Pot, NethPot, Spear Mace, Cart and Mole (how Mole is played still has to be explained).

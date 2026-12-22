@@ -13,6 +13,7 @@ import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.KeybindSetting;
 import dev.voidvisuals.setting.NumberSetting;
+import dev.voidvisuals.setting.Setting;
 import dev.voidvisuals.util.LogOut;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -22,13 +23,16 @@ import net.minecraft.util.PlayerInput;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Digs a long tunnel the way you face until something in the loaded chunks may be a base. Then it flies Freecam
- * there for a picture, and logs out if the built-in AI is sure enough that it is a good one. It goes
- * around caves, mends its pickaxe, fights mobs that come close and logs out at low health.
+ * there for a picture, and logs out if the built-in AI is sure enough that it is one of the wanted types and wasn't
+ * griefed. It goes around caves, mends its pickaxe, fights mobs that come close and logs out at low health.
  *
  * <p>Off by default: it plays by itself and finds bases through terrain, which many servers ban.
  */
@@ -43,6 +47,8 @@ public final class BaseHunter extends Module {
     private static final int CHECK_TICKS = 20;
     /** Places with this much of the certainty get a look too: more of them may load meanwhile. */
     private static final double LOOK_SHARE = 0.5;
+    /** How sure the AI must be, in percent, that a base was griefed. */
+    private static final int GRIEFED = 50;
     /** Times in a row it may get stuck on the way before it stops. */
     private static final int MAX_STUCK = 6;
 
@@ -50,8 +56,18 @@ public final class BaseHunter extends Module {
             "Leaves the server when your health drops below this", 7, 1, 9.5, 0.5).suffix(" hearts"));
     private final BooleanSetting logOutAtBase = addSetting(new BooleanSetting("Log Out at Base",
             "Leaves the server when a base is found and shows where it is. Off: only stops", true));
+    private final BooleanSetting smp = addSetting(new BooleanSetting("SMP Bases",
+            "Looks for bases to live in, with chests, beds, work blocks and often villagers", true));
+    private final BooleanSetting media = addSetting(new BooleanSetting("Media Bases",
+            "Looks for gambling and media bases: droppers, lamps and redstone, or lots of glass, concrete and quartz", true));
+    private final BooleanSetting farms = addSetting(new BooleanSetting("Farms",
+            "Looks for automated farms: hoppers with redstone, or many spawners", true));
+    private final BooleanSetting stashes = addSetting(new BooleanSetting("Stashes",
+            "Looks for lots of chests or shulker boxes with little else", true));
+    private final BooleanSetting skipGriefed = addSetting(new BooleanSetting("Skip Griefed",
+            "Digs on when a base looks blown up, broken, burnt or flooded with lava", true));
     private final NumberSetting certainty = addSetting(new NumberSetting("AI Certainty",
-            "How sure the built-in AI must be that a place is a good base. Lower: more finds, but also a mansion or an old camp now and then",
+            "How sure the built-in AI must be that a place is a base of a type you picked. Lower: more finds, but also a mansion or an old camp now and then",
             80, 50, 99, 1).suffix("%"));
     private final NumberSetting marks = addSetting(new NumberSetting("Chunk Marks",
             "Takes a closer look at this many Sus and Prime Chunk Finder marks close together. Works with those modules off too", 2, 1, 10, 1));
@@ -106,7 +122,7 @@ public final class BaseHunter extends Module {
         stuck = 0;
         guard.reset();
         pickaxe.reset();
-        detector = new BaseDetector(finders());
+        detector = new BaseDetector(wanted(), finders());
         clearLeg();
         if (client.player == null) {
             return; // Was on in the saved settings: the first tick turns it off.
@@ -217,6 +233,25 @@ public final class BaseHunter extends Module {
     }
 
     /** Starts a closer look if something new may be a base. */
+    /** The picked types of base, or all of them if none is picked. */
+    private Set<BaseDetector.BaseType> wanted() {
+        Set<BaseDetector.BaseType> types = EnumSet.noneOf(BaseDetector.BaseType.class);
+        Map.of(BaseDetector.BaseType.SMP, smp, BaseDetector.BaseType.MEDIA, media, BaseDetector.BaseType.FARM, farms,
+                BaseDetector.BaseType.STASH, stashes).forEach((type, setting) -> {
+                    if (setting.get()) {
+                        types.add(type);
+                    }
+                });
+        return types.isEmpty() ? EnumSet.allOf(BaseDetector.BaseType.class) : types;
+    }
+
+    @Override
+    protected void onSettingChanged(Setting<?> setting) {
+        if (isEnabled() && detector != null && List.of(smp, media, farms, stashes).contains(setting)) {
+            detector = new BaseDetector(wanted(), finders());
+        }
+    }
+
     private boolean lookForBase(MinecraftClient client, ClientPlayerEntity self) {
         if (--untilCheck > 0) {
             return false;
@@ -244,11 +279,19 @@ public final class BaseHunter extends Module {
             VoidVisuals.LOGGER.info("Base Hunter turned down {} ({}% sure): {}", where, place.sure(), place.contents());
             return;
         }
-        if (!logOutAtBase.get()) {
-            finish("found base at " + where);
+        int griefed = skipGriefed.get() ? GriefCheck.griefed(world, place) : 0;
+        if (griefed >= GRIEFED) {
+            detector.turnDown(place);
+            Notifications.push("Base Hunter: the base at " + where + " looks griefed, digging on");
+            VoidVisuals.LOGGER.info("Base Hunter skipped {}, {}% sure it was griefed: {}, {}", where, griefed, place.type(), place.contents());
             return;
         }
-        StringBuilder text = new StringBuilder("At " + where + ", AI is " + place.sure() + "% sure\n" + place.contents());
+        VoidVisuals.LOGGER.info("Base Hunter found {} at {} ({}% sure, {}% griefed): {}", place.type(), where, place.sure(), griefed, place.contents());
+        if (!logOutAtBase.get()) {
+            finish("found base at " + where + ": " + place.type());
+            return;
+        }
+        StringBuilder text = new StringBuilder(place.type() + " at " + where + ", AI is " + place.sure() + "% sure\n" + place.contents());
         if (picture != null) {
             text.append("\nPicture: screenshots/").append(picture);
         }

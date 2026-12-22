@@ -166,7 +166,7 @@ public final class SusChunkFinder extends ChunkFinder {
     }
 
     /** Whether the block never generates (except in End cities). */
-    static boolean isPlayerBlock(BlockState state) {
+    private static boolean isPlayerBlock(BlockState state) {
         Block block = state.getBlock();
         return PLAYER_BLOCKS.contains(block) || block instanceof ShulkerBoxBlock || block instanceof AnvilBlock;
     }

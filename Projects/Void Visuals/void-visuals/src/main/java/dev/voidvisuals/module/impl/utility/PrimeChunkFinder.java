@@ -26,13 +26,12 @@ import java.util.Map;
  * bricks of a trial chamber.
  */
 public final class PrimeChunkFinder extends ChunkFinder {
-    static final int REDSTONE = 0;
-    static final int HOPPERS = 1;
-    static final int STORAGE = 2;
-    static final int WORKSHOP = 3;
-    static final int FARMS = 4;
-    static final int BUILDING = 5;
-    static final int KIND_COUNT = 6;
+    private static final int REDSTONE = 0;
+    private static final int HOPPERS = 1;
+    private static final int STORAGE = 2;
+    private static final int WORKSHOP = 3;
+    private static final int FARMS = 4;
+    private static final int BUILDING = 5;
     /** The share of its amount a sign must reach to count as one of the signs needed. */
     private static final double PRESENT = 0.25;
 
@@ -147,12 +146,7 @@ public final class PrimeChunkFinder extends ChunkFinder {
         return false;
     }
 
-    /** The sign a block belongs to, or -1. */
-    static int kindOf(BlockState state) {
-        return KINDS.getOrDefault(state.getBlock(), -1);
-    }
-
-    static boolean isSign(BlockState state) {
+    private static boolean isSign(BlockState state) {
         return KINDS.containsKey(state.getBlock());
     }
 }

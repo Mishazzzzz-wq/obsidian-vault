@@ -1,6 +1,7 @@
 package dev.voidvisuals.module.impl.utility;
 
 import dev.voidvisuals.ai.BaseAi;
+import dev.voidvisuals.ai.BlockKinds;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -13,6 +14,8 @@ import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Heightmap;
@@ -22,10 +25,12 @@ import net.minecraft.world.chunk.WorldChunk;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Looks for places worth a closer look (chunk marks or containers close together), counts what is around them and
- * lets the {@link BaseAi} judge.
+ * lets the {@link BaseAi} judge whether they are a base of a wanted type.
  */
 final class BaseDetector {
     /** Chunks this far apart still belong to one place. */
@@ -35,16 +40,40 @@ final class BaseDetector {
 
     /**
      * Something that may be a base. {@code things} are its containers, furnaces and other blocks with contents, and
-     * {@code sure} is how sure the AI is of a good base, in percent.
+     * {@code sure} is how sure the AI is of a base of a wanted type, in percent.
      */
-    record Place(ChunkPos chunk, BlockPos middle, List<BlockPos> things, int marks, int sure, String contents) {
+    record Place(ChunkPos chunk, BlockPos middle, List<BlockPos> things, int marks, int sure, String type, String contents) {
     }
+
+    /** The types of base the AI knows. */
+    enum BaseType {
+        SMP("smp", "SMP base"), MEDIA("media", "Gambling or media base"), FARM("farm", "Automated farm"), STASH("stash", "Stash");
+
+        private final int answer;
+        private final String label;
+
+        BaseType(String name, String label) {
+            this.answer = List.of(BaseAi.answers()).indexOf(name);
+            this.label = label;
+        }
+    }
+
+    /** For each of the {@link BlockKinds}, which input of the AI it is. */
+    private static final int[] INPUT = BlockKinds.names().stream().mapToInt(name -> List.of(BaseAi.inputs()).indexOf(name)).toArray();
+    private static final int VILLAGERS = List.of(BaseAi.inputs()).indexOf("villagers");
+    /** How the inputs of the AI are called on screen, where their own name isn't clear. */
+    private static final Map<String, String> LABELS = Map.of("redstone", "redstone parts", "games", "droppers, lamps and note blocks",
+            "storage", "chests and barrels", "shulkers", "shulker boxes", "workshop", "furnaces and work blocks", "farms", "farm blocks",
+            "show", "glass, concrete and other building blocks", "rare", "blocks that rarely generate");
 
     private final ChunkFinder[] finders;
     /** How much each turned down place showed then. */
     private final Long2IntOpenHashMap turnedDown = new Long2IntOpenHashMap();
 
-    BaseDetector(ChunkFinder... finders) {
+    private final Set<BaseType> wanted;
+
+    BaseDetector(Set<BaseType> wanted, ChunkFinder... finders) {
+        this.wanted = wanted;
         this.finders = finders;
     }
 
@@ -119,10 +148,8 @@ final class BaseDetector {
         return judge(world, place.chunk, start, ignore, place.marks);
     }
 
-    private static Place judge(ClientWorld world, ChunkPos middle, BlockPos start, int ignore, int marks) {
-        int[] counts = new int[PrimeChunkFinder.KIND_COUNT];
-        int rare = 0;
-        int bells = 0;
+    private Place judge(ClientWorld world, ChunkPos middle, BlockPos start, int ignore, int marks) {
+        double[] counts = new double[BaseAi.inputs().length];
         List<BlockPos> things = new ArrayList<>();
         for (ChunkPos pos : around(middle)) {
             WorldChunk chunk = world.getChunkManager().getWorldChunk(pos.x, pos.z);
@@ -132,21 +159,13 @@ final class BaseDetector {
             ChunkSection[] sections = chunk.getSectionArray();
             for (int i = 0; i < sections.length; i++) {
                 ChunkSection section = sections[i];
-                if (section.isEmpty() || !section.hasAny(state -> PrimeChunkFinder.isSign(state) || SusChunkFinder.isPlayerBlock(state)
-                        || state.isOf(Blocks.BELL)) || isStructure(chunk, chunk.sectionIndexToCoord(i), section)) {
-                    continue;
+                if (!section.isEmpty() && section.hasAny(BlockKinds::counts) && !isStructure(chunk, chunk.sectionIndexToCoord(i), section)) {
+                    section.getBlockStateContainer().count((state, count) -> BlockKinds.each(state, kind -> {
+                        if (INPUT[kind] >= 0) {
+                            counts[INPUT[kind]] += count;
+                        }
+                    }));
                 }
-                int[] found = new int[2];
-                section.getBlockStateContainer().count((state, count) -> {
-                    int kind = PrimeChunkFinder.kindOf(state);
-                    if (kind >= 0) {
-                        counts[kind] += count;
-                    }
-                    found[0] += SusChunkFinder.isPlayerBlock(state) ? count : 0;
-                    found[1] += state.isOf(Blocks.BELL) ? count : 0;
-                });
-                rare += found[0];
-                bells += found[1];
             }
             for (BlockEntity entity : chunk.getBlockEntities().values()) {
                 BlockPos at = entity.getPos();
@@ -155,28 +174,26 @@ final class BaseDetector {
                 }
             }
         }
-        int storage = counts[PrimeChunkFinder.STORAGE];
-        int hoppers = counts[PrimeChunkFinder.HOPPERS];
-        int redstone = counts[PrimeChunkFinder.REDSTONE];
-        int workshop = counts[PrimeChunkFinder.WORKSHOP];
-        int farms = counts[PrimeChunkFinder.FARMS];
-        int building = counts[PrimeChunkFinder.BUILDING];
-        double sure = BaseAi.judge(redstone, hoppers, storage, workshop, farms, building, rare, bells);
-        List<String> contents = new ArrayList<>();
-        add(contents, storage, "storage blocks");
-        add(contents, hoppers, "hoppers");
-        add(contents, redstone, "redstone parts");
-        add(contents, workshop, "furnaces and work blocks");
-        add(contents, farms, "farm blocks");
-        add(contents, building, "building blocks");
-        add(contents, rare, "blocks that never generate");
-        return new Place(middle, middle(world, middle, things), things, marks, (int) Math.floor(sure * 100), String.join(", ", contents));
-    }
-
-    private static void add(List<String> list, int count, String what) {
-        if (count > 0) {
-            list.add(count + " " + what);
+        for (Entity entity : world.getEntities()) {
+            if (entity instanceof VillagerEntity && entity.getChunkPos().getChebyshevDistance(middle) <= REACH && isFar(entity.getChunkPos(), start, ignore)) {
+                counts[VILLAGERS]++;
+            }
         }
+        double[] answers = BaseAi.judge(counts);
+        BaseType type = null;
+        for (BaseType one : wanted) {
+            type = type == null || answers[one.answer] > answers[type.answer] ? one : type;
+        }
+        // With every type wanted, a base that fits none of them well is still a base.
+        double sure = wanted.size() == BaseType.values().length ? Math.max(answers[0], answers[type.answer]) : answers[type.answer];
+        List<String> contents = new ArrayList<>();
+        for (int i = 0; i < counts.length; i++) {
+            if (counts[i] > 0) {
+                contents.add((int) counts[i] + " " + LABELS.getOrDefault(BaseAi.inputs()[i], BaseAi.inputs()[i]));
+            }
+        }
+        return new Place(middle, middle(world, middle, things), things, marks, (int) (sure * 100),
+                answers[type.answer] >= 0.5 ? type.label : "Base", String.join(", ", contents));
     }
 
     /** The thing with the most others close by, or the surface if there are none. */

@@ -141,9 +141,11 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 - **PvP → Shieldbreaker** (off by default): when you hit a player whose shield would block it, the hit is made with an
   axe from your hotbar, which disables the shield. It never attacks for you, and anti-cheats may detect it.
   - Switch Back returns to the item you were holding. Only With Sword limits it to when you hold a sword.
-- **PvP → Auto Stun Slam** (off by default): when you hit a blocking player while falling, an axe disables the shield, a
-  mace smash follows at once, and you're back on the item you were holding. Needs an axe and a mace in your hotbar.
-  - Only When Falling (on by default) waits until you've fallen over 1.5 blocks, which a smash needs.
+- **PvP → Auto Stun Slam** (off by default): when you hit a blocking player, an axe disables the shield, a mace hit
+  follows, and you're back on the item you were holding, whatever it was, spears too. Needs an axe and a mace in your hotbar.
+  - A mace only hits hard after a fall of over 1.5 blocks. Click earlier in a fall and it holds the mace until then. On the
+    ground or in a normal jump the mace hit is weak (under one heart).
+  - Smash Only (off by default) acts only once you've fallen far enough for a smash.
   - With Shieldbreaker on too, the slam goes first and Shieldbreaker handles the hits it skips.
   - A warning that anti-cheats may flag you shows each time it turns on.
 - **PvP → Attack Aura** (off by default): fights the nearest player you can see. Almost every server bans this, and nothing
@@ -184,10 +186,14 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - It stops on its Toggle Key, low health, damage that isn't from a mob, a full inventory, or when no tool fits or the tool is
     about to break. It pauses while a menu is open. **Log Out on Low Health** (off by default) also leaves the server.
 - **Utility → Base Hunter** (off by default): digs a tunnel the way you face until it finds a base, then logs out with
-  "Found base", the coordinates and what is there. Many servers ban this, and a warning shows each time it turns on.
+  "Found base", its type, the coordinates and what is there. Many servers ban this, and a warning shows each time it turns on.
   - **Hints:** Sus and Prime Chunk Finder marks close together (**Chunk Marks**), or containers close together (**Storage**).
     Both work with those modules off. **Ignore Near Start** skips your own base.
-  - **Built-in AI:** a small neural network inside the mod decides from the blocks around a hint. It needs no account, key or
+  - **Types:** pick any of **SMP Bases** (chests, beds, work blocks, often villagers), **Media Bases** (gambling halls with droppers,
+    lamps and redstone, or big glass, concrete and quartz builds), **Farms** (hoppers with redstone, or many spawners) and
+    **Stashes** (lots of chests or shulker boxes). The "Found base" screen names the type.
+  - **Skip Griefed:** digs on when a base looks blown up, broken, burnt or flooded with lava.
+  - **Built-in AI:** small neural networks inside the mod decide from the blocks around a hint. It needs no account, key or
     internet, and nothing is sent anywhere. **AI Certainty** (80 %) sets how sure it must be.
   - **Freecam look:** the camera flies over while you stand still, and a picture is saved in `screenshots`. The picture is for
     you; the AI judges the blocks, not the picture.

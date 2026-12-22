@@ -5,6 +5,11 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Base types, grief check, Auto Stun Slam fix #dune #utility #pvp
+- **Base Hunter looks for types:** SMP bases, gambling and media bases, automated farms and stashes, each with a switch. Code: `BaseDetector.java`, `ai/BlockKinds.java`, `assets/voidvisuals/ai/blocks.json`.
+- **Skip Griefed:** a second small network spots ragged walls, holes, fire, spilled lava and scattered items, and it digs on. Code: `GriefCheck.java`, `tools/base-ai/grief.py`.
+- **Fixed: Auto Stun Slam only broke the shield.** Without a fall of over 1.5 blocks it left the hit to Shieldbreaker. The mace now always follows the axe and waits for the fall if you click early. It also works from a spear, whose stab never reached the module (`mixin/SpearAttackMixin.java`).
+
 ## 2026-12-22 — Base Hunter #dune #utility
 - **Base Hunter** (Utility, off by default): tunnels until it finds a base, looks at it with Freecam, saves a picture and logs out with "Found base". It goes around caves, mends or swaps its pickaxe, fights mobs and logs out below 7 hearts. Code: `module/impl/utility/BaseHunter.java`, `BaseDetector.java`, `BaseInspector.java`.
 - **Built-in AI:** a small neural network that runs inside the mod, with no account or internet. Code: `ai/BaseAi.java`; training: `void-visuals/tools/base-ai/`.

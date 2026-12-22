@@ -125,7 +125,7 @@ tags: [voidvisuals, decisions]
 ## 2026-12-22 — Auto Stun Slam #pvp
 - **Same terms as Shieldbreaker:** off by default, only extends your own attack, nothing hides it.
 - **Both hits go out together.** The server drops the shield on the axe hit, so the mace hit right after it lands.
-- **Only When Falling is on by default,** because a mace only gets its smash bonus after a fall of over 1.5 blocks.
+- **Only When Falling is on by default,** because a mace only gets its smash bonus after a fall of over 1.5 blocks. (Superseded the same day: in a normal jump it then only broke the shield, which looked broken. The mace now always follows; **Smash Only** brings the old way back. The setting has a new name so that old saved settings don't keep the problem.)
 
 ## 2026-12-22 — Base Hunter #utility
 - **Own module, not an Auto Miner mode.** Both use the same digging code (`mine/PathDigger.java`).
@@ -133,5 +133,7 @@ tags: [voidvisuals, decisions]
 - **The AI is built in.** A first version asked Claude with an API key. It was replaced before release: no account, no cost, and nothing leaves the computer.
 - **It judges block counts, not the picture.** A network that understands pictures would make the mod many times bigger.
 - **Trained on real terrain and made-up bases.** The terrain is real (about 11,500 untouched chunks with villages, mansions, strongholds, bastions and more). The player builds are simulated in `tools/base-ai/train.py`, because there is no list of real bases.
-- **80 % by default.** The surest natural place, a mansion with 44 chests, gets 74 %.
+- **80 % by default.** The surest natural place, a mansion, gets 34 %.
+- **One answer per type,** because a base can be a home and a farm at once. The surest answer counts.
+- **Grief is judged by a second network,** only close to the middle and only from crafted blocks, so caves around a base don't look like damage. It learned from simulated buildings, whole and damaged.
 - **It doesn't react to staff,** and nothing hides it from anti-cheats.

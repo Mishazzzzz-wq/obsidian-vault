@@ -32,6 +32,7 @@
     "PlayerEspMixin",
     "PlayerListEntryMixin",
     "PlayerListHudMixin",
+    "SpearAttackMixin",
     "TntMinecartEntityMixin",
     "WorldMixin"
   ],
