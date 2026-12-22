@@ -13,7 +13,7 @@ Client users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Dune Client gives an unfair advantage. Fourteen modules are the
+Out of the box, nothing in Dune Client gives an unfair advantage. Fifteen modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
@@ -30,9 +30,10 @@ exception, and all are **off by default**:
 - **Attack Aura** fights other players for you. Almost every server bans this.
 - **Auto Totem** puts totems in your offhand for you, which most servers ban.
 - **Auto Miner** finds blocks through terrain, which is X-ray, and mines them for you.
+- **Base Hunter** digs tunnels for you and finds bases through terrain, which is X-ray.
 
 Many servers treat seeing through walls and combat automation as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those fourteen off.
+before you turn any of them on. Everything below describes the mod with those fifteen off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -182,6 +183,18 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
     and piglins are left alone. It stops near a Warden, Wither, Ender Dragon, Ravager or Elder Guardian.
   - It stops on its Toggle Key, low health, damage that isn't from a mob, a full inventory, or when no tool fits or the tool is
     about to break. It pauses while a menu is open. **Log Out on Low Health** (off by default) also leaves the server.
+- **Utility → Base Hunter** (off by default): digs a tunnel the way you face until it finds a base, then logs out with
+  "Found base", the coordinates and what is there. Many servers ban this, and a warning shows each time it turns on.
+  - **Hints:** Sus and Prime Chunk Finder marks close together (**Chunk Marks**), or containers close together (**Storage**).
+    Both work with those modules off. **Ignore Near Start** skips your own base.
+  - **Built-in AI:** a small neural network inside the mod decides from the blocks around a hint. It needs no account, key or
+    internet, and nothing is sent anywhere. **AI Certainty** (80 %) sets how sure it must be.
+  - **Freecam look:** the camera flies over while you stand still, and a picture is saved in `screenshots`. The picture is for
+    you; the AI judges the blocks, not the picture.
+  - **Log Out Below** (7 hearts) leaves the server at low health, also while the camera is away. Auto Reconnect doesn't rejoin.
+  - **Avoid Caves** goes around caves, mineshafts, water and lava. **Fight Mobs** works as in Auto Miner; it logs out near a Warden or boss.
+  - **Mend Pickaxe** throws bottles o' enchanting from your inventory when a Mending pickaxe gets low, then puts your offhand item
+    back. A worn-out pickaxe is swapped for a spare one from your inventory.
 - **Utility → Storage ESP** (off by default): shows containers through terrain, as outlines or filled boxes.
   - Chests, trapped chests, ender chests, shulker boxes, barrels and other containers each have a switch and a color.
   - Range up to 256 blocks, within the chunks the server has sent. It can't show what's inside.
@@ -357,6 +370,7 @@ All PvP modules are off by default.
 | 42 | Staff Alert | Warns when likely staff come near. |
 | 43 | Spotify | HUD card with the song playing on your Spotify. |
 | 44 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+| 45 | Base Hunter | Tunnels until its built-in AI finds a base, then logs out with "Found base". Off by default. This is X-ray and plays for you. |
 
 ## Performance
 

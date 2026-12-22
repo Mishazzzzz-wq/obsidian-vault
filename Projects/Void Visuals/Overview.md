@@ -8,7 +8,7 @@ Formerly Void Visuals; the folder, notes and mod id keep the old name.
 #voidvisuals
 
 A client-side, purely cosmetic Fabric mod for **Minecraft 1.21.11** (Java 21, Fabric Loader 0.20.1+, Fabric API).
-It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. It adds fourteen opt-in exceptions, Shieldbreaker and Auto Stun Slam (automate part of a fight), Attack Aura (fights for you), Auto Miner (mines for you), Auto Totem (handles totems for you), Player ESP, Tracers, Nametags, Block ESP, Freecam (passes through blocks), Geode Finder, Storage ESP and Sus Chunk Finder (off by default, may be bannable; see [[Decisions]]).
+It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. It adds fifteen opt-in exceptions, Shieldbreaker and Auto Stun Slam (automate part of a fight), Attack Aura (fights for you), Auto Miner (mines for you), Base Hunter (tunnels and looks for bases for you), Auto Totem (handles totems for you), Player ESP, Tracers, Nametags, Block ESP, Freecam (passes through blocks), Geode Finder, Storage ESP and Sus Chunk Finder (off by default, may be bannable; see [[Decisions]]).
 
 Current version: **v1** (`files/dune-client-v1.jar`), the successor of Void Visuals v3.
 
@@ -22,7 +22,7 @@ Current version: **v1** (`files/dune-client-v1.jar`), the successor of Void Visu
 - **Characters:** original 3D player-model replacements and a `.bbmodel` / `.geo.json` importer
 - **Nameswitch:** shows another player's skin and name on your own player, locally only
 - **Cosmetics sync (v3):** optional self-hosted server so other Dune Client users see your cosmetics, character and emotes
-- **Utility:** Freecam, Geode Finder, Storage ESP, Block ESP, Sus Chunk Finder, Prime Chunk Finder, Auto Reconnect, Staff Alert, Spotify, HUD Widgets
+- **Utility:** Freecam, Geode Finder, Storage ESP, Block ESP, Sus Chunk Finder, Prime Chunk Finder, Auto Miner, Base Hunter, Auto Reconnect, Staff Alert, Spotify, HUD Widgets
 - **v1 modules:** sky, fog, particles, time and weather, glass hands, item view, chams, shockwave, PvP visuals, crosshair, configs
 
 ## Keybinds

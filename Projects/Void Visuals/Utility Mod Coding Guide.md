@@ -88,7 +88,7 @@ public final class Example extends Module {
 | Mixin | Purpose |
 |---|---|
 | `ClientPlayerInteractionManagerMixin` | before and after every attack (Shieldbreaker, Auto Stun Slam) |
-| `AutomationInputMixin` | presses movement keys (Attack Aura, Auto Miner) |
+| `AutomationInputMixin` | presses movement keys (Attack Aura, Auto Miner, Base Hunter) |
 | `FreecamInputMixin` | stops movement while the camera flies |
 | `PlayerEspMixin`, `PlayerEspWorldMixin` | outlines, also in areas the game hasn't drawn |
 
@@ -156,6 +156,7 @@ client.interactionManager.stopUsingItem(self); // a drawn bow fires here
 - Only chunks the server has sent can be searched. Servers with anti-X-ray send fake ores.
 - Sus Chunk Finder scores signs of players (long kelp and vines, sideways deepslate, blocks that never generate) and adds them up.
 - Prime Chunk Finder counts blocks that also generate naturally, so its amounts were measured: score untouched chunks around every structure and stay above the highest. When a chunk can't be judged without its neighbors, keep its old mark, or marks vanish as you leave.
+- Wait for the chunks around a place before judging it, or half a room gets judged. Measure on many structures: a rule tuned without mansions called their chest rooms a base.
 
 ## Drawing through walls
 - Draw in the `WorldRender` event through `WorldDraw`: `xrayLines()` and `xrayColor()` ignore depth. Draw fills before lines.
@@ -220,7 +221,7 @@ Tips:
 | Outline missing in caves | the game skips entities in undrawn sections | test far away and enclosed |
 
 ## House rules
-- Anything that sees through walls or plays by itself is **off by default**, listed under Fair play in the README, and says that servers may ban it. Attack Aura, Auto Stun Slam, Auto Miner and Auto Totem also show a warning when they turn on.
+- Anything that sees through walls or plays by itself is **off by default**, listed under Fair play in the README, and says that servers may ban it. Attack Aura, Auto Stun Slam, Auto Miner, Base Hunter and Auto Totem also show a warning when they turn on.
 - Nothing hides from anti-cheats or staff. Use these modules on your own server or with people who agreed.
 - Normal reach, normal digging speed, normal item times.
 - Meteor Client is GPL: look at what a feature does, but never copy its code.
@@ -237,6 +238,7 @@ Tips:
 | Shieldbreaker, Auto Stun Slam, Auto Totem | `module/impl/pvp/` |
 | Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java`, `AuraWater.java`, `AuraWebs.java`, `AuraPlace.java`, `AuraBag.java` |
 | Auto Miner | `module/impl/utility/AutoMiner.java`, `mine/` |
+| Base Hunter | `module/impl/utility/BaseHunter.java`, `BaseDetector.java`, `BaseInspector.java`, `mine/`; its AI is `ai/BaseAi.java`, trained by `void-visuals/tools/base-ai/train.py` |
 
 ## Not built yet
 Attack Aura modes Pot, NethPot, Spear Mace, Cart and Mole (how Mole is played still has to be explained).

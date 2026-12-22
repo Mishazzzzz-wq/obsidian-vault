@@ -1,7 +1,6 @@
 package dev.voidvisuals.module.impl.utility;
 
 import dev.voidvisuals.VoidVisuals;
-import dev.voidvisuals.ai.BaseAi;
 import dev.voidvisuals.hud.Notifications;
 import dev.voidvisuals.mine.CaveRule;
 import dev.voidvisuals.mine.MinePlanner;
@@ -28,7 +27,7 @@ import java.util.Locale;
 
 /**
  * Digs a long tunnel the way you face until something in the loaded chunks may be a base. Then it flies Freecam
- * there, judges the place by its blocks and, with an API key, by a picture, and logs out if it is a good one. It goes
+ * there for a picture, and logs out if the built-in AI is sure enough that it is a good one. It goes
  * around caves, mends its pickaxe, fights mobs that come close and logs out at low health.
  *
  * <p>Off by default: it plays by itself and finds bases through terrain, which many servers ban.
@@ -42,8 +41,8 @@ public final class BaseHunter extends Module {
     private static final int MAX_BACK = 6;
     private static final int MAX_CLIMB = 10;
     private static final int CHECK_TICKS = 20;
-    /** With the AI deciding, places rated this much of a good base get a look too. */
-    private static final double AI_SHARE = 0.6;
+    /** Places with this much of the certainty get a look too: more of them may load meanwhile. */
+    private static final double LOOK_SHARE = 0.5;
     /** Times in a row it may get stuck on the way before it stops. */
     private static final int MAX_STUCK = 6;
 
@@ -51,11 +50,9 @@ public final class BaseHunter extends Module {
             "Leaves the server when your health drops below this", 7, 1, 9.5, 0.5).suffix(" hearts"));
     private final BooleanSetting logOutAtBase = addSetting(new BooleanSetting("Log Out at Base",
             "Leaves the server when a base is found and shows where it is. Off: only stops", true));
-    private final NumberSetting goodRating = addSetting(new NumberSetting("Good Base",
-            "How high it must rate a place, out of 100. Villages and other structures stay under about 25", 50, 25, 100, 5));
-    private final BooleanSetting askAi = addSetting(new BooleanSetting("AI Check",
-            "Lets Claude look at a picture of the place and decide. Needs your own API key in config/voidvisuals/claude-key.txt; each look costs a little",
-            true));
+    private final NumberSetting certainty = addSetting(new NumberSetting("AI Certainty",
+            "How sure the built-in AI must be that a place is a good base. Lower: more finds, but also a mansion or an old camp now and then",
+            80, 50, 99, 1).suffix("%"));
     private final NumberSetting marks = addSetting(new NumberSetting("Chunk Marks",
             "Takes a closer look at this many Sus and Prime Chunk Finder marks close together. Works with those modules off too", 2, 1, 10, 1));
     private final NumberSetting storage = addSetting(new NumberSetting("Storage",
@@ -122,9 +119,6 @@ public final class BaseHunter extends Module {
             Modules.AUTO_MINER.setEnabled(false);
         }
         Notifications.push("Base Hunter: anti-cheats may flag you for this");
-        if (askAi.get() && !BaseAi.hasKey()) {
-            Notifications.push("Base Hunter: no API key for AI Check, using its own rating");
-        }
     }
 
     @Override
@@ -185,15 +179,11 @@ public final class BaseHunter extends Module {
             inspector.cancel(); // Fight first. The place is still there afterwards.
         }
         if (inspector.isBusy()) {
-            BaseInspector.Result result = inspector.tick(client);
-            if (result != null) {
-                judged(client, result);
-                return;
+            release(client);
+            if (inspector.tick(client)) {
+                judge(client);
             }
-            if (inspector.isFlying()) {
-                release(client);
-                return;
-            }
+            return;
         }
         if (client.currentScreen != null || Freecam.active || self.isSpectator() || Modules.ATTACK_AURA.input() != null) {
             release(client);
@@ -208,7 +198,7 @@ public final class BaseHunter extends Module {
             }
         }
         input = PathDigger.STAND;
-        if (inspector.isBusy() || lookForBase(client, self)) {
+        if (lookForBase(client, self)) {
             digger.letGo(client);
             return;
         }
@@ -232,37 +222,33 @@ public final class BaseHunter extends Module {
             return false;
         }
         untilCheck = CHECK_TICKS;
-        boolean ai = askAi.get() && BaseAi.hasKey();
-        int good = goodRating.get().intValue();
         BaseDetector.Place place = detector.find(world, start, ignore.get().intValue(), marks.get().intValue(), storage.get().intValue(),
-                ai ? (int) (good * AI_SHARE) : good);
+                (int) (certainty.get() * LOOK_SHARE));
         if (place == null) {
             return false;
         }
-        inspector.start(client, self, place, good, ai);
+        inspector.start(client, self, place);
         return true;
     }
 
-    private void judged(MinecraftClient client, BaseInspector.Result result) {
-        BaseDetector.Place place = inspector.place();
+    /** After the look: leaves if it is a good base, else digs on. */
+    private void judge(MinecraftClient client) {
+        BaseDetector.Place place = detector.again(world, inspector.place(), start, ignore.get().intValue());
         String picture = inspector.picture();
         inspector.cancel();
         BlockPos at = place.middle();
         String where = at.getX() + " " + at.getY() + " " + at.getZ();
-        if (!result.good()) {
+        if (place.sure() < certainty.get()) {
             detector.turnDown(place);
-            Notifications.push("Base Hunter: not a good base at " + where + ", digging on");
-            VoidVisuals.LOGGER.info("Base Hunter turned down {} (rated {}): {}", where, place.rating(), result.text());
+            Notifications.push("Base Hunter: only " + place.sure() + "% sure of a base at " + where + ", digging on");
+            VoidVisuals.LOGGER.info("Base Hunter turned down {} ({}% sure): {}", where, place.sure(), place.contents());
             return;
         }
         if (!logOutAtBase.get()) {
             finish("found base at " + where);
             return;
         }
-        StringBuilder text = new StringBuilder("At " + where + ", rated " + place.rating() + "/100\n" + place.contents());
-        if (result.text() != null) {
-            text.append("\nAI: ").append(result.text());
-        }
+        StringBuilder text = new StringBuilder("At " + where + ", AI is " + place.sure() + "% sure\n" + place.contents());
         if (picture != null) {
             text.append("\nPicture: screenshots/").append(picture);
         }

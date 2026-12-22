@@ -1,14 +1,12 @@
 package dev.voidvisuals.module.impl.utility;
 
 import dev.voidvisuals.VoidVisuals;
-import dev.voidvisuals.ai.BaseAi;
-import dev.voidvisuals.hud.Notifications;
 import dev.voidvisuals.module.Modules;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.util.Util;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -20,9 +18,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 
-/** Flies Freecam to a possible base, takes a picture and has it judged. Your player stays where it is. */
+/** Flies Freecam to a possible base and saves a picture of it. Your player stays where it is. */
 final class BaseInspector {
     /** Ticks for the game to draw the place, at least and at most. */
     private static final int MIN_LOOK = 30;
@@ -31,21 +28,14 @@ final class BaseInspector {
     private static final int AROUND = 7;
     private static final int SIGHT = 16;
     private static final int THINGS = 24;
-    private static final int PICTURE_WIDTH = 1280;
-
-    record Result(boolean good, String text) {
-    }
 
     private record View(Vec3d eye, Vec3d at) {
     }
 
     private BaseDetector.Place place;
-    private boolean askAi;
-    private int goodRating;
     private boolean flying;
     private int looked;
     private String picture;
-    private volatile CompletableFuture<Result> judging;
 
     boolean isBusy() {
         return place != null;
@@ -60,13 +50,10 @@ final class BaseInspector {
         return place;
     }
 
-    void start(MinecraftClient client, ClientPlayerEntity self, BaseDetector.Place place, int goodRating, boolean askAi) {
+    void start(MinecraftClient client, ClientPlayerEntity self, BaseDetector.Place place) {
         this.place = place;
-        this.goodRating = goodRating;
-        this.askAi = askAi;
         looked = 0;
         picture = null;
-        judging = null;
         Modules.FREECAM.setEnabled(true);
         flying = Freecam.active;
         if (flying) {
@@ -77,33 +64,27 @@ final class BaseInspector {
         }
     }
 
-    /** One tick. Returns the verdict once there is one, else null. */
-    Result tick(MinecraftClient client) {
-        if (flying) {
-            looked++;
-            if (!Freecam.active) {
-                flying = false; // Turned off by hand: judge without a picture.
-                judge(null);
-            } else if (looked >= MIN_LOOK && client.worldRenderer.isTerrainRenderComplete() || looked >= MAX_LOOK) {
-                shoot(client);
-                land();
-            }
-            return null;
+    /** One tick. Returns whether the look is over, with or without a {@link #picture()}. */
+    boolean tick(MinecraftClient client) {
+        if (!flying) {
+            return true; // Freecam couldn't start.
         }
-        CompletableFuture<Result> future = judging;
-        if (future == null && looked == 0) {
-            judge(null); // Freecam couldn't start.
+        looked++;
+        if (!Freecam.active) {
+            flying = false; // Turned off by hand.
+            return true;
         }
-        if (future == null || !future.isDone()) {
-            return null;
+        if (looked >= MIN_LOOK && client.worldRenderer.isTerrainRenderComplete() || looked >= MAX_LOOK) {
+            shoot(client);
+            land();
+            return true;
         }
-        return future.join();
+        return false;
     }
 
     void cancel() {
         land();
         place = null;
-        judging = null;
     }
 
     private void land() {
@@ -117,50 +98,15 @@ final class BaseInspector {
         BlockPos at = place.middle();
         picture = "base_" + at.getX() + "_" + at.getY() + "_" + at.getZ() + ".png";
         Path file = client.runDirectory.toPath().resolve(ScreenshotRecorder.SCREENSHOTS_DIRECTORY).resolve(picture);
-        BaseDetector.Place shown = place;
-        // The picture is copied from the graphics card a little later.
-        ScreenshotRecorder.takeScreenshot(client.getFramebuffer(), image -> {
-            byte[] small = null;
+        // The picture is copied from the graphics card a little later, also after leaving the server.
+        ScreenshotRecorder.takeScreenshot(client.getFramebuffer(), image -> Util.getIoWorkerExecutor().execute(() -> {
             try (image) {
                 Files.createDirectories(file.getParent());
                 image.writeTo(file);
-                small = askAi ? shrink(image) : null;
             } catch (IOException e) {
                 VoidVisuals.LOGGER.warn("Base Hunter could not save its picture", e);
             }
-            if (place == shown) {
-                judge(small);
-            }
-        });
-    }
-
-    private static byte[] shrink(NativeImage image) throws IOException {
-        int width = Math.min(PICTURE_WIDTH, image.getWidth());
-        int height = Math.max(1, image.getHeight() * width / image.getWidth());
-        Path file = Files.createTempFile("base", ".png");
-        try (NativeImage small = new NativeImage(width, height, false)) {
-            image.resizeSubRectTo(0, 0, image.getWidth(), image.getHeight(), small);
-            small.writeTo(file);
-            return Files.readAllBytes(file);
-        } finally {
-            Files.deleteIfExists(file);
-        }
-    }
-
-    private void judge(byte[] image) {
-        Result own = new Result(place.rating() >= goodRating, null);
-        if (!askAi || image == null) {
-            judging = CompletableFuture.completedFuture(own);
-            return;
-        }
-        judging = BaseAi.judge(image, place.contents())
-                .thenApply(v -> new Result(v.good(), v.reason()))
-                .exceptionally(error -> {
-                    Throwable cause = error.getCause() == null ? error : error.getCause();
-                    VoidVisuals.LOGGER.warn("Base Hunter's AI check failed: {}", cause.toString());
-                    MinecraftClient.getInstance().execute(() -> Notifications.push("Base Hunter: AI check failed (" + cause.getMessage() + "), using its own rating"));
-                    return own;
-                });
+        }));
     }
 
     /** The file name of the picture, or null. */

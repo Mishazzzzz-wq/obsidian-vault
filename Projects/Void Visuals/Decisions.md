@@ -126,3 +126,12 @@ tags: [voidvisuals, decisions]
 - **Same terms as Shieldbreaker:** off by default, only extends your own attack, nothing hides it.
 - **Both hits go out together.** The server drops the shield on the axe hit, so the mace hit right after it lands.
 - **Only When Falling is on by default,** because a mace only gets its smash bonus after a fall of over 1.5 blocks.
+
+## 2026-12-22 — Base Hunter #utility
+- **Own module, not an Auto Miner mode.** Both use the same digging code (`mine/PathDigger.java`).
+- **Chunk marks are only a hint.** Marks or containers make it look closer; the AI decides.
+- **The AI is built in.** A first version asked Claude with an API key. It was replaced before release: no account, no cost, and nothing leaves the computer.
+- **It judges block counts, not the picture.** A network that understands pictures would make the mod many times bigger.
+- **Trained on real terrain and made-up bases.** The terrain is real (about 11,500 untouched chunks with villages, mansions, strongholds, bastions and more). The player builds are simulated in `tools/base-ai/train.py`, because there is no list of real bases.
+- **80 % by default.** The surest natural place, a mansion with 44 chests, gets 74 %.
+- **It doesn't react to staff,** and nothing hides it from anti-cheats.

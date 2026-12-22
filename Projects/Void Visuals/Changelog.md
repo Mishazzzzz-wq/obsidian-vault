@@ -5,6 +5,11 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Base Hunter #dune #utility
+- **Base Hunter** (Utility, off by default): tunnels until it finds a base, looks at it with Freecam, saves a picture and logs out with "Found base". It goes around caves, mends or swaps its pickaxe, fights mobs and logs out below 7 hearts. Code: `module/impl/utility/BaseHunter.java`, `BaseDetector.java`, `BaseInspector.java`.
+- **Built-in AI:** a small neural network that runs inside the mod, with no account or internet. Code: `ai/BaseAi.java`; training: `void-visuals/tools/base-ai/`.
+- **Shared parts:** the digging moved out of Auto Miner into `mine/PathDigger.java`. New: `mine/CaveRule.java`, `mine/PickaxeCare.java`, `util/LogOut.java`.
+
 ## 2026-12-22 — Free hosting for cosmetics sync #dune #cosmetics
 - **Sync can run on free hosting:** `render.yaml` at the top of the repository sets up the cosmetics server on Render. The server reads the port the host gives it and limits requests per player behind a proxy (`VV_PROXY`).
 - **Looks come back by themselves:** the mod sends your look again after the server restarted, and keeps a free server awake while you play. Code: `sync/CosmeticSync.java`.

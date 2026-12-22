@@ -7,6 +7,7 @@ tags: [voidvisuals, issues]
 
 ## v3 #v3
 - Auto Miner: doesn't place blocks, eat, or pick tools from the inventory. It looks only in loaded chunks and doesn't explore for more. Fights were tested against zombies, skeletons, creepers and spiders, not flying mobs, bosses or the Nether.
+- Base Hunter: its AI learned player builds from simulated examples, not real bases, so expect some misses. A stash of about 20–60 plain chests with nothing else can look like a mansion to it; a lower AI Certainty finds more of those. It doesn't place blocks or eat. Tested in a stone area with placed rooms, not on a public server, in the Nether or over long distances.
 - Auto Totem: tested only on a vanilla server. Anti-cheats may detect items moving without the inventory open. It can't save you from two deadly hits before the next totem arrives, or from the void.
 - Nametags: some servers hide or fake other players' health. Tags of players standing close together overlap, nearest on top. The scoreboard line under vanilla name tags isn't shown. Not tested with Sodium or Iris, or with crowds.
 - Tracers: only what the server sends can be shown, usually players within its view distance. Not tested with Sodium or Iris, or with hundreds of mobs.
@@ -22,7 +23,7 @@ tags: [voidvisuals, issues]
 - Storage ESP: chest and hopper minecarts aren't shown. Servers with anti-X-ray may hide containers from the client. FPS with thousands of containers wasn't measured.
 - Auto Reconnect retries after every kick, including bans and "logged in from another location". Use Cancel or Max Attempts there. Server transfers and proxies weren't tested.
 - **Weapons:** only swords are swapped (not axes, maces or tridents). A sword in the off hand shows the weapon too. Light on held weapons is approximate: the handle darkens at night, and glowing parts stay bright. From behind, the body hides the weapon, as with vanilla swords. On the title screen (no world), the preview shows the weapon without a body.
-- **Player ESP, Tracers, Nametags, Freecam, Geode Finder, Storage ESP, Block ESP, Sus Chunk Finder and Prime Chunk Finder can see through walls.** All are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
+- **Player ESP, Tracers, Nametags, Freecam, Geode Finder, Storage ESP, Block ESP, Sus Chunk Finder, Prime Chunk Finder, Auto Miner and Base Hunter can see through walls.** All are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
 - Sync: Mojang sign-in (`VV_AUTH=mojang`) is untested; the dev container can't reach Mojang. The offline path (`VV_AUTH=none`) and the "sign-in refused" path were tested.
 - Sync: imported characters and custom cape images aren't shared; other players see the cape's pattern and your normal skin instead of an imported character.
 - Sync: Nameswitch stays local.

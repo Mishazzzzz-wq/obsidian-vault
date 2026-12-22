@@ -1,5 +1,6 @@
 package dev.voidvisuals.module.impl.utility;
 
+import dev.voidvisuals.ai.BaseAi;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -23,11 +24,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Looks for places worth a closer look (chunk marks or containers close together) and rates them from 0 to 100 by
- * the blocks around: storage, workshops, redstone, farms and blocks that never generate.
- *
- * <p>The points were set on about 4,900 untouched chunks with villages, trial chambers, ancient cities, mineshafts
- * and more, where nothing got above 22.
+ * Looks for places worth a closer look (chunk marks or containers close together), counts what is around them and
+ * lets the {@link BaseAi} judge.
  */
 final class BaseDetector {
     /** Chunks this far apart still belong to one place. */
@@ -35,8 +33,11 @@ final class BaseDetector {
     /** A place that was turned down is only looked at again when it shows this many times as much. */
     private static final double MORE = 1.5;
 
-    /** Something that may be a base. {@code things} are its containers, furnaces and other blocks with contents. */
-    record Place(BlockPos middle, List<BlockPos> things, int marks, int rating, String contents) {
+    /**
+     * Something that may be a base. {@code things} are its containers, furnaces and other blocks with contents, and
+     * {@code sure} is how sure the AI is of a good base, in percent.
+     */
+    record Place(ChunkPos chunk, BlockPos middle, List<BlockPos> things, int marks, int sure, String contents) {
     }
 
     private final ChunkFinder[] finders;
@@ -47,8 +48,8 @@ final class BaseDetector {
         this.finders = finders;
     }
 
-    /** Rates the most promising new place in the loaded chunks. Null if there is none, or it is rated too low. */
-    Place find(ClientWorld world, BlockPos start, int ignore, int marksNeeded, int containersNeeded, int ratingNeeded) {
+    /** The most promising new place in the loaded chunks. Null if there is none, or the AI is less sure than needed. */
+    Place find(ClientWorld world, BlockPos start, int ignore, int marksNeeded, int containersNeeded, int sureNeeded) {
         Long2IntOpenHashMap containers = new Long2IntOpenHashMap();
         ChunkPos center = MinecraftClient.getInstance().player.getChunkPos();
         int radius = MinecraftClient.getInstance().options.getClampedViewDistance() + 1;
@@ -96,8 +97,8 @@ final class BaseDetector {
         if (best == null) {
             return null;
         }
-        Place place = rate(world, best, start, ignore, bestMarks);
-        if (place.rating >= ratingNeeded) {
+        Place place = judge(world, best, start, ignore, bestMarks);
+        if (place.sure >= sureNeeded) {
             return place;
         }
         turnedDown.put(best.toLong(), bestAmount);
@@ -106,17 +107,22 @@ final class BaseDetector {
 
     /** Leaves a place alone unless much more shows up there. */
     void turnDown(Place place) {
-        turnedDown.put(new ChunkPos(place.middle).toLong(), amount(place.marks, place.things.size()));
+        turnedDown.put(place.chunk.toLong(), amount(place.marks, place.things.size()));
     }
 
     private static int amount(int marks, int containers) {
         return marks * 4 + containers;
     }
 
-    private static Place rate(ClientWorld world, ChunkPos middle, BlockPos start, int ignore, int marks) {
+    /** Judges a place again, now that more of it may have loaded. */
+    Place again(ClientWorld world, Place place, BlockPos start, int ignore) {
+        return judge(world, place.chunk, start, ignore, place.marks);
+    }
+
+    private static Place judge(ClientWorld world, ChunkPos middle, BlockPos start, int ignore, int marks) {
         int[] counts = new int[PrimeChunkFinder.KIND_COUNT];
         int rare = 0;
-        boolean village = false;
+        int bells = 0;
         List<BlockPos> things = new ArrayList<>();
         for (ChunkPos pos : around(middle)) {
             WorldChunk chunk = world.getChunkManager().getWorldChunk(pos.x, pos.z);
@@ -140,7 +146,7 @@ final class BaseDetector {
                     found[1] += state.isOf(Blocks.BELL) ? count : 0;
                 });
                 rare += found[0];
-                village |= found[1] > 0;
+                bells += found[1];
             }
             for (BlockEntity entity : chunk.getBlockEntities().values()) {
                 BlockPos at = entity.getPos();
@@ -155,9 +161,7 @@ final class BaseDetector {
         int workshop = counts[PrimeChunkFinder.WORKSHOP];
         int farms = counts[PrimeChunkFinder.FARMS];
         int building = counts[PrimeChunkFinder.BUILDING];
-        double rating = Math.min(50, 1.25 * storage) + Math.min(25, 4 * rare) + Math.min(15, 1.5 * hoppers)
-                + Math.min(10, 0.4 * redstone) + Math.min(15, workshop) + Math.min(10, 0.04 * farms)
-                + Math.min(10, 0.1 * building) + Math.min(20, 8 * marks) - (village ? 30 : 0);
+        double sure = BaseAi.judge(redstone, hoppers, storage, workshop, farms, building, rare, bells);
         List<String> contents = new ArrayList<>();
         add(contents, storage, "storage blocks");
         add(contents, hoppers, "hoppers");
@@ -166,7 +170,7 @@ final class BaseDetector {
         add(contents, farms, "farm blocks");
         add(contents, building, "building blocks");
         add(contents, rare, "blocks that never generate");
-        return new Place(middle(world, middle, things), things, marks, (int) Math.clamp(Math.round(rating), 0, 100), String.join(", ", contents));
+        return new Place(middle, middle(world, middle, things), things, marks, (int) Math.floor(sure * 100), String.join(", ", contents));
     }
 
     private static void add(List<String> list, int count, String what) {
