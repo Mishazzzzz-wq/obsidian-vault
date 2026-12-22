@@ -165,7 +165,8 @@ public final class SusChunkFinder extends ChunkFinder {
         return state.isOf(Blocks.DEEPSLATE) && state.get(PillarBlock.AXIS) != Direction.Axis.Y;
     }
 
-    private static boolean isPlayerBlock(BlockState state) {
+    /** Whether the block never generates (except in End cities). */
+    static boolean isPlayerBlock(BlockState state) {
         Block block = state.getBlock();
         return PLAYER_BLOCKS.contains(block) || block instanceof ShulkerBoxBlock || block instanceof AnvilBlock;
     }

@@ -40,6 +40,11 @@ public final class MinePlanner {
         }
     }
 
+    /** Extra cost of a step, on top of walking and digging; infinite forbids it. */
+    public interface Rule {
+        double cost(BlockPos from, BlockPos to);
+    }
+
     private record Entry(Node node, double total) {
     }
 
@@ -48,6 +53,7 @@ public final class MinePlanner {
     private final BlockPos destination;
     private final Predicate<BlockPos> arrived;
     private final double guess;
+    private final Rule rule;
     private final Map<BlockState, Double> digTimes = new HashMap<>();
     private final Long2ObjectOpenHashMap<Node> nodes = new Long2ObjectOpenHashMap<>();
     private final PriorityQueue<Entry> open = new PriorityQueue<>((a, b) -> Double.compare(a.total(), b.total()));
@@ -56,6 +62,11 @@ public final class MinePlanner {
     private boolean finished;
 
     public MinePlanner(ClientWorld world, PlayerEntity player, BlockPos start, BlockPos destination, Predicate<BlockPos> arrived) {
+        this(world, player, start, destination, arrived, (from, to) -> 0);
+    }
+
+    public MinePlanner(ClientWorld world, PlayerEntity player, BlockPos start, BlockPos destination, Predicate<BlockPos> arrived, Rule rule) {
+        this.rule = rule;
         this.world = world;
         this.player = player;
         this.destination = destination;
@@ -132,11 +143,12 @@ public final class MinePlanner {
                 return;
             }
         }
-        reach(to, from, from.cost + cost);
+        reach(to, from, from.cost + cost + rule.cost(from.pos, to));
     }
 
     private void reach(BlockPos pos, Node from, double cost) {
         Node node = nodes.computeIfAbsent(pos.asLong(), k -> new Node(pos));
+        // Also turns away steps that cost forever.
         if (node.done || cost >= node.cost) {
             return;
         }

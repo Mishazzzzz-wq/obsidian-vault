@@ -11,7 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
-/** What Auto Miner may walk through, stand on and dig, and which tool it digs with. */
+/** What Auto Miner and Base Hunter may walk through, stand on and dig, and which tool it digs with. */
 public final class Digging {
     /** Tools with fewer uses left than this are put aside. */
     private static final int KEEP_USES = 10;
@@ -82,7 +82,7 @@ public final class Digging {
         return best;
     }
 
-    private static boolean isWornOut(ItemStack stack) {
+    static boolean isWornOut(ItemStack stack) {
         return stack.isDamageable() && stack.getMaxDamage() - stack.getDamage() < KEEP_USES;
     }
 

@@ -143,7 +143,8 @@ public final class AutoReconnect extends Module {
         handled = null;
     }
 
-    private void forget() {
+    /** Called when leaving on purpose: no reconnecting to this server. */
+    public void forget() {
         stop();
         address = null;
         server = null;

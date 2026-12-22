@@ -77,12 +77,26 @@ abstract class ChunkFinder extends Module {
 
     @Override
     protected void onDisable() {
-        found.clear();
-        world = null;
+        clear();
     }
 
     @Override
     public void onTick() {
+        scan();
+    }
+
+    /** Chunks marked so far. */
+    final LongOpenHashSet found() {
+        return found;
+    }
+
+    final void clear() {
+        found.clear();
+        world = null;
+    }
+
+    /** Checks the next few chunks. Base Hunter calls it too, when this module is off. */
+    final void scan() {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.world != world) {
             world = mc.world;

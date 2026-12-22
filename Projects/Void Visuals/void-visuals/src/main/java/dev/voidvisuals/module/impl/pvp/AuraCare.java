@@ -1,13 +1,12 @@
 package dev.voidvisuals.module.impl.pvp;
 
+import dev.voidvisuals.util.ItemWear;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.ConsumableComponent;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -173,7 +172,7 @@ final class AuraCare {
             mending = true;
             for (int i = 0; i < ARMOR.size(); i++) {
                 ItemStack piece = armor(self, i);
-                if (takesXp(piece) && durability(piece) >= REPAIRED && self.getInventory().getEmptySlot() >= 0) {
+                if (ItemWear.takesXp(piece) && ItemWear.durability(piece) >= REPAIRED && self.getInventory().getEmptySlot() >= 0) {
                     quickMove(client, self, FIRST_ARMOR_SLOT + i);
                 }
             }
@@ -214,19 +213,11 @@ final class AuraCare {
         float worst = 1;
         for (int i = 0; i < ARMOR.size(); i++) {
             ItemStack piece = armor(self, i);
-            if (takesXp(piece)) {
-                worst = Math.min(worst, durability(piece));
+            if (ItemWear.takesXp(piece)) {
+                worst = Math.min(worst, ItemWear.durability(piece));
             }
         }
         return worst;
-    }
-
-    private static boolean takesXp(ItemStack stack) {
-        return stack.isDamaged() && EnchantmentHelper.hasAnyEnchantmentsWith(stack, EnchantmentEffectComponentTypes.REPAIR_WITH_XP);
-    }
-
-    private static float durability(ItemStack stack) {
-        return 1f - (float) stack.getDamage() / stack.getMaxDamage();
     }
 
     private static ItemStack armor(PlayerEntity self, int index) {

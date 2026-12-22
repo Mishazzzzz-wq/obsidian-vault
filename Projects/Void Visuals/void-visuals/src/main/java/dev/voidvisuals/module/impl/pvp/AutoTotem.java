@@ -5,6 +5,7 @@ import dev.voidvisuals.event.Events;
 import dev.voidvisuals.hud.Notifications;
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
+import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.KeybindSetting;
 import dev.voidvisuals.setting.ModeSetting;
@@ -94,6 +95,9 @@ public final class AutoTotem extends Module {
         // Creative has its own inventory screen, which doesn't take these clicks.
         if (self.isSpectator() || self.isInCreativeMode() || --wait > 0) {
             return;
+        }
+        if (Modules.BASE_HUNTER.usesOffhand()) {
+            return; // XP bottles for the pickaxe; the totem comes back right after.
         }
         boolean holds = !usedUp && self.getOffHandStack().isOf(Items.TOTEM_OF_UNDYING);
         float left = self.getHealth() + self.getAbsorptionAmount();

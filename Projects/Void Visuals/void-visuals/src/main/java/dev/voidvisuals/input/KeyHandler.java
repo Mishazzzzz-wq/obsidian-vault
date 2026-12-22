@@ -52,6 +52,11 @@ public final class KeyHandler {
                 miner.toggle();
                 return true;
             }
+            dev.voidvisuals.module.impl.utility.BaseHunter hunter = dev.voidvisuals.module.Modules.BASE_HUNTER;
+            if (hunter.toggleKey.isBound() && key == hunter.toggleKey.get()) {
+                hunter.toggle();
+                return true;
+            }
             dev.voidvisuals.module.impl.visuals.Tracers tracers = dev.voidvisuals.module.Modules.TRACERS;
             if (tracers.toggleKey.isBound() && key == tracers.toggleKey.get()) {
                 tracers.toggle();

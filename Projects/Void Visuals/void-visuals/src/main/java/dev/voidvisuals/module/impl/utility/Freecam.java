@@ -239,6 +239,17 @@ public final class Freecam extends Module {
         }
     }
 
+    /** Puts the camera somewhere, looking at a point. It stays there until you move. */
+    void moveTo(Vec3d eye, Vec3d at) {
+        Vec3d to = at.subtract(eye);
+        camera.setPos(eye.x, eye.y, eye.z);
+        camera.setYaw((float) Math.toDegrees(Math.atan2(-to.x, to.z)));
+        camera.setPitch((float) -Math.toDegrees(Math.atan2(to.y, to.horizontalLength())));
+        syncLast();
+        vx = vy = vz = 0;
+        frozen = true;
+    }
+
     /** Scroll while flying changes the speed. */
     public void scroll(double amount) {
         scrollScale = MathHelper.clamp(scrollScale * (amount > 0 ? 1.15 : 1 / 1.15), 0.1, 10.0);

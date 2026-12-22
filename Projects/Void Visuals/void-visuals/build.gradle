@@ -37,6 +37,10 @@ loom {
             if (project.hasProperty("devSkinModel")) {
                 vmArg "-Dvoidvisuals.devSkinModel=${project.property("devSkinModel")}"
             }
+            // Dev only: -PdevAi=http://127.0.0.1:8099 asks a stand-in server instead of the real Claude API.
+            if (project.hasProperty("devAi")) {
+                vmArg "-Dvoidvisuals.devAi=${project.property("devAi")}"
+            }
             if (project.hasProperty("devScales")) {
                 vmArg "-Dvoidvisuals.devScales=${project.property("devScales")}"
             }

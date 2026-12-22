@@ -5,6 +5,7 @@ import dev.voidvisuals.mine.BlockFinder;
 import dev.voidvisuals.mine.Digging;
 import dev.voidvisuals.mine.MinePlanner;
 import dev.voidvisuals.mine.MobGuard;
+import dev.voidvisuals.mine.PathDigger;
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
 import dev.voidvisuals.module.Modules;
@@ -12,7 +13,6 @@ import dev.voidvisuals.setting.BlockListSetting;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.KeybindSetting;
 import dev.voidvisuals.setting.NumberSetting;
-import dev.voidvisuals.util.Aim;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -22,13 +22,8 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.PlayerInput;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
 
 import java.util.HashSet;
 import java.util.List;
@@ -42,17 +37,12 @@ import java.util.function.Predicate;
  * <p>Off by default: it finds blocks through stone (X-ray) and plays by itself, which many servers ban.
  */
 public final class AutoMiner extends Module {
-    private static final PlayerInput STAND = new PlayerInput(false, false, false, false, false, false, false);
     /** Places the route search looks at per tick. */
     private static final int SEARCH_PER_TICK = 1500;
-    /** Close enough to the middle of a cell to go on to the next. */
-    private static final double ARRIVED = 0.3;
     /** How far from the mined block a drop still counts as its own. */
     private static final double DROP_RADIUS = 2.5;
     /** Ticks for drops to appear and be picked up from where you stand. */
     private static final int DROP_WAIT = 12;
-    /** Ticks allowed for a step, on top of twice the digging time, before it counts as stuck. */
-    private static final int STUCK = 80;
     private static final int MAX_FAILURES = 40;
 
     private final BlockListSetting blocks = addSetting(new BlockListSetting("Blocks", "Pick the blocks to mine",
@@ -68,10 +58,10 @@ public final class AutoMiner extends Module {
     public final KeybindSetting toggleKey = addSetting(new KeybindSetting("Toggle Key", "Turns Auto Miner on or off", KeybindSetting.UNBOUND));
 
     private final MobGuard guard = new MobGuard();
+    private final PathDigger digger = new PathDigger();
     private ClientWorld world;
     /** Mining is over, and only Log Out on Low Health still runs. */
     private boolean onlyWatching;
-    private boolean digging;
     private PlayerInput input;
 
     private BlockPos target;
@@ -81,10 +71,6 @@ public final class AutoMiner extends Module {
     private int dropWait;
     private MinePlanner planner;
     private List<BlockPos> path;
-    private int step;
-    private int stepTicks;
-    private double stepLimit;
-    private BlockPos digCell;
     private int mined;
     private final Set<BlockPos> unreachable = new HashSet<>();
     private final Set<Integer> skippedDrops = new HashSet<>();
@@ -100,6 +86,9 @@ public final class AutoMiner extends Module {
         mined = 0;
         lastMined = null;
         dropWait = 0;
+        if (Modules.BASE_HUNTER.isEnabled()) {
+            Modules.BASE_HUNTER.setEnabled(false);
+        }
         unreachable.clear();
         skippedDrops.clear();
         guard.reset();
@@ -145,7 +134,7 @@ public final class AutoMiner extends Module {
             // Before every reason to stop: standing still among mobs would be worse.
             PlayerInput fight = guard.tick(client, self);
             if (fight != null) {
-                letGo(client);
+                digger.letGo(client);
                 input = fight;
                 return;
             }
@@ -155,7 +144,7 @@ public final class AutoMiner extends Module {
             finish(reason);
             return;
         }
-        input = STAND;
+        input = PathDigger.STAND;
         work(client, self);
     }
 
@@ -185,31 +174,27 @@ public final class AutoMiner extends Module {
         }
         if (dropWait > 0) {
             dropWait--;
-            letGo(client);
+            digger.letGo(client);
             return;
         }
         if (target == null) {
-            letGo(client);
+            digger.letGo(client);
             if (self.isOnGround() || self.isTouchingWater()) {
                 choose(self);
             }
             return;
         }
         if (path == null) {
-            letGo(client);
+            digger.letGo(client);
             if (planner.step(SEARCH_PER_TICK)) {
                 path = planner.path();
                 planner = null;
-                step = 1;
-                resetStep();
                 if (path == null) {
                     giveUp();
+                } else {
+                    digger.start(world, path);
                 }
             }
-            return;
-        }
-        if (++stepTicks > stepLimit) {
-            giveUp();
             return;
         }
         follow(client, self);
@@ -274,115 +259,23 @@ public final class AutoMiner extends Module {
         return blocks.get().containsKey(state.getBlock());
     }
 
-    /** One tick along the path: dig what's in the way of the next step, else walk it, and mine at the end. */
+    /** One tick along the path, and mining the block at its end. */
     private void follow(MinecraftClient client, ClientPlayerEntity self) {
-        if (step >= path.size()) {
-            if (drop != null) {
+        PathDigger.Result result = digger.follow(client, self);
+        if (result == PathDigger.Result.ARRIVED) {
+            if (drop == null) {
+                result = digger.digFromEnd(client, self, target);
+            } else if (digger.waited() > 20) {
                 // On the spot and still not picked up.
-                if (stepTicks > 20) {
-                    giveUp();
-                }
-            } else {
-                dig(client, self, target, path.getLast());
+                result = PathDigger.Result.STUCK;
             }
-            return;
         }
-        BlockPos from = path.get(step - 1);
-        BlockPos to = path.get(step);
-        Vec3d middle = Vec3d.ofBottomCenter(to);
-        double distance = Math.hypot(middle.x - self.getX(), middle.z - self.getZ());
-        if (distance < ARRIVED && Math.abs(self.getY() - to.getY()) < 0.6 && self.isOnGround()) {
-            step++;
-            resetStep();
-            return;
-        }
-        // Pushed off the way, or something changed: plan again from here.
-        if (distance > 2 || self.getY() < Math.min(from.getY(), to.getY()) - 1 || !MinePlanner.isSafe(world, to)) {
+        input = digger.input();
+        if (result == PathDigger.Result.CHANGED) {
             replan();
-            return;
+        } else if (result == PathDigger.Result.STUCK) {
+            giveUp();
         }
-        boolean between = !self.getBlockPos().equals(from);
-        for (BlockPos cell : MinePlanner.cells(from, to)) {
-            if (!Digging.isOpen(world, cell)) {
-                if (between && !self.isOnGround()) {
-                    letGo(client);
-                } else {
-                    dig(client, self, cell, from);
-                }
-                return;
-            }
-        }
-        letGo(client);
-        walk(self, middle, to.getY() > self.getY() + 0.5);
-    }
-
-    private void walk(ClientPlayerEntity self, Vec3d to, boolean up) {
-        float yaw = (float) Math.toDegrees(Math.atan2(self.getX() - to.x, to.z - self.getZ()));
-        Aim.turn(self, yaw, 20);
-        boolean facing = Math.abs(MathHelper.wrapDegrees(yaw - self.getYaw())) < 30;
-        input = new PlayerInput(facing, false, false, false, facing && up && self.isOnGround(), false, false);
-    }
-
-    /** Aims at a block and holds the attack key once the crosshair is on it. */
-    private void dig(MinecraftClient client, ClientPlayerEntity self, BlockPos cell, BlockPos standing) {
-        if (!Digging.canDig(world, cell)) {
-            replan();
-            return;
-        }
-        if (!cell.equals(digCell)) {
-            digCell = cell;
-            stepTicks = 0;
-            BlockState state = world.getBlockState(cell);
-            stepLimit = STUCK + 2 * Digging.ticks(self, state, state.getHardness(world, cell));
-        }
-        Vec3d spot = visibleSpot(self, cell);
-        if (spot == null) {
-            letGo(client);
-            Vec3d middle = Vec3d.ofBottomCenter(standing);
-            if (Math.hypot(middle.x - self.getX(), middle.z - self.getZ()) > 0.15) {
-                walk(self, middle, false);
-            }
-            return;
-        }
-        int tool = Digging.toolFor(self, world.getBlockState(cell));
-        if (tool >= 0) {
-            self.getInventory().setSelectedSlot(tool);
-        }
-        Aim.at(self, spot);
-        if (client.crosshairTarget instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
-                && (hit.getBlockPos().equals(cell) || Digging.isOpen(world, hit.getBlockPos()))) {
-            client.options.attackKey.setPressed(true);
-            digging = true;
-        } else {
-            letGo(client);
-        }
-    }
-
-    /** A point on a block that can be hit from here, or null. Plants and torches in front don't count: they get dug too. */
-    private Vec3d visibleSpot(ClientPlayerEntity self, BlockPos cell) {
-        Vec3d eye = self.getEyePos();
-        double reach = self.getBlockInteractionRange();
-        Vec3d center = Vec3d.ofCenter(cell);
-        for (double out : new double[]{0.45, 0.2}) {
-            for (Direction side : Direction.values()) {
-                Vec3d spot = center.add(Vec3d.of(side.getVector()).multiply(out));
-                if (eye.squaredDistanceTo(spot) > reach * reach) {
-                    continue;
-                }
-                BlockHitResult hit = world.raycast(new RaycastContext(eye, spot, RaycastContext.ShapeType.COLLIDER,
-                        RaycastContext.FluidHandling.NONE, self));
-                if (hit.getType() == HitResult.Type.BLOCK && hit.getBlockPos().equals(cell)) {
-                    return spot;
-                }
-            }
-        }
-        return null;
-    }
-
-    private void resetStep() {
-        stepTicks = 0;
-        stepLimit = STUCK;
-        digCell = null;
     }
 
     /** Forgets the way but not the block: it is chosen and planned again from where you are. */
@@ -408,7 +301,6 @@ public final class AutoMiner extends Module {
         drop = null;
         planner = null;
         path = null;
-        resetStep();
     }
 
     /** Ends the mining. Log Out on Low Health keeps the module on to watch your health. */
@@ -430,13 +322,6 @@ public final class AutoMiner extends Module {
 
     private void release() {
         input = null;
-        letGo(MinecraftClient.getInstance());
-    }
-
-    private void letGo(MinecraftClient client) {
-        if (digging) {
-            digging = false;
-            client.options.attackKey.setPressed(false);
-        }
+        digger.letGo(MinecraftClient.getInstance());
     }
 }

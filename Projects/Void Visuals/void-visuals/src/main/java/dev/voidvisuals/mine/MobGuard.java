@@ -86,6 +86,11 @@ public final class MobGuard {
         return new PlayerInput(forward, back, false, false, jump, false, false);
     }
 
+    /** Whether a mob is close enough to fight. */
+    public boolean isThreatened(ClientPlayerEntity self) {
+        return nearestThreat(self) != null;
+    }
+
     /** A mob that a miner can't fight and should leave alone, or null. */
     public static MobEntity danger(ClientPlayerEntity self) {
         for (Entity e : MinecraftClient.getInstance().world.getEntities()) {
