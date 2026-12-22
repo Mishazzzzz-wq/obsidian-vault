@@ -26,6 +26,8 @@ final class AuraItems {
     private static final double PEARL_DISTANCE = 10;
     /** With Aggro on, pearls are thrown from closer. */
     private static final double AGGRO_PEARL_DISTANCE = 7;
+    /** With Drain on, a mending opponent gets even less room. */
+    private static final double DRAIN_PEARL_DISTANCE = 5;
     /** An opponent with this much health left is worth finishing instead of healing first. */
     private static final float WEAK = 6;
     /** Ticks to eat an apple. */
@@ -41,6 +43,7 @@ final class AuraItems {
 
     private final AttackAura aura;
     private final AuraCare care;
+    private final AuraDrain drain = new AuraDrain();
     private boolean holding;
     private boolean consuming;
     private float lastHealth;
@@ -69,11 +72,15 @@ final class AuraItems {
         if (input == null) {
             input = block(client, self, target, distance);
         }
-        if (input == null) {
+        if (input == null && aura.drain()) {
+            input = drain.webWater(client, self, target, this);
+        }
+        boolean interrupt = aura.drain() && AuraDrain.isMending(target);
+        if (input == null && !interrupt) {
             input = care.mend(client, self, nearest);
         }
         care.wearArmor(client, self);
-        if (input == null && !pressing(self, target)) {
+        if (input == null && !interrupt && !pressing(self, target)) {
             input = care.buffs(client, self, distance);
             if (input == null) {
                 input = care.food(client, self, distance);
@@ -121,6 +128,7 @@ final class AuraItems {
         swapWait--;
         arrowWait--;
         care.tickTimers();
+        drain.tickTimer();
         float health = self.getHealth() + self.getAbsorptionAmount();
         losing += (Math.max(0, lastHealth - health) - losing) / EAT_TIME;
         lastHealth = health;
@@ -236,10 +244,17 @@ final class AuraItems {
         return new PlayerInput(shot && aura.groundAhead(self, 1), false, false, false, false, false, false);
     }
 
+    private double pearlDistance(PlayerEntity target) {
+        if (aura.drain() && AuraDrain.isMending(target)) {
+            return DRAIN_PEARL_DISTANCE;
+        }
+        return aura.aggro() ? AGGRO_PEARL_DISTANCE : PEARL_DISTANCE;
+    }
+
     private PlayerInput pearl(MinecraftClient client, ClientPlayerEntity self, PlayerEntity target, double distance) {
         int pearl = AttackAura.slot(self, s -> s.isOf(Items.ENDER_PEARL));
         // A pearl costs 5 health on landing.
-        if (pearl < 0 || pearlWait > 0 || distance < (aura.aggro() ? AGGRO_PEARL_DISTANCE : PEARL_DISTANCE) || !target.isOnGround()
+        if (pearl < 0 || pearlWait > 0 || distance < pearlDistance(target) || !target.isOnGround()
                 || self.getHealth() <= aura.eatBelow() + 5
                 || self.getItemCooldownManager().isCoolingDown(self.getInventory().getStack(pearl))) {
             return null;

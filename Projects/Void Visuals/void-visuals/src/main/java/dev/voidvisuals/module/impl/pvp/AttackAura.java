@@ -60,6 +60,8 @@ public final class AttackAura extends Module {
             "Eats a golden apple from your hotbar at this health or lower", 5, 1, 9, 0.5).suffix(" hearts").visibleWhen(this::usesItems));
     private final BooleanSetting aggro = addSetting(new BooleanSetting("Aggro",
             "Keeps attacking an opponent who is nearly dead or eating, instead of healing first", true).visibleWhen(this::usesItems));
+    private final BooleanSetting drain = addSetting(new BooleanSetting("Drain",
+            "Places cobwebs in your opponent's water and stays on them when they try to mend", true).visibleWhen(this::usesItems));
     private final BooleanSetting potions = addSetting(new BooleanSetting("Potions",
             "Throws healing potions and renews Strength, Speed and Fire Resistance", true).visibleWhen(this::usesItems));
     private final BooleanSetting smartMend = addSetting(new BooleanSetting("Smart Mend",
@@ -115,6 +117,10 @@ public final class AttackAura extends Module {
 
     boolean aggro() {
         return aggro.get();
+    }
+
+    boolean drain() {
+        return drain.get();
     }
 
     boolean potions() {
