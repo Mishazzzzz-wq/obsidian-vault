@@ -278,7 +278,8 @@ The Characters page has an **Open folder** button.
 Off by default. With it on, other Dune Client users who use the same sync server see your
 cosmetics, character and emotes, and you see theirs, on any Minecraft server.
 
-1. Run the server on a machine the players can reach: `python3 server/server.py` (Python 3.9 or
+1. Host the server for free on Render ([steps](server/README.md#host-it-for-free-on-render)), or run it
+   on a machine the players can reach: `python3 server/server.py` (Python 3.9 or
    newer, nothing to install). It listens on port 8787. [`server/README.md`](server/README.md) has
    the Docker steps, settings and the API.
 2. In the game: **Visuals → Cosmetics → Sync** on, and set **Server** to its address, for example

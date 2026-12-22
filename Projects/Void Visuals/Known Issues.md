@@ -26,6 +26,7 @@ tags: [voidvisuals, issues]
 - Sync: Mojang sign-in (`VV_AUTH=mojang`) is untested; the dev container can't reach Mojang. The offline path (`VV_AUTH=none`) and the "sign-in refused" path were tested.
 - Sync: imported characters and custom cape images aren't shared; other players see the cape's pattern and your normal skin instead of an imported character.
 - Sync: Nameswitch stays local.
+- Sync: the Render setup is untested on Render itself. The same settings were tested locally. Behind a proxy (`VV_PROXY=1`) the rate limit trusts the address the proxy reports, so a determined person could get around it.
 - Sync: the sync server operator can see the UUIDs of players near you and your IP address.
 - Cosmetics: tall hats (top hat, crown) can overlap the nametag in third person.
 - Cosmetics: with a vanilla cape and a back item, the back item sits a little further out so the cape doesn't cover it.

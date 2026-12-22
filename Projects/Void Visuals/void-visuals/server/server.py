@@ -23,9 +23,13 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "3"
+VERSION = "1"
 HOST = os.environ.get("VV_HOST", "0.0.0.0")
-PORT = int(os.environ.get("VV_PORT", "8787"))
+# Hosting services such as Render choose the port themselves and pass it as PORT.
+PORT = int(os.environ.get("VV_PORT") or os.environ.get("PORT") or "8787")
+# "1" behind a proxy or hosting service: players are told apart by the address the proxy reports. Leave it off
+# when players connect directly, because then anyone could claim any address.
+BEHIND_PROXY = os.environ.get("VV_PROXY", "0") == "1"
 DB_PATH = os.environ.get("VV_DB", "vv-cosmetics.db")
 # "mojang": a player proves they own their UUID with the same Mojang session check servers use.
 # "none": anyone may set any UUID's look (only for testing or offline-mode friends).
@@ -264,6 +268,10 @@ class Handler(BaseHTTPRequestHandler):
             return None, False
 
     def client_key(self):
+        if BEHIND_PROXY:
+            forwarded = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+            if forwarded:
+                return forwarded[:64]
         return self.client_address[0]
 
     # ------------------------------------------------------------------ routes
@@ -354,8 +362,9 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Connection", "keep-alive")
+            self.send_header("Cache-Control", "no-store, no-transform")
+            self.send_header("X-Accel-Buffering", "no")
+            self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(b": hello\n\n")
             self.wfile.flush()

@@ -1,0 +1,16 @@
+# One-click hosting for the Dune Client cosmetics server on render.com (free plan).
+# See Projects/Void Visuals/void-visuals/server/README.md
+services:
+  - type: web
+    name: dune-cosmetics
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: python3 --version
+    startCommand: python3 "Projects/Void Visuals/void-visuals/server/server.py"
+    healthCheckPath: /v1/health
+    envVars:
+      - key: VV_PROXY
+        value: "1"
+      - key: VV_DB
+        value: /tmp/vv-cosmetics.db

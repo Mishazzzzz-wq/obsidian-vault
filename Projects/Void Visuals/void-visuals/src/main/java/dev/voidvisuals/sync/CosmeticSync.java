@@ -50,6 +50,8 @@ public final class CosmeticSync {
     private static final long FORGET_AFTER = 600_000L;
     private static final long PUBLISH_DELAY = 1_500L;
     private static final int MAX_BATCH = 100;
+    /** Free hosting puts a server to sleep after about 15 minutes without requests; the open stream may not count. */
+    private static final int KEEP_AWAKE_TICKS = 20 * 60 * 10;
 
     private record Entry(Look look, long fetched, long seen) {
         Entry seenAt(long now) {
@@ -153,6 +155,9 @@ public final class CosmeticSync {
             fetchMissing(client, now);
         }
         publishIfChanged(client, now);
+        if (ticks % KEEP_AWAKE_TICKS == 0) {
+            send(HttpRequest.newBuilder(URI.create(url + "/v1/health")).GET(), url);
+        }
         if (ticks % 600 == 0) {
             cache.entrySet().removeIf(e -> now - e.getValue().seen() > FORGET_AFTER);
         }
@@ -418,6 +423,7 @@ public final class CosmeticSync {
     }
 
     private void eventLoop() {
+        String last = null;
         while (true) {
             String from = base;
             if (from == null || System.currentTimeMillis() < backoffUntil) {
@@ -435,6 +441,15 @@ public final class CosmeticSync {
                 }
                 eventsOpen = true;
                 ok(from);
+                if (from.equals(last)) {
+                    // Reconnected: the server may have restarted without its stored looks, so send yours again.
+                    MinecraftClient.getInstance().execute(() -> {
+                        if (from.equals(base)) {
+                            published = null;
+                        }
+                    });
+                }
+                last = from;
                 try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), StandardCharsets.UTF_8))) {
                     String line;
                     while ((line = r.readLine()) != null && from.equals(base)) {

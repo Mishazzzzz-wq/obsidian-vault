@@ -5,6 +5,10 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Free hosting for cosmetics sync #dune #cosmetics
+- **Sync can run on free hosting:** `render.yaml` at the top of the repository sets up the cosmetics server on Render. The server reads the port the host gives it and limits requests per player behind a proxy (`VV_PROXY`).
+- **Looks come back by themselves:** the mod sends your look again after the server restarted, and keeps a free server awake while you play. Code: `sync/CosmeticSync.java`.
+
 ## 2026-12-22 — Dune skies and environment #dune #visuals
 - **Dune is the default look** of Custom Sky (sand sky and clouds, amber aurora), the custom fog tints in Atmosphere, dust in Ambient Particles, Shader Skies, World Cubes and Shockwave.
 - **New presets:** Dune, Dune Night and Sandstorm in Custom Sky; Dune Haze in Atmosphere. The older ones are still there.

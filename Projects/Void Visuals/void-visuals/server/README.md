@@ -21,7 +21,8 @@ Options (environment variables):
 
 | Variable | Default | What it does |
 |---|---|---|
-| `VV_PORT` | `8787` | Port to listen on |
+| `VV_PORT` | `8787` | Port to listen on. Without it, `PORT` is used, which hosting services set |
+| `VV_PROXY` | `0` | `1` behind a proxy or hosting service, so rate limits apply per player and not to everyone together. Leave it at `0` when players connect directly |
 | `VV_HOST` | `0.0.0.0` | Address to bind |
 | `VV_DB` | `vv-cosmetics.db` | SQLite file for looks |
 | `VV_AUTH` | `mojang` | `mojang`: a player must prove they own their UUID (see below). `none`: no check, for testing or offline-mode friends only |
@@ -37,6 +38,18 @@ docker run -d -p 8787:8787 -v vv-data:/data vv-cosmetics
 
 For players outside your network, put it behind HTTPS (Caddy, nginx or a tunnel) and give
 players the `https://` address.
+
+## Host it for free on Render
+
+No computer of your own has to stay on. The settings are in `render.yaml` at the top of this repository.
+
+1. Open [Deploy to Render](https://render.com/deploy?repo=https://github.com/Mishazzzzz-wq/obsidian-vault), sign in and confirm. It reads the repository's `main` branch.
+2. When it is live, copy the address, which looks like `https://dune-cosmetics-xxxx.onrender.com`.
+3. Check it: `<address>/v1/health` shows `"ok":true`.
+
+On the free plan the server sleeps after 15 minutes without requests, and the first player then waits
+about a minute. The mod sends a small request every 10 minutes to keep it awake while someone plays.
+Stored looks are lost when it sleeps or restarts; each mod sends its look again when it reconnects.
 
 ## Connect the mod
 
@@ -79,7 +92,7 @@ then anyone can set anyone's look.
 
 | Method | Path | Body / query | Answer |
 |---|---|---|---|
-| GET | `/v1/health` | | `{"ok":true,"version":"3","auth":"mojang"}` |
+| GET | `/v1/health` | | `{"ok":true,"version":"1","auth":"mojang"}` |
 | GET | `/v1/looks` | `?ids=uuid,uuid,…` (max 200) | `{"looks":{"<uuid>":{"look":{…},"updated":ms}}}`; unknown UUIDs are left out |
 | POST | `/v1/auth/challenge` | `{"uuid":"…"}` | `{"serverId":"…","auth":"mojang"}` |
 | POST | `/v1/auth/verify` | `{"uuid":"…","serverId":"…"}` | `{"token":"…","expiresIn":86400}` or 403 |
