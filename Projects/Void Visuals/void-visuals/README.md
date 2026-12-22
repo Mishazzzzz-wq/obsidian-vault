@@ -149,6 +149,8 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 - **PvP → Auto Anchor** (off by default): click a respawn anchor once, with anything in your hand, and it puts in one glowstone
   from your hotbar, blows the anchor up and goes back to your item. Many servers ban this, nothing hides it, and a warning
   shows each time it turns on.
+  - **Blow Up Delay** sets the time between the glowstone and the blast: 1 tick (50 ms) by default, 0 for both at once, up to 10.
+    Look away before it's over and the anchor stays charged; the next click blows it up.
   - Placing the anchor stays up to you, and holding the button after placing doesn't set it off; it takes a new click.
   - It does nothing in the Nether, where anchors don't explode, while you sneak, or with glowstone in your offhand.
 - **PvP → Shieldbreaker** (off by default): when you hit a player whose shield would block it, the hit is made with an

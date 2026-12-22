@@ -6,7 +6,7 @@ tags: [voidvisuals, changelog]
 #voidvisuals · [[Roadmap]]
 
 ## 2026-12-22 — Auto Anchor #dune #pvp
-- **Auto Anchor** (PvP, off by default): one click on a respawn anchor puts in glowstone, blows it up and goes back to your item. Code: `module/impl/pvp/AutoAnchor.java`, `mixin/ClientPlayerInteractionManagerMixin.java`.
+- **Auto Anchor** (PvP, off by default): one click on a respawn anchor puts in glowstone, blows it up after a set delay (**Blow Up Delay**, 1 tick by default) and goes back to your item. Code: `module/impl/pvp/AutoAnchor.java`, `mixin/ClientPlayerInteractionManagerMixin.java`.
 
 ## 2026-12-22 — Fast Crystal #dune #pvp
 - **Fast Crystal** (PvP, off by default): crystals you hit disappear at once (**Instant Break**), and holding use places them every 1 to 4 ticks (**Fast Place**). Code: `module/impl/pvp/FastCrystal.java`, `mixin/UseDelayMixin.java`.

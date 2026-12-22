@@ -145,5 +145,6 @@ tags: [voidvisuals, decisions]
 
 ## 2026-12-22 — Auto Anchor #pvp
 - **It takes a new click, not a held button.** Otherwise holding use after placing an anchor would blow it up in your face.
+- **The delay is fixed and yours to set, not random,** for the same reason as in Fast Crystal.
 - **One glowstone is enough,** because the blast is the same with one charge or four.
 - **Same terms as Shieldbreaker:** off by default, only extends your own click, nothing hides it.
