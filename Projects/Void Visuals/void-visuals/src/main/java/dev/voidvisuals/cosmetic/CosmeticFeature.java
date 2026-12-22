@@ -62,19 +62,19 @@ public final class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderSta
         Pose p = pose(client, state, preview);
         p.remote = look != Looks.LOCAL;
 
+        ItemStack chest = state.equippedChestStack;
+        // Like the vanilla cape: an elytra replaces the cape, and a chestplate pushes back items out.
+        boolean elytra = chest != null && chest.contains(DataComponentTypes.GLIDER);
         CharacterModel character = look.character();
         if (character != null) {
             matrices.push();
             toRoot(matrices, model);
             Recorder rec = Recorder.obtain();
-            CharacterRenderer.drawCharacter(rec, character, look.characterPrefs(character), model, light, p.time);
+            CharacterRenderer.drawCharacter(rec, character, look.characterPrefs(character), model, light, p.time, p.capeSwing, elytra);
             rec.submit(queue, matrices);
             matrices.pop();
         }
 
-        ItemStack chest = state.equippedChestStack;
-        // Like the vanilla cape: an elytra replaces the cape, and a chestplate pushes back items out.
-        boolean elytra = chest != null && chest.contains(DataComponentTypes.GLIDER);
         boolean chestplate = !elytra && wearsChestplate(chest);
         // The account's own cape stays when no cosmetic cape is worn: back items go over it.
         boolean vanillaCape = !elytra && character == null && look.equipped(Slot.CAPES) == null

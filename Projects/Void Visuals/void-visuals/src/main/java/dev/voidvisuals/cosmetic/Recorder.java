@@ -29,6 +29,8 @@ public final class Recorder implements Sink {
     private final Layer glow = new Layer(5);
     private boolean gui;
     private int pending;
+    /** True while every solid-layer color so far is fully opaque. */
+    private boolean opaque;
 
     private static final class Layer {
         final int stride;
@@ -61,6 +63,7 @@ public final class Recorder implements Sink {
         r.additive.count = 0;
         r.glow.count = 0;
         r.pending = 0;
+        r.opaque = true;
         r.gui = !FrameState.worldFrame;
         return r;
     }
@@ -69,6 +72,9 @@ public final class Recorder implements Sink {
     public void triangle(float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3,
                          int c1, int c2, int c3, boolean add) {
         Layer l = add ? additive : color;
+        if (!add && (c1 & c2 & c3) >>> 24 != 0xFF) {
+            opaque = false;
+        }
         float[] d = l.add();
         int o = (l.count - 1) * 13;
         d[o] = x1;
@@ -107,7 +113,7 @@ public final class Recorder implements Sink {
             return;
         }
         if (color.count > 0) {
-            queue.submitCustom(matrices, VVLayers.COSMETIC, (entry, vc) -> emitTriangles(color, entry.getPositionMatrix(), vc));
+            queue.submitCustom(matrices, opaque ? VVLayers.COSMETIC_SOLID : VVLayers.COSMETIC, (entry, vc) -> emitTriangles(color, entry.getPositionMatrix(), vc));
         }
         // The menu preview renders into a transparent buffer, where additive blending would darken
         // the menu behind it: there, additive parts and glows blend normally.
@@ -133,9 +139,24 @@ public final class Recorder implements Sink {
             vc.vertex(m, d[o], d[o + 1], d[o + 2]).color(Float.floatToRawIntBits(d[o + 9]));
             vc.vertex(m, d[o + 3], d[o + 4], d[o + 5]).color(Float.floatToRawIntBits(d[o + 10]));
             vc.vertex(m, d[o + 6], d[o + 7], d[o + 8]).color(c3);
-            vc.vertex(m, d[o + 6], d[o + 7], d[o + 8]).color(c3);
+            // The layer draws quads. Two triangles that share an edge go out as one; a lone one repeats its corner.
+            if (i + 1 < l.count && joins(d, o, o + 13)) {
+                i++;
+                o += 13;
+                vc.vertex(m, d[o + 6], d[o + 7], d[o + 8]).color(Float.floatToRawIntBits(d[o + 11]));
+            } else {
+                vc.vertex(m, d[o + 6], d[o + 7], d[o + 8]).color(c3);
+            }
         }
         done();
+    }
+
+    /** Whether triangles (a b c) and (a c d) follow each other, with the same colors at a and c. */
+    private static boolean joins(float[] d, int o, int n) {
+        return d[o] == d[n] && d[o + 1] == d[n + 1] && d[o + 2] == d[n + 2]
+                && d[o + 6] == d[n + 3] && d[o + 7] == d[n + 4] && d[o + 8] == d[n + 5]
+                && Float.floatToRawIntBits(d[o + 9]) == Float.floatToRawIntBits(d[n + 9])
+                && Float.floatToRawIntBits(d[o + 11]) == Float.floatToRawIntBits(d[n + 10]);
     }
 
     private void emitGlows(Matrix4f m, VertexConsumer vc) {

@@ -19,7 +19,7 @@ Current version: **v1** (`files/dune-client-v1.jar`), the successor of Void Visu
 ## Features (v2 target)
 - **UI:** text-only sidebar menu (Home, Visuals, Cosmetics, Characters, Nameswitch, PvP, Utility, Configs, Settings), module cards, global search (Ctrl+F)
 - **Cosmetics:** hats, capes, wings, back items, auras, halos, pets, masks, emotes, outfits; material modes and colorways
-- **Characters:** original 3D player-model replacements and a `.bbmodel` / `.geo.json` importer
+- **Characters:** Doom, a sculpted 3D player-model replacement, and a `.bbmodel` / `.geo.json` importer
 - **Nameswitch:** shows another player's skin and name on your own player, locally only
 - **Cosmetics sync (v3):** optional self-hosted server so other Dune Client users see your cosmetics, character and emotes
 - **Utility:** Freecam, Geode Finder, Storage ESP, Block ESP, Sus Chunk Finder, Prime Chunk Finder, Auto Miner, Base Hunter, Auto Reconnect, Staff Alert, Spotify, HUD Widgets

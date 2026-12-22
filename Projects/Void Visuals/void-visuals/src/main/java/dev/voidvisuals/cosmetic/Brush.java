@@ -1,5 +1,8 @@
 package dev.voidvisuals.cosmetic;
 
+import dev.voidvisuals.character.mesh.Mesh;
+import dev.voidvisuals.character.mesh.Surface;
+
 /**
  * Immediate-mode 3D drawing for cosmetics: a small affine transform stack plus primitives
  * (triangles, quads, boxes, cones, cylinders, rings, spheres, glow sprites). Shapes are built in
@@ -234,6 +237,10 @@ public final class Brush {
     }
 
     private void edge(float ax, float ay, float az, float bx, float by, float bz, float nx, float ny, float nz, int c) {
+        edge(ax, ay, az, bx, by, bz, nx, ny, nz, 1f, c);
+    }
+
+    private void edge(float ax, float ay, float az, float bx, float by, float bz, float nx, float ny, float nz, float thick, int c) {
         float dx = bx - ax, dy = by - ay, dz = bz - az;
         float px = ny * dz - nz * dy;
         float py = nz * dx - nx * dz;
@@ -242,7 +249,7 @@ public final class Brush {
         if (len < 1e-9f) {
             return;
         }
-        float w = EDGE * Math.max(0.5f, currentScale());
+        float w = EDGE * thick * Math.max(0.5f, currentScale());
         px = px / len * w;
         py = py / len * w;
         pz = pz / len * w;
@@ -380,6 +387,67 @@ public final class Brush {
         if (a > 2) {
             sink.glow(ox, oy, oz, size * currentScale(), (color & 0xFFFFFF) | a << 24);
         }
+    }
+
+    // Scratch for mesh(): transformed vertices and their colors.
+    private float[] meshPos = new float[0];
+    private int[] meshColor = new int[0];
+    private final float[] warped = new float[6];
+
+    /**
+     * Draws a sculpted mesh with smooth shading. {@code palette} holds one color per {@link Surface};
+     * {@code warp} may bend it on the way (cloth), or be null. Every vertex is moved and lit once,
+     * however many triangles share it.
+     */
+    public void mesh(Mesh m, int[] palette, Mesh.Warp warp) {
+        int n = m.vertices();
+        if (meshColor.length < n) {
+            meshPos = new float[n * 3];
+            meshColor = new int[n];
+        }
+        int o = top * 12;
+        float inv = 1f / Math.max(1e-6f, currentScale());
+        float[] w = warped;
+        for (int i = 0; i < n; i++) {
+            int k = i * 3;
+            for (int a = 0; a < 3; a++) {
+                w[a] = m.pos[k + a];
+                w[a + 3] = m.nrm[k + a];
+            }
+            if (warp != null) {
+                warp.apply(w);
+            }
+            transform(w[0], w[1], w[2]);
+            meshPos[k] = ox;
+            meshPos[k + 1] = oy;
+            meshPos[k + 2] = oz;
+            float nx = (stack[o] * w[3] + stack[o + 1] * w[4] + stack[o + 2] * w[5]) * inv;
+            float ny = (stack[o + 4] * w[3] + stack[o + 5] * w[4] + stack[o + 6] * w[5]) * inv;
+            float nz = (stack[o + 8] * w[3] + stack[o + 9] * w[4] + stack[o + 10] * w[5]) * inv;
+            int s = m.surface[i];
+            meshColor[i] = paint.surface(Surface.of(s), palette[s], fract(oy * 0.5f), nx, ny, nz, oy, m.shade[i], i);
+        }
+        boolean add = paint.additive();
+        boolean lines = paint.style().material == Material.OUTLINE;
+        boolean was = closed(true);
+        boolean flip = mirrored();
+        int[] t = m.tris;
+        for (int i = 0; i < t.length; i += 3) {
+            int a = t[i], b = t[i + (flip ? 2 : 1)], c = t[i + (flip ? 1 : 2)];
+            int pa = a * 3, pb = b * 3, pc = c * 3;
+            if (lines) {
+                edge(meshPos[pa], meshPos[pa + 1], meshPos[pa + 2], meshPos[pb], meshPos[pb + 1], meshPos[pb + 2],
+                        m.nrm[pa], m.nrm[pa + 1], m.nrm[pa + 2], 0.25f, meshColor[a]);
+                continue;
+            }
+            sink.triangle(meshPos[pa], meshPos[pa + 1], meshPos[pa + 2], meshPos[pb], meshPos[pb + 1], meshPos[pb + 2],
+                    meshPos[pc], meshPos[pc + 1], meshPos[pc + 2], meshColor[a], meshColor[b], meshColor[c], add);
+        }
+        closed(was);
+    }
+
+    private static float fract(float v) {
+        return v - (float) Math.floor(v);
     }
 
     static float cos(float a) {

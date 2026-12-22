@@ -15,6 +15,10 @@ public final class Rig {
     private final float[] pitch = new float[6];
     private final float[] yaw = new float[6];
     private final float[] roll = new float[6];
+    /** How far a cloak hangs away from the back, in degrees. */
+    public float capeSwing = 8f;
+    /** False while an elytra takes the cloak's place. */
+    public boolean cape = true;
 
     public Rig() {
         rest();
@@ -22,6 +26,8 @@ public final class Rig {
 
     /** Standing still with arms down. */
     public Rig rest() {
+        capeSwing = 8f;
+        cape = true;
         for (Part p : Part.RIGGED) {
             int i = p.ordinal();
             x[i] = p.restX;
@@ -65,6 +71,10 @@ public final class Rig {
     public void rotate(Brush b, Part p) {
         int i = p.ordinal();
         b.rotZ(-roll[i]).rotY(-yaw[i]).rotX(pitch[i]);
+    }
+
+    public float pitch(Part p) {
+        return pitch[p.ordinal()];
     }
 
     /** How far the part's pivot moved from rest (for example when sneaking). */

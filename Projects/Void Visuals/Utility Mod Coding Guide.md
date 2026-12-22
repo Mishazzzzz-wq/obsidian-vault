@@ -252,3 +252,8 @@ Tips:
 
 ## Not built yet
 Attack Aura modes Pot, NethPot, Spear Mace, Cart and Mole (how Mole is played still has to be explained).
+
+## Smooth 3D models
+- Build a `Mesh` once with `MeshBuilder` (`loft`, `tube`, `ball`, `sheet`, `grid`) and draw it with `Brush.mesh(mesh, palette, warp)`. A warp bends cloth while it is drawn.
+- Try shapes in a plain Java program that draws the mesh to a PNG: seconds per try instead of a game start.
+- Only see-through layers need `RenderSetup.translucent()`. It sorts every quad by distance each frame, which is expensive for big solid models.

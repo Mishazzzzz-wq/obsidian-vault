@@ -115,10 +115,11 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
     Axe, Abyss Sickle, Twinblade Axe and Harvest Scythe. They are original voxel models; the blade or head takes the cosmetic's
     colors. The sword itself is unchanged: same item, same reach, same damage. With a weapon
     equipped, the wardrobe preview puts a sword in your hand so you can see it.
-- **Characters**: play as a 3D character instead of your skin. Six built-in originals (Iron Tyrant,
-  Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith), or import your own Blockbench
-  `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors, scale, first-person arm and a
-  bone-mapping editor.
+- **Characters**: play as a 3D character instead of your skin. Built in is **Doom**: steel armor, an iron
+  mask and a hooded green cloak, with a cape that swings as you move and a skirt that gives way to your
+  legs. Or import your own Blockbench `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors,
+  scale, first-person arm and a bone-mapping editor. Worn armor is hidden while you play as a
+  character; an elytra still shows and replaces Doom's cape.
 - **Utility → Freecam** (**F4**): fly the camera through blocks and walls, like spectator mode,
   while your player stays where it is. Works in singleplayer and multiplayer.
   - The camera is a client-only entity, never added to the world or sent to the server.

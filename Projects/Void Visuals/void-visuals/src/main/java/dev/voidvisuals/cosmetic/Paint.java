@@ -1,5 +1,6 @@
 package dev.voidvisuals.cosmetic;
 
+import dev.voidvisuals.character.mesh.Surface;
 import dev.voidvisuals.util.ColorUtil;
 
 /**
@@ -82,6 +83,85 @@ public final class Paint {
             default -> c = scale(c, shade);
         }
         return ColorUtil.withAlpha(c, Math.round(255f * clamp01(alpha * (ColorUtil.alpha(c) / 255f))));
+    }
+
+    /**
+     * Color of a sculpted mesh: each {@link Surface} catches the light its own way (polished steel and
+     * gold, soft cloth, dull leather). Any material but Solid paints over that with its own effect.
+     * {@code shade} darkens creases and gaps.
+     */
+    public int surface(Surface kind, int color, float u, float nx, float ny, float nz, float y, float shade, int face) {
+        Style s = style;
+        if (s.material != Material.SOLID) {
+            int was = s.primary;
+            s.primary = color;
+            int c = scale(color(u, nx, ny, nz, y, face), shade);
+            s.primary = was;
+            return c;
+        }
+        // A key light from the upper front left, a weaker one from behind, and the sky.
+        float key = Math.max(0f, nx * 0.42f + ny * 0.62f + nz * 0.66f);
+        float back = Math.max(0f, nx * -0.45f + ny * 0.35f + nz * -0.82f);
+        float sky = 0.5f + 0.5f * ny;
+        float light;
+        float shine = 0f;
+        int shineColor = 0xFFFFFFFF;
+        switch (kind) {
+            case STEEL -> {
+                // Polished plate: a dark horizon band between the lit top and the floor's reflection.
+                float band = 1f - 0.36f * bump(ny, -0.42f, 0.20f);
+                light = (0.27f + 0.50f * key + 0.30f * back + 0.22f * sky) * band;
+                shine = 0.60f * power(nx * 0.30f + ny * 0.42f + nz * 0.86f, 26) + 0.11f * power(nx * 0.35f + ny * 0.62f + nz * 0.70f, 5)
+                        + 0.42f * power(nx * -0.66f + ny * 0.30f + nz * 0.69f, 30) + 0.40f * power(nx * -0.35f + ny * 0.45f + nz * -0.82f, 18);
+                shineColor = 0xFFEAF0F6;
+            }
+            case GOLD -> {
+                float band = 1f - 0.42f * bump(ny, -0.18f, 0.25f);
+                light = (0.42f + 0.52f * key + 0.32f * back + 0.20f * sky) * band;
+                shine = 0.85f * power(nx * 0.22f + ny * 0.60f + nz * 0.77f, 16) + 0.35f * power(nx * -0.55f + ny * -0.15f + nz * 0.82f, 18)
+                        + 0.4f * power(nx * -0.35f + ny * 0.45f + nz * -0.82f, 16);
+                shineColor = 0xFFFFE9A0;
+            }
+            case LEATHER -> {
+                light = 0.50f + 0.45f * key + 0.22f * back + 0.10f * sky;
+                shine = 0.16f * power(nx * 0.30f + ny * 0.52f + nz * 0.80f, 8);
+                shineColor = 0xFFFFD9B8;
+            }
+            case EYE -> {
+                light = 0.55f + 0.2f * key;
+                shine = 0.30f * power(nx * 0.25f + ny * 0.45f + nz * 0.86f, 40);
+            }
+            case LINING -> light = 0.40f + 0.22f * key + 0.16f * back + 0.10f * sky;
+            case DARK -> light = 0.6f + 0.3f * key;
+            default -> light = 0.46f + 0.44f * key + 0.30f * back + 0.16f * sky;
+        }
+        int c = scale(color, light * shade);
+        if (shine > 0.004f) {
+            c = ColorUtil.lerp(c, shineColor, Math.min(1f, shine * shade * shade));
+        }
+        return ColorUtil.withAlpha(c, Math.round(255f * clamp01(s.opacity * (ColorUtil.alpha(color) / 255f))));
+    }
+
+    /** A smooth bump of height 1 around {@code at}. */
+    private static float bump(float v, float at, float width) {
+        float d = (v - at) / width;
+        return 1f / (1f + d * d);
+    }
+
+    private static float power(float dot, int n) {
+        if (dot <= 0.5f) {
+            return 0f;
+        }
+        // Repeated squaring: Math.pow is slow, and this runs several times per vertex.
+        float base = Math.min(1f, dot);
+        float out = 1f;
+        for (; n > 0; n >>= 1) {
+            if ((n & 1) != 0) {
+                out *= base;
+            }
+            base *= base;
+        }
+        return out;
     }
 
     /** Color of glow sprites (halos, auras, sparkles). */

@@ -5,6 +5,12 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Doom replaces the old characters #dune #characters
+- **Doom**: a new, smooth 3D character with an iron mask, steel armor, gold clasps, belt and holster, and a hooded green cloak. The cape swings with your speed and the skirt gives way to your legs. Code: `character/content/Doom.java`, `DoomSculpt.java`.
+- **Removed** the six old box-built characters (Iron Tyrant, Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith). Whoever wore one gets their normal skin back. Importing your own models still works.
+- **Smooth models:** new mesh builder with shared corners, soft shading, and separate looks for steel, cloth, gold and leather. Code: `character/mesh/`, `Brush.mesh`, `Paint.surface`.
+- **Faster cosmetics:** solid shapes are no longer sorted by distance every frame, and triangle pairs go out as one quad. Code: `cosmetic/Recorder.java`.
+
 ## 2026-12-22 — Schematic Builder #dune #utility
 - **Schematic Builder** (Utility, off by default): builds the placement selected in Litematica, or a file from the `schematics` folder, block by block from your inventory. **Smoothness** goes from fast and snappy (1) to slow and smooth (10). Code: `module/impl/utility/SchematicBuilder.java`, `schematic/`, `mixin/BlockItemAccessor.java`.
 - **Water and kelp farms:** water goes in after the walls, water plants after the water.

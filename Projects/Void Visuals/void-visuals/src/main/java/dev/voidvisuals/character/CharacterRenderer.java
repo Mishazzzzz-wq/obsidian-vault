@@ -62,8 +62,10 @@ public final class CharacterRenderer {
      * pose space at the model root (feet), already turned and tilted with the body.
      */
     public static void drawCharacter(Sink out, CharacterModel c, CharacterPrefs prefs, BipedEntityModel<?> model,
-                                     int light, float time) {
+                                     int light, float time, float capeSwing, boolean elytra) {
         FEATURE_RIG.capture(model);
+        FEATURE_RIG.capeSwing = capeSwing;
+        FEATURE_RIG.cape = !elytra;
         SHADE.begin(out, lightFactor(MinecraftClient.getInstance(), light, prefs.style.glow));
         Brush b = begin(SHADE, c, prefs, time);
         b.scale(prefs.style.scale);
@@ -102,7 +104,6 @@ public final class CharacterRenderer {
 
     private static Brush begin(Sink sink, CharacterModel c, CharacterPrefs prefs, float time) {
         SCRATCH.set(prefs.style);
-        Ink.capture(prefs.style.primary, prefs.style.secondary, prefs.style.accent);
         return BRUSH.begin(sink, SCRATCH, time);
     }
 

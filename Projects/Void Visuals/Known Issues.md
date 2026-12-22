@@ -44,6 +44,8 @@ tags: [voidvisuals, issues]
 - The emote wheel hasn't been checked by eye; the Sit emote was checked on a character (`cosmetic/EmoteWheelScreen.java`).
 - Characters stand upright while swimming, gliding or sleeping (vanilla tilts the whole body there; the character only follows part angles) (`character/CharacterRenderer.java`).
 - Cosmetics still anchor to vanilla proportions, so on short or tall characters hats can float or sink.
+- Worn armor isn't visible on a character, also not on other mod users playing as one (`mixin/PlayerEntityModelMixin.java`).
+- Doom's cape can cut through the ground or the legs in extreme poses, such as some emotes.
 - Characters are drawn without world fog and use a simple light factor instead of the lightmap.
 - Imported models: only cubes (no mesh elements); face UV rotation and up/down face orientation follow Blockbench's convention as far as it could be checked with generated test models, not real community models.
 - The first-person character arm follows the vanilla arm's pivot, so very differently shaped arms can sit off-center.
