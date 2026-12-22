@@ -5,6 +5,10 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Tracers, Auto Totem #v3 #visuals #pvp
+- **Tracers** (Visuals, off by default): lines to players, mobs and items through walls. Code: `module/impl/visuals/Tracers.java`; the line itself is `WorldDraw.tracer`, shared with Block ESP.
+- **Auto Totem** (PvP, off by default): keeps a totem in the offhand, always or at low health, and puts the old item back. Code: `module/impl/pvp/AutoTotem.java`.
+
 ## 2026-12-22 — Attack Aura: webs and water #v3 #pvp
 - **Fixed:** caught in a cobweb, it stood there waiting for a crit that can't happen in a web. It now pours water, gets out and takes the water back (**Water Out**). Code: `module/impl/pvp/AuraWater.java`.
 - **Webbing** and **Wall Trap** for the SMP and UHC modes. Code: `module/impl/pvp/AuraWebs.java`, `AuraPlace.java`.

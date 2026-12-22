@@ -89,6 +89,11 @@ tags: [voidvisuals, decisions]
 - **Nothing hides it.** The request was for an undetectable version; evading anti-cheats and staff checks is left out on purpose.
 - **The switch happens inside the attack,** so the game's own code sends the slot change right before the hit.
 
+## 2026-12-22 — Tracers, Auto Totem #visuals #pvp
+- **Off by default and listed with the fair-play exceptions.** Tracers follow Meteor Client's feature, with no code from it (GPL).
+- **Auto Totem isn't hidden.** An undetectable version was requested and left out, like Shieldbreaker's; it shows a warning instead.
+- **A used totem is noticed by the pop itself** while a chest is open, because the server doesn't update the offhand then.
+
 ## 2026-12-22 — Auto Miner #utility
 - **Off by default and listed with the fair-play exceptions:** it finds blocks through terrain and plays by itself.
 - **No reaction to staff.** Stopping, going AFK or logging out when an admin is detected was requested and left out, because it would hide the module from them.

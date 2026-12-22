@@ -42,6 +42,7 @@ public final class Modules {
     public static final ItemView ITEM_VIEW = new ItemView();
     public static final Chams CHAMS = new Chams();
     public static final dev.voidvisuals.module.impl.visuals.PlayerEsp PLAYER_ESP = new dev.voidvisuals.module.impl.visuals.PlayerEsp();
+    public static final dev.voidvisuals.module.impl.visuals.Tracers TRACERS = new dev.voidvisuals.module.impl.visuals.Tracers();
     public static final Cosmetics COSMETICS = new Cosmetics();
     public static final WorldCubes WORLD_CUBES = new WorldCubes();
     public static final Vibrant VIBRANT = new Vibrant();
@@ -60,6 +61,7 @@ public final class Modules {
     public static final CustomCrosshair CROSSHAIR = new CustomCrosshair();
     public static final DamageTint DAMAGE_TINT = new DamageTint();
     public static final PvpPreset PVP_PRESET = new PvpPreset();
+    public static final dev.voidvisuals.module.impl.pvp.AutoTotem AUTO_TOTEM = new dev.voidvisuals.module.impl.pvp.AutoTotem();
     public static final dev.voidvisuals.module.impl.pvp.Shieldbreaker SHIELDBREAKER = new dev.voidvisuals.module.impl.pvp.Shieldbreaker();
     public static final dev.voidvisuals.module.impl.pvp.AutoStunSlam AUTO_STUN_SLAM = new dev.voidvisuals.module.impl.pvp.AutoStunSlam();
     public static final dev.voidvisuals.module.impl.pvp.AttackAura ATTACK_AURA = new dev.voidvisuals.module.impl.pvp.AttackAura();
@@ -81,8 +83,8 @@ public final class Modules {
     /** Every module in menu order. */
     public static List<Module> all() {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
-                GLASS_HANDS, ITEM_VIEW, CHAMS, PLAYER_ESP, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
+                GLASS_HANDS, ITEM_VIEW, CHAMS, PLAYER_ESP, TRACERS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, AUTO_MINER, SUS_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, AUTO_TOTEM, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, AUTO_MINER, SUS_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
     }
 }

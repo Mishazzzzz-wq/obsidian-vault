@@ -147,6 +147,7 @@ client.interactionManager.stopUsingItem(self); // a drawn bow fires here
 - Armor slots in the inventory screen are 5 (head) to 8 (feet), the main inventory 9–35, the hotbar 36–44. `clickSlot(..., SlotActionType.QUICK_MOVE, self)` puts armor on or takes it off.
 - After a potion or an offhand swap, wait 10–15 ticks for the server's answer, or it's done twice.
 - A cobweb placed into a water source replaces it. Click the floor *under* the water.
+- Swap with the offhand: `clickSlot(handler.syncId, slot.id, 40, SlotActionType.SWAP, self)`. It works in any open container, but the server doesn't report offhand changes while one is open.
 
 ## Finding blocks
 - Ask the section first: `ChunkSection.hasAny(predicate)` checks only its palette. Most sections are ruled out without looking at a single block.
@@ -217,7 +218,7 @@ Tips:
 | Outline missing in caves | the game skips entities in undrawn sections | test far away and enclosed |
 
 ## House rules
-- Anything that sees through walls or plays by itself is **off by default**, listed under Fair play in the README, and says that servers may ban it. Attack Aura, Auto Stun Slam and Auto Miner also show a warning when they turn on.
+- Anything that sees through walls or plays by itself is **off by default**, listed under Fair play in the README, and says that servers may ban it. Attack Aura, Auto Stun Slam, Auto Miner and Auto Totem also show a warning when they turn on.
 - Nothing hides from anti-cheats or staff. Use these modules on your own server or with people who agreed.
 - Normal reach, normal digging speed, normal item times.
 - Meteor Client is GPL: look at what a feature does, but never copy its code.
@@ -230,8 +231,8 @@ Tips:
 | Auto Reconnect | `module/impl/utility/AutoReconnect.java` |
 | Storage ESP, Block ESP, Geode Finder | `module/impl/utility/`, `scan/`, `geode/` |
 | Sus Chunk Finder | `module/impl/utility/` |
-| Player ESP | `module/impl/visuals/PlayerEsp.java` |
-| Shieldbreaker, Auto Stun Slam | `module/impl/pvp/` |
+| Player ESP, Tracers | `module/impl/visuals/PlayerEsp.java`, `Tracers.java` |
+| Shieldbreaker, Auto Stun Slam, Auto Totem | `module/impl/pvp/` |
 | Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java`, `AuraWater.java`, `AuraWebs.java`, `AuraPlace.java`, `AuraBag.java` |
 | Auto Miner | `module/impl/utility/AutoMiner.java`, `mine/` |
 

@@ -52,6 +52,16 @@ public final class KeyHandler {
                 miner.toggle();
                 return true;
             }
+            dev.voidvisuals.module.impl.visuals.Tracers tracers = dev.voidvisuals.module.Modules.TRACERS;
+            if (tracers.toggleKey.isBound() && key == tracers.toggleKey.get()) {
+                tracers.toggle();
+                return true;
+            }
+            dev.voidvisuals.module.impl.pvp.AutoTotem totem = dev.voidvisuals.module.Modules.AUTO_TOTEM;
+            if (totem.toggleKey.isBound() && key == totem.toggleKey.get()) {
+                totem.toggle();
+                return true;
+            }
             dev.voidvisuals.module.impl.utility.Freecam on = dev.voidvisuals.module.impl.utility.Freecam.get();
             if (on != null) {
                 on.key(key);

@@ -4,7 +4,6 @@ import dev.voidvisuals.VoidVisuals;
 import dev.voidvisuals.event.Events;
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
-import dev.voidvisuals.render.FrameState;
 import dev.voidvisuals.render.world.WorldDraw;
 import dev.voidvisuals.scan.BlockMesh;
 import dev.voidvisuals.scan.BlockScanner;
@@ -19,7 +18,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.registry.Registries;
-import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.Map;
@@ -37,9 +35,6 @@ public final class BlockEsp extends Module {
     private static final String BOTH = "Both";
     private static final float LINE_WIDTH = 2f;
     private static final float TRACER_WIDTH = 1.5f;
-    /** Tracers start this far in front of the camera and are cut at the second distance, so none passes behind it. */
-    private static final double TRACER_START = 2;
-    private static final double TRACER_CUT = 0.5;
 
     /** Compares by the set of blocks, so only adding or removing one starts the scan over. */
     private record Wanted(Set<Block> blocks) implements BlockScanner.Filter {
@@ -165,18 +160,9 @@ public final class BlockEsp extends Module {
     }
 
     private void drawTracers(WorldDraw d, VertexConsumer vc, BlockMesh m) {
-        Vector3f look = FrameState.UP.cross(FrameState.RIGHT, new Vector3f());
-        double sx = d.cameraX() + look.x * TRACER_START;
-        double sy = d.cameraY() + look.y * TRACER_START;
-        double sz = d.cameraZ() + look.z * TRACER_START;
         for (int i = 0; i < m.groupKinds.length; i++) {
-            double dx = m.originX + m.groups[i * 3] - sx;
-            double dy = m.originY + m.groups[i * 3 + 1] - sy;
-            double dz = m.originZ + m.groups[i * 3 + 2] - sz;
-            // How far the end is in front of the camera; one behind it is cut where it leaves the view.
-            double depth = TRACER_START + dx * look.x + dy * look.y + dz * look.z;
-            double t = depth >= TRACER_CUT ? 1 : (TRACER_START - TRACER_CUT) / (TRACER_START - depth);
-            d.line(vc, sx, sy, sz, sx + dx * t, sy + dy * t, sz + dz * t, color(m.groupKinds[i]), TRACER_WIDTH);
+            d.tracer(vc, m.originX + m.groups[i * 3], m.originY + m.groups[i * 3 + 1], m.originZ + m.groups[i * 3 + 2],
+                    color(m.groupKinds[i]), TRACER_WIDTH);
         }
     }
 }

@@ -10,6 +10,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.util.math.Box;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /**
  * Immediate-mode helpers for world-space effects. Every method takes absolute world coordinates and
@@ -20,6 +21,10 @@ import org.joml.Matrix4f;
  */
 public final class WorldDraw {
     private static final Matrix4f IDENTITY = new Matrix4f();
+    /** Tracers start this far in front of the camera and are cut at the second distance, so none passes behind it. */
+    private static final double TRACER_START = 2;
+    private static final double TRACER_CUT = 0.5;
+    private final Vector3f look = new Vector3f();
     private final Matrix4f textMatrix = new Matrix4f();
     private VertexConsumerProvider consumers;
     private double camX;
@@ -111,6 +116,21 @@ public final class WorldDraw {
             line(vc, x, b.minY, z, x, b.maxY, z, color, width);
             line(vc, x, y2, b.minZ, x, y2, b.maxZ, color, width);
         }
+    }
+
+    /** A line from the middle of the screen to a point in the world. */
+    public void tracer(VertexConsumer vc, double x, double y, double z, int color, float width) {
+        FrameState.UP.cross(FrameState.RIGHT, look);
+        double sx = camX + look.x * TRACER_START;
+        double sy = camY + look.y * TRACER_START;
+        double sz = camZ + look.z * TRACER_START;
+        double dx = x - sx;
+        double dy = y - sy;
+        double dz = z - sz;
+        // How far the end is in front of the camera; one behind it is cut where it leaves the view.
+        double depth = TRACER_START + dx * look.x + dy * look.y + dz * look.z;
+        double t = depth >= TRACER_CUT ? 1 : (TRACER_START - TRACER_CUT) / (TRACER_START - depth);
+        line(vc, sx, sy, sz, sx + dx * t, sy + dy * t, sz + dz * t, color, width);
     }
 
     /** A flat-color quad from four world-space corners. */

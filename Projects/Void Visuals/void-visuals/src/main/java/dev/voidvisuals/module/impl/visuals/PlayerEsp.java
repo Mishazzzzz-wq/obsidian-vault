@@ -90,7 +90,11 @@ public final class PlayerEsp extends Module {
 
     /** Red next to you, yellow halfway through the range, green at its end. */
     private int distanceColor(Entity entity) {
-        float t = (float) Math.min(1, entity.distanceTo(MinecraftClient.getInstance().player) / range.get());
+        return colorAt((float) Math.min(1, entity.distanceTo(MinecraftClient.getInstance().player) / range.get()));
+    }
+
+    /** The distance color for a share of the range, from 0 to 1. */
+    static int colorAt(float t) {
         return t < 0.5f ? ColorUtil.lerp(NEAR, MIDDLE, t * 2) : ColorUtil.lerp(MIDDLE, FAR, t * 2 - 1);
     }
 
