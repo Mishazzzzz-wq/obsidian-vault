@@ -83,3 +83,8 @@ tags: [voidvisuals, decisions]
 - **One scanner for both modules.** Geode Finder's background scanner is now `scan/BlockScanner`, with `scan/BlockMesh` for the shapes. Each module has its own.
 - **A page to pick blocks** instead of a text field for names. The list is a new setting type, `BlockListSetting`.
 - **Design and plan:** `void-visuals/docs/superpowers/`.
+
+## 2026-12-22 — Shieldbreaker #pvp
+- **The first module that automates part of a fight, on the user's request.** Off by default and listed with the fair-play exceptions.
+- **Nothing hides it.** The request was for an undetectable version; evading anti-cheats and staff checks is left out on purpose.
+- **The switch happens inside the attack,** so the game's own code sends the slot change right before the hit.

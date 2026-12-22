@@ -6,6 +6,7 @@ tags: [voidvisuals, issues]
 #voidvisuals · [[Roadmap]]
 
 ## v3 #v3
+- Shieldbreaker: anti-cheats may detect the instant axe switch, by design. It uses the first axe in the hotbar. Tested only on a vanilla server.
 - Block ESP: servers with anti-X-ray can send fake ores, which show up as real. Every block is drawn as a full cube. At most 500 tracers. Lines fade with distance like the fog. Not tested with Sodium or Iris.
 - Player ESP: the Outline style has a fixed width and doesn't fade up close. Not tested on players using a custom character model, or with Sodium or Iris.
 - Sus Chunk Finder: a mark is a hint, not proof. Shortening Vine Length below about 16 marks natural jungle and swamp. Some ancient city pieces contain sideways deepslate, so a city can be marked. Anti-X-ray servers that hide or fake blocks can cause misses or false marks. Not tested on a public server or in the Nether or End.
