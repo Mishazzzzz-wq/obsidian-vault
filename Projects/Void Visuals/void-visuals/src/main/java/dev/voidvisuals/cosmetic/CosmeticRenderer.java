@@ -112,8 +112,11 @@ public final class CosmeticRenderer {
         c.draw(b, p);
     }
 
-    /** Menu preview without a player (title screen): the wardrobe on a standing rest pose. */
-    public static void renderPreview(GuiMesh mesh, float time) {
+    /**
+     * Menu preview without a player (title screen): the wardrobe on a standing rest pose. There is
+     * one hand, so of the weapons only the wanted type is drawn, or the first one worn when null.
+     */
+    public static void renderPreview(GuiMesh mesh, float time, WeaponType wanted) {
         Pose p = PREVIEW_POSE;
         p.preview = true;
         p.bodyYaw = 0f;
@@ -126,9 +129,11 @@ public final class CosmeticRenderer {
         p.petZ = -0.25f;
         p.petYaw = 0f;
         Look look = Looks.LOCAL;
+        WeaponType held = wanted != null ? wanted : WeaponRenderer.firstEquipped();
         for (Slot slot : Slot.values()) {
             Cosmetic c = slot.equippable() ? look.equipped(slot) : null;
-            if (c == null) {
+            WeaponType type = WeaponType.of(slot);
+            if (c == null || type != null && type != held) {
                 continue;
             }
             Style style = look.style(c);
@@ -138,8 +143,12 @@ public final class CosmeticRenderer {
                 case HEAD, BODY -> b.translate(0f, 1.5f, 0f);
                 case FEET, WORLD -> {
                 }
-                // In the right hand at the hip, pointing forward and up.
-                case HAND -> b.translate(-0.375f, 0.72f, 0.06f).rotX(1.2f).rotY((float) (Math.PI / 2));
+                // In the right hand at the hip: pointing forward and up, tridents straight up.
+                case HAND -> b.translate(-0.375f, 0.72f, 0.06f).rotX(type == WeaponType.TRIDENT ? 0f : 1.2f)
+                        .rotY((float) (Math.PI / 2));
+            }
+            if (type != null) {
+                b.scale(type.size());
             }
             b.translate(style.offsetX, style.offsetY, style.offsetZ);
             b.scale(style.scale);

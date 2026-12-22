@@ -5,6 +5,7 @@ import dev.voidvisuals.cosmetic.CosmeticRegistry;
 import dev.voidvisuals.cosmetic.Emotes;
 import dev.voidvisuals.cosmetic.Slot;
 import dev.voidvisuals.cosmetic.Wardrobe;
+import dev.voidvisuals.cosmetic.WeaponType;
 import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.render.gui.FontStyle;
 import dev.voidvisuals.render.gui.Shapes;
@@ -17,6 +18,7 @@ import dev.voidvisuals.ui.widget.TextAction;
 import dev.voidvisuals.ui.widget.KeybindButton;
 import dev.voidvisuals.ui.widget.PlayerPreview;
 import dev.voidvisuals.ui.widget.ScrollView;
+import dev.voidvisuals.ui.widget.SettingRow;
 import dev.voidvisuals.ui.widget.TextField;
 import dev.voidvisuals.ui.widget.Widget;
 import dev.voidvisuals.util.ColorUtil;
@@ -37,6 +39,8 @@ public final class CosmeticsPage extends Page {
     private static final float GAP = 6f;
     /** Narrowest tile that still shows a name like "Light Crown" next to "Edit". */
     private static final float MIN_TILE_W = 124f;
+    /** With less room than this under the tabs, they scroll with the grid instead of staying put. */
+    private static final float MIN_GRID_H = 110f;
     private static Slot lastSlot = Slot.HATS;
 
     private final PlayerPreview preview = new PlayerPreview();
@@ -45,6 +49,9 @@ public final class CosmeticsPage extends Page {
     private final Map<String, Animation> hover = new HashMap<>();
     private final List<Hit> hits = new ArrayList<>();
     private Slot slot = lastSlot;
+    /** The size slider above the grid on the weapon tabs, null on the others. */
+    private SettingRow sizeRow;
+    private WeaponType sizeType;
 
     /** Opens the next wardrobe page on this slot (dev screenshots). */
     public static void showSlot(Slot s) {
@@ -52,6 +59,8 @@ public final class CosmeticsPage extends Page {
     }
     private float gridTop;
     private float gridBottom;
+    /** Height of the tabs and outfits, measured on the last frame. */
+    private float headerH;
 
     private record Hit(float x, float y, float w, float h, Runnable left, Runnable right, boolean scrolled) {
         boolean contains(float mx, float my) {
@@ -104,13 +113,38 @@ public final class CosmeticsPage extends Page {
     @Override
     protected void renderContent(DrawContext ctx, float mouseX, float mouseY, float delta) {
         hits.clear();
+        WeaponType weapon = WeaponType.of(slot);
+        if (weapon != sizeType) {
+            sizeType = weapon;
+            sizeRow = weapon == null ? null : SettingRow.of(screen, weapon.sizeSetting());
+            if (sizeRow != null) {
+                sizeRow.setLast(true);
+            }
+        }
+        preview.weapon(weapon);
         float pw = Math.max(120f, Math.min(210f, contentWidth * 0.36f));
         preview.setBounds(contentX, contentY, pw, contentHeight);
         preview.render(ctx, mouseX, mouseY, delta);
 
         float rx = contentX + pw + 12f;
         float rw = contentX + contentWidth - rx;
-        float y = contentY;
+        gridBottom = contentY + contentHeight;
+        // As many columns as fit while a tile keeps room for its name and the Edit action.
+        int cols = Math.max(1, Math.min(3, (int) ((rw + GAP) / (MIN_TILE_W + GAP))));
+        float tileW = (rw - GAP * (cols - 1)) / cols;
+        List<Tile> tiles = tiles();
+        int rows = (tiles.size() + cols - 1) / cols;
+        float sizeH = sizeRow == null ? 0f : sizeRow.animatedHeight() + GAP;
+        boolean scrollAll = contentHeight - headerH < MIN_GRID_H;
+        float listH = sizeH + rows * (TILE_H + GAP);
+        scroll.setSizes(scrollAll ? headerH + listH : listH, scrollAll ? contentHeight : contentHeight - headerH);
+        scroll.update();
+        float off = scroll.offset();
+        float headerTop = scrollAll ? contentY - off : contentY;
+        float y = headerTop;
+        if (scrollAll) {
+            ctx.enableScissor((int) (rx - 4f), (int) contentY, (int) Math.ceil(rx + rw + 4f), (int) Math.ceil(gridBottom));
+        }
 
         // Slot tabs, wrapping onto a second row when narrow.
         float tx = rx;
@@ -136,7 +170,7 @@ public final class CosmeticsPage extends Page {
                 slot = target;
                 lastSlot = target;
                 scroll.reset();
-            }, null, false));
+            }, null, scrollAll));
             tx += w + 4f;
         }
         y += TAB_H + 8f;
@@ -165,28 +199,30 @@ public final class CosmeticsPage extends Page {
                 }, () -> {
                     Wardrobe.get().deleteOutfit(o);
                     screen.toast("Outfit deleted", false);
-                }, false));
+                }, scrollAll));
                 ox += w + 4f;
             }
             y += 22f;
         }
 
-        // Grid.
-        gridTop = y;
-        gridBottom = contentY + contentHeight;
-        // As many columns as fit while a tile keeps room for its name and the Edit action.
-        int cols = Math.max(1, Math.min(3, (int) ((rw + GAP) / (MIN_TILE_W + GAP))));
-        float tileW = (rw - GAP * (cols - 1)) / cols;
-        List<Tile> tiles = tiles();
-        int rows = (tiles.size() + cols - 1) / cols;
-        scroll.setSizes(rows * (TILE_H + GAP), gridBottom - gridTop);
-        scroll.update();
-        float off = scroll.offset();
+        headerH = y - headerTop;
+        if (scrollAll) {
+            ctx.disableScissor();
+        }
+
+        // Size slider and grid.
+        gridTop = scrollAll ? contentY : y;
+        float listTop = scrollAll ? y : y - off;
         ctx.enableScissor((int) (rx - 4f), (int) gridTop, (int) Math.ceil(rx + rw + 4f), (int) Math.ceil(gridBottom));
+        if (sizeRow != null) {
+            boolean inGrid = mouseY >= gridTop && mouseY < gridBottom;
+            sizeRow.setBounds(rx, listTop, rw, sizeH - GAP);
+            sizeRow.render(ctx, mouseX, inGrid ? mouseY : -10000f, delta);
+        }
         for (int i = 0; i < tiles.size(); i++) {
             Tile t = tiles.get(i);
             float x = rx + (i % cols) * (tileW + GAP);
-            float ty = gridTop + (i / cols) * (TILE_H + GAP) - off;
+            float ty = listTop + sizeH + (i / cols) * (TILE_H + GAP);
             if (ty + TILE_H < gridTop || ty > gridBottom) {
                 continue;
             }
@@ -275,6 +311,9 @@ public final class CosmeticsPage extends Page {
         if (preview.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
+        if (sizeRow != null && mouseY >= gridTop && mouseY < gridBottom && sizeRow.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
         for (Hit h : hits) {
             if (h.scrolled() && (mouseY < gridTop || mouseY >= gridBottom)) {
                 continue;
@@ -294,12 +333,18 @@ public final class CosmeticsPage extends Page {
     public void mouseDragged(float mouseX, float mouseY, int button) {
         super.mouseDragged(mouseX, mouseY, button);
         preview.mouseDragged(mouseX, mouseY, button);
+        if (sizeRow != null) {
+            sizeRow.mouseDragged(mouseX, mouseY, button);
+        }
     }
 
     @Override
     public void mouseReleased(float mouseX, float mouseY, int button) {
         super.mouseReleased(mouseX, mouseY, button);
         preview.mouseReleased(mouseX, mouseY, button);
+        if (sizeRow != null) {
+            sizeRow.mouseReleased(mouseX, mouseY, button);
+        }
     }
 
     @Override

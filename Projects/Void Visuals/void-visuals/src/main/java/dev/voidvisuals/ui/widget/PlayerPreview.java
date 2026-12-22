@@ -5,6 +5,7 @@ import dev.voidvisuals.character.CharacterRenderer;
 import dev.voidvisuals.character.Characters;
 import dev.voidvisuals.cosmetic.CosmeticRenderer;
 import dev.voidvisuals.cosmetic.GuiMesh;
+import dev.voidvisuals.cosmetic.WeaponType;
 import dev.voidvisuals.render.gui.FontStyle;
 import dev.voidvisuals.render.gui.Shapes;
 import dev.voidvisuals.render.gui.TextDraw;
@@ -39,6 +40,14 @@ public final class PlayerPreview extends Widget {
     private final Vector2f tmp = new Vector2f();
     /** When set and not the active character, the preview shows this character instead of you. */
     private CharacterModel focus;
+
+    /** The weapon type to hold (on that type's wardrobe pages), or null for whichever has a cosmetic. */
+    private WeaponType weapon;
+
+    public PlayerPreview weapon(WeaponType type) {
+        this.weapon = type;
+        return this;
+    }
 
     public PlayerPreview focus(CharacterModel character) {
         this.focus = character;
@@ -95,7 +104,7 @@ public final class PlayerPreview extends Widget {
                 CharacterRenderer.renderStill(mesh, focus, t, true);
             } else {
                 CharacterRenderer.renderPreview(mesh, t);
-                CosmeticRenderer.renderPreview(mesh, t);
+                CosmeticRenderer.renderPreview(mesh, t, weapon);
             }
             mesh.submit(ctx, (int) x, (int) y, (int) Math.ceil(x + width), (int) Math.ceil(y + height));
         }
@@ -109,7 +118,7 @@ public final class PlayerPreview extends Widget {
         EntityRenderState state = renderer.getAndUpdateRenderState(player, 1f);
         state.light = 15728880;
         if (state instanceof net.minecraft.client.render.entity.state.ArmedEntityRenderState armed) {
-            dev.voidvisuals.cosmetic.WeaponRenderer.previewHold(armed, player);
+            dev.voidvisuals.cosmetic.WeaponRenderer.previewHold(armed, player, weapon);
         }
         state.shadowPieces.clear();
         state.outlineColor = 0;

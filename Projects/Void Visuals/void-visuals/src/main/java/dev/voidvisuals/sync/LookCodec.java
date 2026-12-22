@@ -12,6 +12,7 @@ import dev.voidvisuals.cosmetic.Look;
 import dev.voidvisuals.cosmetic.Looks;
 import dev.voidvisuals.cosmetic.Slot;
 import dev.voidvisuals.cosmetic.Style;
+import dev.voidvisuals.cosmetic.WeaponType;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -49,7 +50,14 @@ public final class LookCodec {
             Cosmetic worn = slot.equippable() ? look.equipped(slot) : null;
             if (worn != null) {
                 eq.addProperty(slot.name(), worn.id());
-                styles.add(worn.id(), look.style(worn).toJson());
+                Style style = look.style(worn);
+                WeaponType weapon = WeaponType.of(slot);
+                if (weapon != null) {
+                    // Others get the size you see: the type's slider times the cosmetic's own scale.
+                    style = style.copy();
+                    style.scale *= weapon.size();
+                }
+                styles.add(worn.id(), style.toJson());
             }
         }
         o.add("equipped", eq);

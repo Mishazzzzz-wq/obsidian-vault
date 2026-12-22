@@ -160,3 +160,10 @@ tags: [voidvisuals, decisions]
 - **All water before any kelp.** Flowing water sets off a kelp farm's observers, and the pistons then break the kelp just planted.
 - **It asks the game what a click would place** instead of keeping a table of block rules. That's how stairs, observers and logs come out the right way.
 - **Same terms as Auto Miner:** off by default, warns when it turns on, nothing hides it.
+
+## 2026-12-22 — More weapon looks and size sliders #cosmetics
+- **One wardrobe slot per weapon type,** so a sword and an axe can look different at once. The sword slot is still called `WEAPONS` in saves and on the sync server, so nothing saved is lost and older clients just ignore the new slots.
+- **The size slider belongs to the weapon type, not the design.** It works on vanilla weapons too and stays when you change designs. Each design keeps its own Scale on top.
+- **Sync sends the two multiplied** as the design's scale, so the protocol and server didn't change.
+- **Tridents are held around the middle of the shaft,** because vanilla draws them as a 3D model there, not as a sprite.
+- **Maces are drawn at 55% in first person** (other sprite weapons at 70%), because their heads are thick and vanilla holds maces closer. Tridents stay at full size.

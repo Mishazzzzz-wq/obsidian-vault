@@ -6,7 +6,7 @@ tags: [voidvisuals, roadmap]
 #voidvisuals · [[Overview]] · [[Changelog]] · [[Known Issues]]
 
 ## Next steps
-- Weapons: maybe a size slider per weapon, and swapping axes, maces and tridents too. Check them on a real GPU and in PvP.
+- Weapons: check the sword, axe, mace and trident looks and size sliders on a real GPU and in PvP. Maybe swap the thrown trident too.
 - Dune Client v1 (was Void Visuals v3): `files/dune-client-v1.jar`. See [[Changelog]].
 - Test the sync server with real Mojang sign-in (`VV_AUTH=mojang`) on a host that can reach Mojang; only the offline path was tested here.
 - Sync: share imported characters and custom cape images (needs uploads and size limits on the server).

@@ -6,6 +6,7 @@ import dev.voidvisuals.cosmetic.Cosmetic;
 import dev.voidvisuals.cosmetic.Material;
 import dev.voidvisuals.cosmetic.Style;
 import dev.voidvisuals.cosmetic.Wardrobe;
+import dev.voidvisuals.cosmetic.WeaponType;
 import dev.voidvisuals.setting.ActionSetting;
 import dev.voidvisuals.setting.ColorSetting;
 import dev.voidvisuals.setting.ModeSetting;
@@ -40,6 +41,7 @@ public final class CosmeticStylePage extends Page {
         super(screen);
         this.cosmetic = cosmetic;
         this.style = Wardrobe.get().style(cosmetic);
+        preview.weapon(WeaponType.of(cosmetic.slot()));
         List<SettingRow> rows = new ArrayList<>();
         rows.add(SettingRow.toggle("Wearing", "Equip or take off " + cosmetic.name(),
                 () -> Wardrobe.get().isEquipped(cosmetic), on -> {

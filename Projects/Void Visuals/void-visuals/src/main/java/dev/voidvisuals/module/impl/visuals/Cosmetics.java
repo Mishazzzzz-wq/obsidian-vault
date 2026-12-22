@@ -7,12 +7,13 @@ import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.KeybindSetting;
+import dev.voidvisuals.setting.NumberSetting;
 import dev.voidvisuals.setting.TextSetting;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Master switch for the wardrobe (hats, capes, wings, back items, auras, halos, pets, masks) and
- * the emote wheel. Pick cosmetics on the Cosmetics page. They are drawn on your client only, unless
+ * Master switch for the wardrobe (hats, capes, wings, back items, auras, halos, pets, masks,
+ * weapons) and the emote wheel. Pick cosmetics on the Cosmetics page. They are drawn on your client only, unless
  * Sync is on: then your look and emotes go to the cosmetics server you set (your UUID and cosmetic
  * choices only), and you see other Dune Client users' looks from it. Nothing goes to the Minecraft
  * server either way.
@@ -20,6 +21,10 @@ import org.lwjgl.glfw.GLFW;
 public final class Cosmetics extends Module {
     public final KeybindSetting emoteKey = addSetting(new KeybindSetting("Emote Wheel Key",
             "Hold to open the emote wheel", GLFW.GLFW_KEY_B));
+    public final NumberSetting swordSize = addSetting(size("Sword Size", "swords"));
+    public final NumberSetting axeSize = addSetting(size("Axe Size", "axes"));
+    public final NumberSetting maceSize = addSetting(size("Mace Size", "maces"));
+    public final NumberSetting tridentSize = addSetting(size("Trident Size", "tridents"));
     public final BooleanSetting sync = addSetting(new BooleanSetting("Sync",
             "Share your look and emotes with other Dune Client users through a cosmetics server, and see theirs. "
                     + "Sends only your UUID and cosmetic choices.", false));
@@ -34,6 +39,11 @@ public final class Cosmetics extends Module {
                 CosmeticRenderer.renderWorld(e.draw);
             }
         });
+    }
+
+    private static NumberSetting size(String name, String what) {
+        return new NumberSetting(name, "How big your held " + what + " look, not their reach",
+                1, 0.5, 2, 0.05).suffix("x");
     }
 
     @Override

@@ -19,5 +19,7 @@ public final class AllContent {
         Pets.register(out);
         Masks.register(out);
         Weapons.register(out);
+        Maces.register(out);
+        Tridents.register(out);
     }
 }

@@ -5,6 +5,12 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — More weapon looks and size sliders #dune #cosmetics
+- **Axes, maces and tridents can be swapped too**, each on its own wardrobe tab, so every weapon can wear a different look. The old Weapons tab is now called **Swords**; saved looks and outfits carry over. Code: `cosmetic/WeaponType.java`, `cosmetic/WeaponRenderer.java`.
+- **Six new voxel designs:** Meteor Mace, Star Mace, Glacier Maul, Tide Trident, Storm Fork and Infernal Trident. Dawn, Inferno, Sunsteel and Twinblade Axe can be worn on axes as well as swords. Code: `cosmetic/content/Maces.java`, `Tridents.java`.
+- **Size sliders:** Sword, Axe, Mace and Trident Size (0.5x to 2x), on the wardrobe tabs and in the Cosmetics module. They also resize vanilla weapons, around the hand. Reach and damage don't change.
+- **Wardrobe in small windows:** when there's little room under the tabs, they now scroll together with the list. Code: `ui/page/CosmeticsPage.java`.
+
 ## 2026-12-22 — PvP Overlay #dune #pvp
 - **PvP Overlay** puts eleven modules into one: Low Fire, Low Shield, Clear View, Hit Color, Hit Effects, No Hurt Cam, Totem Pop Visuals, Cart Visuals, Crystal Visuals, Custom Crosshair and Damage Tint. One switch for all, and each part keeps its own switch and settings. Code: `module/impl/pvp/PvpOverlay.java`, parts in `module/Module.java`.
 - **Old saves, saved configs and share codes carry over** (`config/ConfigManager.java`): the parts you had on stay on. With none on, turning the overlay on starts the nine parts PvP Preset used to turn on.

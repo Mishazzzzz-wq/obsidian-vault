@@ -14,7 +14,7 @@ import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** Third person: a player's held sword is drawn as their weapon cosmetic, if they wear one. */
+/** Third person: a player's held weapon is drawn as its cosmetic, if they wear one. Yours also at your size. */
 @Mixin(HeldItemFeatureRenderer.class)
 public abstract class HeldItemFeatureRendererMixin {
     @WrapOperation(method = "renderItem", at = @At(value = "INVOKE",
@@ -26,6 +26,11 @@ public abstract class HeldItemFeatureRendererMixin {
                 && WeaponRenderer.render(player.id, stack, itemState, matrices, queue, light)) {
             return;
         }
+        boolean pushed = state instanceof PlayerEntityRenderState sized
+                && WeaponRenderer.pushSize(sized.id, stack, itemState, matrices);
         original.call(itemState, matrices, queue, light, overlay, outline);
+        if (pushed) {
+            matrices.pop();
+        }
     }
 }

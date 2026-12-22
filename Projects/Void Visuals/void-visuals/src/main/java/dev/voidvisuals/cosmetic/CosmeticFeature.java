@@ -80,8 +80,8 @@ public final class CosmeticFeature extends FeatureRenderer<PlayerEntityRenderSta
         boolean vanillaCape = !elytra && character == null && look.equipped(Slot.CAPES) == null
                 && state.capeVisible && state.skinTextures != null && state.skinTextures.cape() != null;
         for (Slot slot : Slot.values()) {
-            // Pets roam the world on their own; weapons replace the held sword (WeaponRenderer).
-            if (!slot.equippable() || slot == Slot.PETS || slot == Slot.WEAPONS || (elytra && slot == Slot.CAPES)) {
+            // Pets roam the world on their own; weapons replace the held item (WeaponRenderer).
+            if (!slot.equippable() || slot == Slot.PETS || slot.isWeapon() || (elytra && slot == Slot.CAPES)) {
                 continue;
             }
             Cosmetic c = look.equipped(slot);

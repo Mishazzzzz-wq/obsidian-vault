@@ -11,13 +11,13 @@ import dev.voidvisuals.util.ColorUtil;
 import java.util.List;
 
 /**
- * Weapons: original voxel designs drawn in place of a held sword (see
+ * Weapons: original voxel designs drawn in place of a held sword, and the axes also of a held axe (see
  * {@link dev.voidvisuals.cosmetic.WeaponRenderer}). The blade (or axe head) takes the style's
  * gradient, so it can be recolored; handles, guards and gems keep fixed colors.
  */
 final class Weapons {
     /** One voxel, in blocks (a vanilla item pixel is 1/16). */
-    private static final float V = 1f / 30f;
+    static final float V = 1f / 30f;
     private static final float TAU = (float) (Math.PI * 2);
 
     private Weapons() {
@@ -131,6 +131,13 @@ final class Weapons {
                 glow(b, harvest.size, at[0], at[1], 0.24f, 0xFFD8ECFF, 0.3f + 0.2f * Kit.wave(b.time() * 1.8f + i * 1.4f));
             }
         }));
+        // The axe designs can also be worn on axes, with their own style there.
+        for (Cosmetic c : List.copyOf(out)) {
+            if (c.slot() == Slot.WEAPONS && c.id().endsWith("_axe")) {
+                String design = c.id().substring("weapon_".length(), c.id().length() - "_axe".length());
+                out.add(new Cosmetic("axe_" + design, c.name(), Slot.AXES, c.anchor(), c.defaults(), c::draw));
+            }
+        }
     }
 
     private static final float[][] HARVEST_GLOWS = {{-8f, 37.5f}, {-14f, 32f}, {-18.6f, 25f}, {-21.4f, 17.5f}};
@@ -140,11 +147,11 @@ final class Weapons {
     private static final float[][] SICKLE_GLOWS = {{-5f, 16.5f}, {-8.5f, 14.5f}, {-9.3f, 10f}, {-8.6f, 6f}};
 
     /** A glow sprite with a fixed color at a point given in voxels. */
-    private static void glow(Brush b, float x, float y, float size, int color, float strength) {
+    static void glow(Brush b, float x, float y, float size, int color, float strength) {
         glow(b, V, x, y, size, color, strength);
     }
 
-    private static void glow(Brush b, float voxel, float x, float y, float size, int color, float strength) {
+    static void glow(Brush b, float voxel, float x, float y, float size, int color, float strength) {
         b.glowColor(x * voxel, y * voxel, 0f, size, color, strength);
     }
 
@@ -789,7 +796,7 @@ final class Weapons {
         });
     }
 
-    private static float[] mirror(float[] pts) {
+    static float[] mirror(float[] pts) {
         float[] m = pts.clone();
         for (int i = 0; i < m.length; i += 2) {
             m[i] = -m[i];

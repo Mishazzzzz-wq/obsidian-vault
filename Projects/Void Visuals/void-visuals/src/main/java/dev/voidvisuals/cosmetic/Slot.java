@@ -2,7 +2,7 @@ package dev.voidvisuals.cosmetic;
 
 /**
  * Wardrobe slots: one cosmetic may be equipped per slot. Emotes are played, not equipped. Weapons
- * are drawn in place of a held sword, not on the body.
+ * are drawn in place of the held item, not on the body (see {@link WeaponType}).
  */
 public enum Slot {
     HATS("Hats"),
@@ -13,7 +13,11 @@ public enum Slot {
     HALOS("Halos"),
     PETS("Pets"),
     MASKS("Masks"),
-    WEAPONS("Weapons"),
+    /** Swords. The name is from when only swords could be swapped; saves and the sync server use it. */
+    WEAPONS("Swords"),
+    AXES("Axes"),
+    MACES("Maces"),
+    TRIDENTS("Tridents"),
     EMOTES("Emotes");
 
     private final String label;
@@ -28,5 +32,10 @@ public enum Slot {
 
     public boolean equippable() {
         return this != EMOTES;
+    }
+
+    /** True for the slots that replace a held weapon. */
+    public boolean isWeapon() {
+        return WeaponType.of(this) != null;
     }
 }

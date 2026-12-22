@@ -110,11 +110,15 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
     items to the upper back, capes to the shoulders, auras around the body.
   - Cosmetic capes replace the vanilla cape, and capes are hidden while you wear an elytra. Back
     items move out of the way of a chestplate or a vanilla cape.
-  - **Weapons** change how a held sword looks (any sword, either hand), in first and third person:
+  - **Swords, Axes, Maces and Tridents** each have their own tab and change how that held weapon
+    looks (either hand), in first and third person. For swords:
     Ember Greatsword, Dawn Axe, Nebula Pickaxe, Inferno Axe, Cinder Scythe, Frost Scythe, Sunsteel
     Axe, Abyss Sickle, Twinblade Axe and Harvest Scythe. They are original voxel models; the blade or head takes the cosmetic's
-    colors. The sword itself is unchanged: same item, same reach, same damage. With a weapon
-    equipped, the wardrobe preview puts a sword in your hand so you can see it.
+    colors. The four axes can be worn on axes too, with their own colors there. Maces: Meteor Mace, Star
+    Mace and Glacier Maul. Tridents: Tide Trident, Storm Fork and Infernal Trident. The item itself is
+    unchanged: same reach, same damage. The wardrobe preview holds the weapon so you can see it.
+  - **Sword, Axe, Mace and Trident Size** (on those tabs and in the Cosmetics module, 0.5x to 2x)
+    resize the held weapon, with or without a cosmetic on. Only the look changes, not reach.
 - **Characters**: play as a 3D character instead of your skin. Built in is **Doom**: steel armor, an iron
   mask and a hooded green cloak, with a cape that swings as you move and a skirt that gives way to your
   legs. Or import your own Blockbench `.bbmodel` or Bedrock `.geo.json` + PNG. Per-character colors,

@@ -14,8 +14,8 @@ public enum Anchor {
     /** The model root on players; in the world pass (pets) the feet, not rotated. */
     WORLD,
     /**
-     * A held sword (see {@link WeaponRenderer}): the grip at the origin, +Y along the handle toward the
-     * blade, +X across the blade (axe heads point to -X), Z is the thickness.
+     * A held weapon (see {@link WeaponRenderer}): the grip at the origin, +Y along the handle toward the
+     * blade or head, +X across it (axe heads point to -X), Z is the thickness.
      */
     HAND
 }
