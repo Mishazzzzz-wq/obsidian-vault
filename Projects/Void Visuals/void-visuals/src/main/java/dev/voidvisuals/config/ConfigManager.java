@@ -43,6 +43,7 @@ public final class ConfigManager {
     public void loadAll(ModuleManager modules) {
         JsonElement modulesJson = JsonFiles.read(modulesFile);
         if (modulesJson != null && modulesJson.isJsonObject()) {
+            DuneLooks.upgrade(modulesJson.getAsJsonObject());
             applyModules(modules, modulesJson.getAsJsonObject());
         }
         uiSettings.fromJson(JsonFiles.read(settingsFile));
@@ -66,7 +67,9 @@ public final class ConfigManager {
 
     public void saveNow(ModuleManager modules) {
         dirtySince = -1L;
-        JsonFiles.write(modulesFile, snapshotModules(modules));
+        JsonObject snapshot = snapshotModules(modules);
+        snapshot.addProperty(DuneLooks.MARKER, true);
+        JsonFiles.write(modulesFile, snapshot);
         JsonFiles.write(settingsFile, uiSettings.toJson());
         JsonFiles.write(configsFile, savedConfigs.toJson());
         saveListener.run();

@@ -33,7 +33,7 @@ public final class AmbientParticles extends Module {
     private final NumberSetting size = addSetting(new NumberSetting("Size", "Sprite size", 0.08, 0.02, 0.3, 0.01));
     private final NumberSetting speed = addSetting(new NumberSetting("Speed", "Motion speed", 1.0, 0.1, 3, 0.1).suffix("x"));
     private final ModeSetting colorMode = addSetting(new ModeSetting("Color Mode", "Auto picks a natural color per style", "Auto", COLOR_MODES));
-    private final ColorSetting color = addSetting(new ColorSetting("Color", "Custom color", 0xCCFFE9B0)
+    private final ColorSetting color = addSetting(new ColorSetting("Color", "Custom color", 0xCCF0CC7E)
             .visibleWhen(() -> colorMode.get().equals(ColorUtil.MODE_CUSTOM)));
 
     private final double[] x = new double[MAX];
@@ -159,7 +159,7 @@ public final class AmbientParticles extends Module {
                 case 3 -> 0xFFCFE3FF;
                 case 4 -> 0xEEFF8FC4;
                 case 5 -> 0xD936E8CC;
-                default -> 0xB3FFE9B0;
+                default -> 0xCCF0CC7E;
             };
         }
         return ColorUtil.resolve(colorMode, color, phase[i] / 6.2831f);

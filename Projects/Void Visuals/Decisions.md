@@ -89,6 +89,10 @@ tags: [voidvisuals, decisions]
 - **Nothing hides it.** The request was for an undetectable version; evading anti-cheats and staff checks is left out on purpose.
 - **The switch happens inside the attack,** so the game's own code sends the slot change right before the hit.
 
+## 2026-12-22 — Dune skies and environment #dune #visuals
+- **Every setting is saved, so new defaults don't reach existing users by themselves.** `DuneLooks` removes a saved look only when all of its values are the old defaults, once, marked by `duneLooks` in `modules.json`.
+- **Atmosphere still matches the sky** by default, because a fixed sand fog would glow at night.
+
 ## 2026-12-22 — Dune Client v1, Prime Chunk Finder #dune #utility
 - **Only the visible name changed.** The mod id, config folder and packages stay `voidvisuals`; changing them would lose everyone's settings, saved configs and share codes. The vault folder keeps its name so links work.
 - **Prime Chunk Finder needs two different signs,** so a village field or a mansion's chest room isn't enough.

@@ -36,9 +36,9 @@ public final class Shockwave extends Module {
     private final ModeSetting shape = addSetting(new ModeSetting("Shape", "Wave shape", "Ring", SHAPES));
     private final ModeSetting colorMode = addSetting(new ModeSetting("Color Mode", "Gradient uses the two colors below",
             MODE_GRADIENT, List.of(MODE_GRADIENT, ColorUtil.MODE_THEME, ColorUtil.MODE_RAINBOW)));
-    private final ColorSetting startColor = addSetting(new ColorSetting("Start Color", "Color at the start", 0xFFFFFFFF)
+    private final ColorSetting startColor = addSetting(new ColorSetting("Start Color", "Color at the start", 0xFFFFF3D6)
             .visibleWhen(() -> colorMode.get().equals(MODE_GRADIENT)));
-    private final ColorSetting endColor = addSetting(new ColorSetting("End Color", "Color as it fades", 0xFF8B7CFF)
+    private final ColorSetting endColor = addSetting(new ColorSetting("End Color", "Color as it fades", 0xFFE8BE5A)
             .visibleWhen(() -> colorMode.get().equals(MODE_GRADIENT)));
     private final NumberSetting radius = addSetting(new NumberSetting("Radius", "Final size", 4, 1, 12, 0.1).suffix(" blocks"));
     private final NumberSetting speed = addSetting(new NumberSetting("Speed", "Expansion speed", 9, 2, 30, 0.5).suffix(" b/s"));

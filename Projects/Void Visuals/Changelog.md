@@ -5,6 +5,11 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Dune skies and environment #dune #visuals
+- **Dune is the default look** of Custom Sky (sand sky and clouds, amber aurora), the custom fog tints in Atmosphere, dust in Ambient Particles, Shader Skies, World Cubes and Shockwave.
+- **New presets:** Dune, Dune Night and Sandstorm in Custom Sky; Dune Haze in Atmosphere. The older ones are still there.
+- Saved looks that were still the old default switch over once (`config/DuneLooks.java`). Changed looks, saved configs and share codes stay as they are.
+
 ## 2026-12-22 — Dune Client v1, Prime Chunk Finder #dune #utility
 - **Renamed:** Void Visuals v3 is now **Dune Client v1**, with the jar `dune-client-v1.jar`. The mod id, config folder and code packages stay `voidvisuals`.
 - **Dune theme:** sand-yellow accent and warm dark panels. The old purple default switches over by itself; a color the user picked stays. "Dune" is the first gradient theme in the Panels menu.

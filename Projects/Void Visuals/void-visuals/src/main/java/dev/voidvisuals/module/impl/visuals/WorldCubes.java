@@ -37,7 +37,7 @@ public final class WorldCubes extends Module {
     private final NumberSetting spin = addSetting(new NumberSetting("Spin Speed", "Cube rotation speed", 1, 0, 3, 0.1).suffix("x")
             .visibleWhen(() -> !mode.get().equals("Fireflies")));
     private final ModeSetting colorMode = addSetting(new ModeSetting("Color Mode", "Color source", ColorUtil.MODE_THEME, COLOR_MODES));
-    private final ColorSetting color = addSetting(new ColorSetting("Color", "Custom color", 0xB3A8FFE0)
+    private final ColorSetting color = addSetting(new ColorSetting("Color", "Custom color", 0xB3F6D58C)
             .visibleWhen(() -> colorMode.get().equals(ColorUtil.MODE_CUSTOM)));
     private final BooleanSetting glow = addSetting(new BooleanSetting("Glow", "Soft glow around each one", true));
 

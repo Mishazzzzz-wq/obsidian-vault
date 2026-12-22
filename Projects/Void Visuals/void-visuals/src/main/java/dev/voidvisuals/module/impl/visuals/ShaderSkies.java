@@ -8,7 +8,7 @@ import dev.voidvisuals.util.ColorUtil;
 
 /** Grades only the sky (tint, saturation, brightness) and adds a soft bloom from its bright parts. */
 public final class ShaderSkies extends Module {
-    private final ColorSetting tint = addSetting(new ColorSetting("Tint", "Sky tint color", 0xFFB49CFF));
+    private final ColorSetting tint = addSetting(new ColorSetting("Tint", "Sky tint color", 0xFFFFD27A));
     private final NumberSetting tintAmount = addSetting(new NumberSetting("Tint Amount", "How strongly the tint applies", 0.35, 0, 1, 0.05));
     private final NumberSetting saturation = addSetting(new NumberSetting("Saturation", "Sky color saturation", 1.25, 0, 2, 0.05));
     private final NumberSetting brightness = addSetting(new NumberSetting("Brightness", "Sky brightness", 1.05, 0.5, 1.6, 0.05));

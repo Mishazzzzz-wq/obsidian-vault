@@ -300,7 +300,7 @@ the game, and it retries in the background.
 
 | # | Module | What it does |
 |---|---|---|
-| 1 | Custom Sky | A shader sky that replaces the vanilla sky. Modes: Gradient, Aurora, Galaxy, Void. Presets: Galaxy, Sunset, Blood Moon, Ocean, Pale. Anti-aliased stars, sunset glow, optional sun, moon and clouds (color and height). Can tint the fog to match. |
+| 1 | Custom Sky | A shader sky that replaces the vanilla sky. Modes: Gradient, Aurora, Galaxy, Void. The default look is Dune. Presets: Dune, Dune Night, Sandstorm, Galaxy, Sunset, Blood Moon, Ocean, Pale. Anti-aliased stars, sunset glow, optional sun, moon and clouds (color and height). Can tint the fog to match. |
 | 2 | Atmosphere | Fog color (Vanilla, Match Sky or Custom), start, end and density, with separate profiles for the Overworld, Nether and End. Also No Fog, distance fog blur, and water and lava fog overrides. Blindness, Darkness and powder snow fog are never changed. |
 | 3 | Ambient Particles | Dust, snow, fireflies or star motes around you. |
 | 4 | Time Changer | Visual time of day, with lock, speed and presets. |

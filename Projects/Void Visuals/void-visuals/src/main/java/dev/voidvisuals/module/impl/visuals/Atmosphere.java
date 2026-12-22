@@ -22,14 +22,14 @@ public final class Atmosphere extends Module {
     private final ModeSetting colorMode = addSetting(new ModeSetting("Fog Color", "Where the fog color comes from", "Match Sky",
             List.of("Vanilla", "Match Sky", "Custom")));
     private final ActionSetting preset = addSetting(new ActionSetting("Preset", "Load a ready-made fog look into the current profile",
-            List.of("Pink Mist", "Teal Haze", "Snow Haze", "Default"), "Apply", this::applyPreset));
+            List.of("Dune Haze", "Pink Mist", "Teal Haze", "Snow Haze", "Default"), "Apply", this::applyPreset));
     private final BooleanSetting perDimension = addSetting(new BooleanSetting("Per Dimension", "Separate fog for Overworld, Nether and End", false));
     private final ModeSetting editing = addSetting(new ModeSetting("Edit Profile", "Which dimension's fog the rows below change", "Overworld", DIMS)
             .visibleWhen(perDimension::get));
     private final Profile[] profiles = {
-            new Profile(0, "", 0xFF9FB8D9, 75, 100, 1.0),
-            new Profile(1, "Nether ", 0xFF5A1712, 20, 80, 1.0),
-            new Profile(2, "End ", 0xFF1A1226, 40, 100, 1.0)
+            new Profile(0, "", 0xFFE6C98F, 75, 100, 1.0),
+            new Profile(1, "Nether ", 0xFF6B3412, 20, 80, 1.0),
+            new Profile(2, "End ", 0xFF2B2013, 40, 100, 1.0)
     };
     private final BooleanSetting noFog = addSetting(new BooleanSetting("No Fog", "Remove distance and weather fog (effects like blindness are kept)", false));
     private final BooleanSetting fogBlur = addSetting(new BooleanSetting("Fog Blur", "Blur the world with distance", false));
@@ -75,9 +75,10 @@ public final class Atmosphere extends Module {
     private void applyPreset(int index) {
         Profile p = current();
         switch (index) {
-            case 0 -> fog(p, "Custom", 0xFFF7D7E6, 0, 20, 2.0);
-            case 1 -> fog(p, "Custom", 0xFF0B4446, 5, 60, 1.3);
-            case 2 -> fog(p, "Custom", 0xFFE4ECF2, 0, 45, 1.5);
+            case 0 -> fog(p, "Custom", 0xFFE6C98F, 10, 80, 1.2);
+            case 1 -> fog(p, "Custom", 0xFFF7D7E6, 0, 20, 2.0);
+            case 2 -> fog(p, "Custom", 0xFF0B4446, 5, 60, 1.3);
+            case 3 -> fog(p, "Custom", 0xFFE4ECF2, 0, 45, 1.5);
             default -> fog(p, "Match Sky", p.color.defaultValue(), 75, 100, 1.0);
         }
     }
