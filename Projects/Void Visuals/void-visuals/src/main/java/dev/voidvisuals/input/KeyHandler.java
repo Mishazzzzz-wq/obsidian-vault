@@ -77,6 +77,11 @@ public final class KeyHandler {
                 crystal.toggle();
                 return true;
             }
+            dev.voidvisuals.module.impl.pvp.AutoAnchor anchor = dev.voidvisuals.module.Modules.AUTO_ANCHOR;
+            if (anchor.toggleKey.isBound() && key == anchor.toggleKey.get()) {
+                anchor.toggle();
+                return true;
+            }
             dev.voidvisuals.module.impl.utility.Freecam on = dev.voidvisuals.module.impl.utility.Freecam.get();
             if (on != null) {
                 on.key(key);

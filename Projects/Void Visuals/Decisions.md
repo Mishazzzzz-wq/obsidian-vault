@@ -142,3 +142,8 @@ tags: [voidvisuals, decisions]
 - **It only speeds up your own clicks.** No aiming, hitting or placing by itself; that would be a Crystal Aura.
 - **A hidden crystal comes back if the server keeps it,** after your ping plus half a second. Otherwise you'd run into crystals you can't see.
 - **The delay is fixed and yours to set, not random.** Random timing or made-up speed patterns would only serve to look human to anti-cheats, and nothing in this mod hides from them.
+
+## 2026-12-22 — Auto Anchor #pvp
+- **It takes a new click, not a held button.** Otherwise holding use after placing an anchor would blow it up in your face.
+- **One glowstone is enough,** because the blast is the same with one charge or four.
+- **Same terms as Shieldbreaker:** off by default, only extends your own click, nothing hides it.

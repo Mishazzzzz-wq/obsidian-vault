@@ -13,7 +13,7 @@ Client users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Dune Client gives an unfair advantage. Sixteen modules are the
+Out of the box, nothing in Dune Client gives an unfair advantage. Seventeen modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
@@ -28,13 +28,14 @@ exception, and all are **off by default**:
 - **Shieldbreaker** switches to your axe when you hit a blocking player, which automates part of a fight.
 - **Auto Stun Slam** adds a mace hit after breaking a shield, which automates part of a fight too.
 - **Attack Aura** fights other players for you. Almost every server bans this.
+- **Auto Anchor** charges and blows up a respawn anchor with one click, which automates part of a fight.
 - **Fast Crystal** speeds up placing and breaking end crystals, which some servers ban.
 - **Auto Totem** puts totems in your offhand for you, which most servers ban.
 - **Auto Miner** finds blocks through terrain, which is X-ray, and mines them for you.
 - **Base Hunter** digs tunnels for you and finds bases through terrain, which is X-ray.
 
 Many servers treat seeing through walls and combat automation as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those sixteen off.
+before you turn any of them on. Everything below describes the mod with those seventeen off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -145,6 +146,11 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
     One the server keeps comes back about half a second later. With Weakness, a hit that does no damage leaves it there.
   - **Fast Place** with **Place Delay**: how often holding use places a crystal on obsidian or bedrock, from every tick (1) to
     the normal game's 4 ticks.
+- **PvP → Auto Anchor** (off by default): click a respawn anchor once, with anything in your hand, and it puts in one glowstone
+  from your hotbar, blows the anchor up and goes back to your item. Many servers ban this, nothing hides it, and a warning
+  shows each time it turns on.
+  - Placing the anchor stays up to you, and holding the button after placing doesn't set it off; it takes a new click.
+  - It does nothing in the Nether, where anchors don't explode, while you sneak, or with glowstone in your offhand.
 - **PvP → Shieldbreaker** (off by default): when you hit a player whose shield would block it, the hit is made with an
   axe from your hotbar, which disables the shield. It never attacks for you, and anti-cheats may detect it.
   - Switch Back returns to the item you were holding. Only With Sword limits it to when you hold a sword.
@@ -385,6 +391,7 @@ All PvP modules are off by default.
 | 44 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
 | 45 | Base Hunter | Tunnels until its built-in AI finds a base, then logs out with "Found base". Off by default. This is X-ray and plays for you. |
 | 46 | Fast Crystal | Crystals you hit disappear at once, and holding use places them faster. Off by default. Some servers ban this. |
+| 47 | Auto Anchor | One click charges a respawn anchor and blows it up. Off by default. Many servers ban this. |
 
 ## Performance
 
