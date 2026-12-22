@@ -285,6 +285,8 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - Keywords and the staff list are kept per server in `config/voidvisuals/staff_alert.json`. It only uses what the client already receives.
 - **Nameswitch**: type a username to wear that player's skin and cape (looked up from Mojang and
   cached). History, favorites, and an optional local nametag.
+- **Nameswitch, Other players**: give everyone, or one player, a skin and a name you choose. It shows over
+  their heads, in the tab list and in Nametags, only on your screen. Chat and commands keep real names.
 - **Visuals / PvP**: searchable module cards. Click a card to open its settings. Every module has
   "Reset to default".
 - **Configs**: save the current setup under a name, load it later, or copy it as a share code that
@@ -313,6 +315,7 @@ Settings save automatically (debounced) to `config/voidvisuals/`:
 | `cosmetics.json` | equipped cosmetics, styles and outfits |
 | `characters.json` | active character and per-character settings |
 | `nameswitch.json` | current skin, history and favorites |
+| `nameswitch-others.json` | skins and names chosen for other players |
 | `spotify.json` | your Spotify Client ID and login (refresh) token; don't share this file |
 
 Folders you can drop files into (all under `config/voidvisuals/`):

@@ -5,6 +5,9 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Nameswitch for other players #dune #nameswitch
+- **Other players** (button on the Nameswitch page): choose a skin, a name or both for everyone, or for one player. A player's own line goes before everyone's, and names keep their team color. Shown over heads, in the tab list and in Nametags, only on your screen. Code: `nameswitch/OtherPlayers.java`, `ui/page/OtherPlayersPage.java`.
+
 ## 2026-12-22 — Doom replaces the old characters #dune #characters
 - **Doom**: a new, smooth 3D character with an iron mask, steel armor, gold clasps, belt and holster, and a hooded green cloak. The cape swings with your speed and the skirt gives way to your legs. Code: `character/content/Doom.java`, `DoomSculpt.java`.
 - **Removed** the six old box-built characters (Iron Tyrant, Sea Sponge Buddy, Void Knight, Neon Ninja, Robo Unit, Shadow Wraith). Whoever wore one gets their normal skin back. Importing your own models still works.

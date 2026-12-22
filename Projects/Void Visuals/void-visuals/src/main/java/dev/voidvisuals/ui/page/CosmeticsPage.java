@@ -270,10 +270,6 @@ public final class CosmeticsPage extends Page {
         hits.add(new Hit(x, y, w, TILE_H, overGear ? t.gear() : t.click(), t.gear(), true));
     }
 
-    private static boolean over(float x, float y, float w, float h, float mx, float my) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
-
     @Override
     protected boolean contentClicked(float mouseX, float mouseY, int button) {
         if (preview.mouseClicked(mouseX, mouseY, button)) {

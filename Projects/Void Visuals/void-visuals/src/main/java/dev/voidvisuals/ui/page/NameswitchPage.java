@@ -24,7 +24,7 @@ import net.minecraft.entity.player.SkinTextures;
 /**
  * Nameswitch: type a username to wear that player's skin and cape on your own client. Keeps a
  * history with head icons and favorites; can also show the name on your nametag and tab list,
- * again only on your screen.
+ * again only on your screen. {@link OtherPlayersPage} does the same for other players.
  */
 public final class NameswitchPage extends Page {
     private static final float ROW_H = 26f;
@@ -33,6 +33,7 @@ public final class NameswitchPage extends Page {
     private final TextField nameField;
     private final PillButton apply;
     private final PillButton reset;
+    private final PillButton others;
     private final ToggleSwitch showName;
     private final ScrollView scroll = new ScrollView();
     private final List<Row> rows = new ArrayList<>();
@@ -54,6 +55,7 @@ public final class NameswitchPage extends Page {
             Nameswitch.get().reset();
             screen.toast("Back to your own skin", false);
         });
+        this.others = new PillButton("Other players", PillButton.Kind.NEUTRAL, () -> screen.navigate(new OtherPlayersPage(screen)));
         this.showName = new ToggleSwitch(() -> Nameswitch.get().showName, on -> {
             Nameswitch.get().showName = on;
             Nameswitch.get().save();
@@ -106,6 +108,13 @@ public final class NameswitchPage extends Page {
         reset.setBounds(rx + aw + 6f, y, bw, PillButton.HEIGHT);
         apply.render(ctx, mouseX, mouseY, delta);
         reset.render(ctx, mouseX, mouseY, delta);
+        float ow = others.preferredWidth() + 8f;
+        boolean fits = aw + bw + ow + 12f <= rw;
+        if (!fits) {
+            y += PillButton.HEIGHT + 6f;
+        }
+        others.setBounds(fits ? rx + aw + bw + 12f : rx, y, fits ? ow : rw, PillButton.HEIGHT);
+        others.render(ctx, mouseX, mouseY, delta);
         y += PillButton.HEIGHT + 8f;
 
         // Status line.
@@ -195,16 +204,13 @@ public final class NameswitchPage extends Page {
         scroll.renderBar(ctx, panelWidth - 6f, listTop, over(rx, listTop, rw, listBottom - listTop, mouseX, mouseY));
     }
 
-    private static boolean over(float x, float y, float w, float h, float mx, float my) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
-
     @Override
     protected boolean contentClicked(float mouseX, float mouseY, int button) {
         if (preview.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
         if (button == 0 && (apply.mouseClicked(mouseX, mouseY, button) || reset.mouseClicked(mouseX, mouseY, button)
+                || others.mouseClicked(mouseX, mouseY, button)
                 || showName.mouseClicked(mouseX, mouseY, button))) {
             return true;
         }
@@ -242,6 +248,7 @@ public final class NameswitchPage extends Page {
         preview.mouseReleased(mouseX, mouseY, button);
         apply.mouseReleased(mouseX, mouseY, button);
         reset.mouseReleased(mouseX, mouseY, button);
+        others.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override

@@ -171,6 +171,10 @@ public abstract class Page {
         return false;
     }
 
+    protected static boolean over(float x, float y, float w, float h, float mx, float my) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
     protected boolean inContent(float mouseX, float mouseY) {
         return mouseX >= contentX - 6f && mouseX < contentX + contentWidth + 6f
                 && mouseY >= contentY && mouseY < contentY + contentHeight;

@@ -50,6 +50,7 @@ tags: [voidvisuals, issues]
 - Imported models: only cubes (no mesh elements); face UV rotation and up/down face orientation follow Blockbench's convention as far as it could be checked with generated test models, not real community models.
 - The first-person character arm follows the vanilla arm's pivot, so very differently shaped arms can sit off-center.
 - Nameswitch: a live lookup against Mojang hasn't been tested (the dev container blocks those hosts); only cached skins and the offline error were checked.
+- Nameswitch, Other players: names in chat, death messages and the scoreboard stay the real ones.
 - Nameswitch: other mods that read the skin from the network profile directly won't see the switched skin.
 - Sodium and Iris haven't been run with Dune Client: Modrinth isn't reachable from the dev container. The render hooks are optional so a clash shouldn't crash, but an effect could silently be off; check the log for "did not hook".
 - Freecam: vanilla only draws the hotbar and hearts for a player camera, so they disappear while flying even with Hide HUD off.

@@ -6,6 +6,7 @@ import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
 import dev.voidvisuals.module.impl.utility.Freecam;
 import dev.voidvisuals.nameswitch.Nameswitch;
+import dev.voidvisuals.nameswitch.OtherPlayers;
 import dev.voidvisuals.render.FrameState;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.ColorSetting;
@@ -163,8 +164,7 @@ public final class Nametags extends Module {
         if (gamemode.get() && entry != null) {
             text.append(colored("[" + letter(entry.getGameMode()) + "] ", GRAY));
         }
-        String switched = entity == client.player ? Nameswitch.get().nameOverride() : null;
-        text.append(switched != null ? Text.literal(switched) : entity.getDisplayName());
+        text.append(name(client, entity));
         if (health.get() && entity instanceof LivingEntity living) {
             float share = MathHelper.clamp(living.getHealth() / living.getMaxHealth(), 0, 1);
             int color = share < 0.5f ? ColorUtil.lerp(RED, YELLOW, share * 2) : ColorUtil.lerp(YELLOW, GREEN, share * 2 - 1);
@@ -180,6 +180,18 @@ public final class Nametags extends Module {
             text.append(colored(" " + Math.round(entity.distanceTo(client.player)) + "m", GRAY));
         }
         return text;
+    }
+
+    /** The name Nameswitch shows for this entity, or its real one. */
+    private static Text name(MinecraftClient client, Entity entity) {
+        Text switched = null;
+        if (entity == client.player) {
+            String own = Nameswitch.get().nameOverride();
+            switched = own != null ? Text.literal(own) : null;
+        } else if (entity instanceof PlayerEntity player) {
+            switched = OtherPlayers.get().nameFor(player.getGameProfile(), player.getScoreboardTeam());
+        }
+        return switched != null ? switched : entity.getDisplayName();
     }
 
     private static Text colored(String text, int color) {

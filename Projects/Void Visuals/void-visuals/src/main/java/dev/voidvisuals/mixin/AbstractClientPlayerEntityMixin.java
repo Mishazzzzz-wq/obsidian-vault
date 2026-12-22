@@ -1,6 +1,7 @@
 package dev.voidvisuals.mixin;
 
 import dev.voidvisuals.nameswitch.Nameswitch;
+import dev.voidvisuals.nameswitch.OtherPlayers;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.entity.player.SkinTextures;
@@ -9,12 +10,16 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Nameswitch: your own player wears the chosen skin (only on your screen). */
+/** Nameswitch: players wear the chosen skins, you and others (only on your screen). */
 @Mixin(AbstractClientPlayerEntity.class)
 public abstract class AbstractClientPlayerEntityMixin {
     @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)
     private void vv$nameswitchSkin(CallbackInfoReturnable<SkinTextures> cir) {
         if ((Object) this != MinecraftClient.getInstance().player) {
+            SkinTextures other = OtherPlayers.get().skinFor(((AbstractClientPlayerEntity) (Object) this).getGameProfile());
+            if (other != null) {
+                cir.setReturnValue(other);
+            }
             return;
         }
         SkinTextures override = Nameswitch.get().skinOverride();

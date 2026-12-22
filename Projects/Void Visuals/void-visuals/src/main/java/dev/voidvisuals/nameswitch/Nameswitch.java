@@ -16,6 +16,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
@@ -27,7 +29,7 @@ import net.minecraft.util.AssetInfo;
 import net.minecraft.util.Identifier;
 
 /**
- * Wear another player's skin (and cape) on your own client. Looks names up with the Mojang API
+ * Wear another player's skin (and cape) on your own client ({@link OtherPlayers} does it for others). Looks names up with the Mojang API
  * ({@link SkinFetcher}), caches profiles and PNGs under config/voidvisuals/nameswitch/cache/, and
  * keeps a history and favorites in config/voidvisuals/nameswitch.json. Nothing is sent to the
  * server you play on: only your screen changes.
@@ -126,6 +128,16 @@ public final class Nameswitch {
         return s;
     }
 
+    /** The skin of a player looked up before, by name, or null when there is no saved copy. */
+    public SkinTextures savedSkin(String name) {
+        String key = name.toLowerCase(Locale.ROOT);
+        if (!loadedSkins.containsKey(key)) {
+            Entry e = readCacheEntry(name);
+            loadedSkins.put(key, e == null ? null : loadFromCache(e));
+        }
+        return loadedSkins.get(key);
+    }
+
     // ------------------------------------------------------------------ actions
 
     public void reset() {
@@ -135,49 +147,61 @@ public final class Nameswitch {
         save();
     }
 
-    /** Looks up a name and wears its skin. Uses the cache when it is fresh or Mojang can't be reached. */
+    /** Looks up a name and wears its skin. */
     public void apply(String rawName) {
         String name = rawName.trim();
         if (busy) {
             return;
         }
+        setStatus("Looking up " + name + "…", false);
+        lookup(name, (e, note) -> wear(e, "Wearing " + e.name() + (note.isEmpty() ? "" : " · " + note)), error -> setStatus(error, true));
+    }
+
+    /**
+     * Finds a player's skin and saves it. Uses the saved copy when it is fresh or Mojang can't be reached.
+     * {@code found} gets the player and a note on where the skin came from (may be empty), {@code failed} the
+     * reason. One lookup runs at a time.
+     */
+    public void lookup(String name, BiConsumer<Entry, String> found, Consumer<String> failed) {
+        if (busy) {
+            failed.accept("Still looking up another name");
+            return;
+        }
         if (!SkinFetcher.VALID_NAME.matcher(name).matches()) {
-            setStatus("Usernames are 1–16 letters, digits or _", true);
+            failed.accept("Usernames are 1–16 letters, digits or _");
             return;
         }
         Entry cached = readCacheEntry(name);
         long now = System.currentTimeMillis();
         if (cached != null && now - cached.fetchedAt() < FRESH_MS) {
-            wear(cached, "Wearing " + cached.name() + " (saved copy)");
+            deliver(cached, "saved copy", found, failed);
             return;
         }
         if (now < backoffUntil) {
             long secs = (backoffUntil - now + 999) / 1000;
             if (cached != null) {
-                wear(cached, "Rate limited, using the saved skin (retry in " + secs + "s)");
+                deliver(cached, "rate limited, using the saved skin (retry in " + secs + "s)", found, failed);
             } else {
-                setStatus("Mojang is rate limiting, try again in " + secs + "s", true);
+                failed.accept("Mojang is rate limiting, try again in " + secs + "s");
             }
             return;
         }
         busy = true;
-        setStatus("Looking up " + name + "…", false);
         SkinFetcher.fetch(name).whenComplete((fetched, err) -> {
             Entry stored = null;
             if (fetched != null) {
                 stored = writeCache(fetched);
             }
             final Entry result = stored;
-            MinecraftClient.getInstance().execute(() -> finish(name, cached, result, err));
+            MinecraftClient.getInstance().execute(() -> finish(name, cached, result, err, found, failed));
         });
     }
 
-    private void finish(String name, Entry cached, Entry fetched, Throwable err) {
+    private void finish(String name, Entry cached, Entry fetched, Throwable err, BiConsumer<Entry, String> found, Consumer<String> failed) {
         busy = false;
         if (fetched != null) {
             backoffMs = 30_000L;
-            loadedSkins.remove(fetched.key());
-            wear(fetched, "Wearing " + fetched.name());
+            deliver(fetched, "", found, failed);
             return;
         }
         Throwable cause = err;
@@ -192,22 +216,29 @@ public final class Nameswitch {
         }
         if (cached != null && (failure == SkinFetcher.Failure.OFFLINE || failure == SkinFetcher.Failure.RATE_LIMITED
                 || failure == SkinFetcher.Failure.BAD_RESPONSE)) {
-            wear(cached, message + " · using the saved skin");
+            deliver(cached, message + ", using the saved skin", found, failed);
             return;
         }
         VoidVisuals.LOGGER.info("Nameswitch lookup for {} failed: {}", name, message);
-        setStatus(message, true);
+        failed.accept(message);
     }
 
-    private void wear(Entry e, String message) {
+    private void deliver(Entry e, String note, BiConsumer<Entry, String> found, Consumer<String> failed) {
         SkinTextures skin = loadFromCache(e);
         if (skin == null) {
-            setStatus("The saved skin for " + e.name() + " could not be read", true);
+            failed.accept("The saved skin for " + e.name() + " could not be read");
             return;
         }
         loadedSkins.put(e.key(), skin);
+        if (active != null && active.key().equals(e.key())) {
+            activeSkin = skin;
+        }
+        found.accept(e, note);
+    }
+
+    private void wear(Entry e, String message) {
         active = e;
-        activeSkin = skin;
+        activeSkin = loadedSkins.get(e.key());
         history.removeIf(h -> h.key().equals(e.key()));
         history.add(0, e);
         while (history.size() > HISTORY_MAX) {
