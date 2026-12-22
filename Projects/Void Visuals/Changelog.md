@@ -5,8 +5,12 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Auto Miner #v3 #utility
+- **Auto Miner** (Utility, off by default): digs to chosen blocks, mines them, collects the drops and fights off mobs. Code: `module/impl/utility/AutoMiner.java`, `mine/`.
+- **Fixed:** Attack Aura never stepped back while eating; the movement code only sent "forward". Code: `mixin/AutomationInputMixin.java`.
+
 ## 2026-12-22 — Attack Aura #v3 #pvp
-- **Attack Aura** (PvP, off by default): fights the nearest visible player. Gamemodes: Sword, Axe, Mace, SMP, Diamond SMP, UHC. Friends list and Toggle Key. The last three also use golden apples, totems, shields, ender pearls and bows. Code: `module/impl/pvp/AttackAura.java`, `module/impl/pvp/AuraItems.java`, `mixin/AttackAuraInputMixin.java`.
+- **Attack Aura** (PvP, off by default): fights the nearest visible player. Gamemodes: Sword, Axe, Mace, SMP, Diamond SMP, UHC. Friends list and Toggle Key. The last three also use golden apples, totems, shields, ender pearls and bows. Code: `module/impl/pvp/AttackAura.java`, `module/impl/pvp/AuraItems.java`, `mixin/AutomationInputMixin.java`.
 - **Attack Aura care** (SMP and UHC modes): Smart Mend, Potions, food, earlier healing, putting armor on, Aggro and Drain. Code: `module/impl/pvp/AuraCare.java`, `module/impl/pvp/AuraDrain.java`.
 - **Warnings:** Attack Aura and Auto Stun Slam say that anti-cheats may flag you each time they turn on.
 - **Shieldbreaker, Auto Stun Slam:** also recognise a raised shield when the game hasn't been told yet which item is in use.

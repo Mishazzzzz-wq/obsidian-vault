@@ -10,15 +10,18 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Attack Aura: while it has a target, it presses the movement keys. */
+/** Attack Aura and Auto Miner press the movement keys while they have something to do. */
 @Mixin(KeyboardInput.class)
-public abstract class AttackAuraInputMixin extends Input {
+public abstract class AutomationInputMixin extends Input {
     @Inject(method = "tick", at = @At("TAIL"))
-    private void vv$auraMovement(CallbackInfo ci) {
+    private void vv$automaticMovement(CallbackInfo ci) {
         PlayerInput input = Modules.ATTACK_AURA.input();
+        if (input == null) {
+            input = Modules.AUTO_MINER.input();
+        }
         if (input != null) {
             this.playerInput = input;
-            this.movementVector = new Vec2f(0f, input.forward() ? 1f : 0f);
+            this.movementVector = new Vec2f(0f, input.forward() ? 1f : input.backward() ? -1f : 0f);
         }
     }
 }

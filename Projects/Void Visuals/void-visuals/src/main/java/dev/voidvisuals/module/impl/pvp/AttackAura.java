@@ -9,6 +9,7 @@ import dev.voidvisuals.setting.KeybindSetting;
 import dev.voidvisuals.setting.ModeSetting;
 import dev.voidvisuals.setting.NumberSetting;
 import dev.voidvisuals.setting.TextSetting;
+import dev.voidvisuals.util.Aim;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
@@ -21,7 +22,6 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.PlayerInput;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
@@ -40,8 +40,6 @@ public final class AttackAura extends Module {
     private static final String SMP = "SMP";
     private static final String DIAMOND_SMP = "Diamond SMP";
     private static final String UHC = "UHC";
-    /** Degrees turned per tick at most. */
-    private static final float TURN = 30f;
     /** Close enough to stop walking in, and to stop sprinting (a sprinting player can't crit). */
     private static final double STOP_DISTANCE = 2.2;
     static final double SPRINT_DISTANCE = 4;
@@ -274,7 +272,7 @@ public final class AttackAura extends Module {
             return false;
         }
         select(self, charge);
-        self.setPitch(Math.min(90f, self.getPitch() + TURN));
+        self.setPitch(Math.min(90f, self.getPitch() + Aim.TURN));
         boolean ready = self.getPitch() >= 89f;
         input = keys(false, ready, false);
         if (ready) {
@@ -309,13 +307,8 @@ public final class AttackAura extends Module {
         return (float) Math.toDegrees(Math.atan2(self.getX() - target.getX(), target.getZ() - self.getZ()));
     }
 
-    /** Turns by one tick's worth. Returns whether it faces that way now. */
     static boolean turn(ClientPlayerEntity self, float yaw, float pitch) {
-        float yawLeft = MathHelper.wrapDegrees(yaw - self.getYaw());
-        float pitchLeft = pitch - self.getPitch();
-        self.setYaw(self.getYaw() + MathHelper.clamp(yawLeft, -TURN, TURN));
-        self.setPitch(MathHelper.clamp(self.getPitch() + MathHelper.clamp(pitchLeft, -TURN, TURN), -90f, 90f));
-        return Math.abs(yawLeft) <= TURN && Math.abs(pitchLeft) <= TURN;
+        return Aim.turn(self, yaw, pitch);
     }
 
     private void move(ClientPlayerEntity self, double distance, boolean mayCrit) {

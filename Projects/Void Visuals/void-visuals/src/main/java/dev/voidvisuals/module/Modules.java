@@ -70,6 +70,7 @@ public final class Modules {
     public static final dev.voidvisuals.module.impl.utility.GeodeFinder GEODE_FINDER = new dev.voidvisuals.module.impl.utility.GeodeFinder();
     public static final dev.voidvisuals.module.impl.utility.StorageEsp STORAGE_ESP = new dev.voidvisuals.module.impl.utility.StorageEsp();
     public static final dev.voidvisuals.module.impl.utility.BlockEsp BLOCK_ESP = new dev.voidvisuals.module.impl.utility.BlockEsp();
+    public static final dev.voidvisuals.module.impl.utility.AutoMiner AUTO_MINER = new dev.voidvisuals.module.impl.utility.AutoMiner();
     public static final dev.voidvisuals.module.impl.utility.SusChunkFinder SUS_CHUNK_FINDER = new dev.voidvisuals.module.impl.utility.SusChunkFinder();
     public static final dev.voidvisuals.module.impl.utility.Spotify SPOTIFY = new dev.voidvisuals.module.impl.utility.Spotify();
     public static final dev.voidvisuals.module.impl.utility.HudWidgets HUD_WIDGETS = new dev.voidvisuals.module.impl.utility.HudWidgets();
@@ -82,6 +83,6 @@ public final class Modules {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, PLAYER_ESP, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, SUS_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, AUTO_MINER, SUS_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
     }
 }

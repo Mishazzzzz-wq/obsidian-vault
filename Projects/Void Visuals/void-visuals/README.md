@@ -10,7 +10,7 @@ Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Void Visuals gives an unfair advantage. Nine modules are the
+Out of the box, nothing in Void Visuals gives an unfair advantage. Ten modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
@@ -22,9 +22,10 @@ exception, and all are **off by default**:
 - **Shieldbreaker** switches to your axe when you hit a blocking player, which automates part of a fight.
 - **Auto Stun Slam** adds a mace hit after breaking a shield, which automates part of a fight too.
 - **Attack Aura** fights other players for you. Almost every server bans this.
+- **Auto Miner** finds blocks through terrain, which is X-ray, and mines them for you.
 
 Many servers treat seeing through walls and combat automation as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those nine off.
+before you turn any of them on. Everything below describes the mod with those ten off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -146,6 +147,14 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - **Blocks → Edit** opens a searchable list of every block. Click a row to switch it on, click its color to change it.
   - Shape: Lines, Fill or Both. Touching blocks of one type become one shape. Tracers draw a line to each group.
   - Shows up to 40,000 blocks, nearest first, in the chunks your game has loaded.
+- **Utility → Auto Miner** (off by default): digs to the nearest block you picked, mines it, picks up the drop and goes on.
+  Many servers ban this, and a warning shows each time it turns on.
+  - **Blocks → Edit** picks what to mine, from the same list as Block ESP. Range up to 128 blocks, in the chunks your game has loaded.
+  - It uses the best tool in your hotbar, goes down in steps, never straight down, and leaves alone any block touching lava or water and all containers.
+  - **Fight Mobs**: hits mobs that come close, walks up to archers, and hits creepers and backs off before they explode. Calm endermen
+    and piglins are left alone. It stops near a Warden, Wither, Ender Dragon, Ravager or Elder Guardian.
+  - It stops on its Toggle Key, low health, damage that isn't from a mob, a full inventory, or when no tool fits or the tool is
+    about to break. It pauses while a menu is open. **Log Out on Low Health** (off by default) also leaves the server.
 - **Utility → Storage ESP** (off by default): shows containers through terrain, as outlines or filled boxes.
   - Chests, trapped chests, ender chests, shulker boxes, barrels and other containers each have a switch and a color.
   - Range up to 256 blocks, within the chunks the server has sent. It can't show what's inside.
@@ -306,11 +315,12 @@ All PvP modules are off by default.
 | 32 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
 | 33 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
 | 34 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
-| 35 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
-| 36 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
-| 37 | Staff Alert | Warns when likely staff come near. |
-| 38 | Spotify | HUD card with the song playing on your Spotify. |
-| 39 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+| 35 | Auto Miner | Digs to blocks you pick, mines them and fights off mobs. Off by default. This is X-ray and plays for you. |
+| 36 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
+| 37 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
+| 38 | Staff Alert | Warns when likely staff come near. |
+| 39 | Spotify | HUD card with the song playing on your Spotify. |
+| 40 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
 
 ## Performance
 

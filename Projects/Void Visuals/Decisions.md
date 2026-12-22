@@ -89,6 +89,13 @@ tags: [voidvisuals, decisions]
 - **Nothing hides it.** The request was for an undetectable version; evading anti-cheats and staff checks is left out on purpose.
 - **The switch happens inside the attack,** so the game's own code sends the slot change right before the hit.
 
+## 2026-12-22 — Auto Miner #utility
+- **Off by default and listed with the fair-play exceptions:** it finds blocks through terrain and plays by itself.
+- **No reaction to staff.** Stopping, going AFK or logging out when an admin is detected was requested and left out, because it would hide the module from them.
+- **It digs with the attack key** on what the crosshair is on, so reach, speed and tool rules are the game's own.
+- **It doesn't place blocks,** so it can't cross gaps or lava. Anything touching a fluid is left alone.
+- **It fights mobs instead of stopping,** since standing still among them is worse. Bosses and Wardens stop it.
+
 ## 2026-12-22 — Attack Aura #pvp
 - **Fights for the player, on the user's request.** Off by default and listed with the fair-play exceptions.
 - **Nothing hides it.** Requests for a Grim bypass and a "ghost" mode were left out on purpose; it shows a warning instead.

@@ -47,6 +47,11 @@ public final class KeyHandler {
                 aura.toggle();
                 return true;
             }
+            dev.voidvisuals.module.impl.utility.AutoMiner miner = dev.voidvisuals.module.Modules.AUTO_MINER;
+            if (miner.toggleKey.isBound() && key == miner.toggleKey.get()) {
+                miner.toggle();
+                return true;
+            }
             dev.voidvisuals.module.impl.utility.Freecam on = dev.voidvisuals.module.impl.utility.Freecam.get();
             if (on != null) {
                 on.key(key);
