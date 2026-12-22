@@ -11,6 +11,7 @@ It is fair-play by default: no through-wall rendering, no X-ray, no reach or hit
 Current version: **v3** (`files/void-visuals-v3.jar`).
 
 - Roadmap: [[Roadmap]] · Changelog: [[Changelog]] · Decisions: [[Decisions]] · Known issues: [[Known Issues]] · Performance: [[Performance]]
+- Coding guide: [[Utility Mod Coding Guide]]
 - v1 notes: [[Void Visuals]] · [[Void Visuals - README]] · [[Void Visuals - API uncertainties]]
 
 ## Features (v2 target)
