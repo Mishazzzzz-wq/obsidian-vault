@@ -132,15 +132,24 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - Gamemode: Sword, Axe, Mace (wind charge up, then smash), SMP, Diamond SMP or UHC. It uses what's in your hotbar.
   - The SMP and UHC modes also eat a golden apple at **Eat Below** hearts and raise an offhand shield against bows,
     crossbows and falling maces. SMP keeps a totem in the offhand, the others a shield.
-  - SMP and Diamond SMP throw an ender pearl from 10 blocks away; UHC shoots a bow from 8. Lava and water buckets aren't used.
+  - SMP and Diamond SMP throw an ender pearl from 10 blocks away; UHC shoots a bow from 8. Lava isn't used.
   - It heals early if the damage coming in would kill you before an apple is eaten, and eats food before hunger stops healing.
+  - **Fight Style**: Crits (hits hardest), Combo (sprint hits that keep knocking them back) or Balanced (two knockback hits, then
+    a crit; always crits someone in a web). Balanced is the default.
+  - **Water Out**: caught in a cobweb, it pours a water bucket on the floor away from the opponent, at a spot that varies, and
+    takes the water back once free. In a tight place it pours straight onto the web.
+  - **Webbing**: webs the opponent right after breaking their shield, after a hit, or when they run, and keeps out of the webs itself.
+  - **Wall Trap**: beside a wall, a web goes at their head, a pressure plate at their feet (water can't get in there), and solid
+    blocks around them, open towards you. It then hits the legs and replaces the web if it goes.
+  - Needs a water bucket, cobwebs, a pressure plate and solid blocks such as obsidian in the hotbar. Healing potions, other
+    splash potions and bottles o' enchanting also come from the inventory.
   - **Potions** throws healing potions and renews Strength, Speed and Fire Resistance with 5 seconds left.
   - **Smart Mend** repairs Mending armor with bottles o' enchanting while nobody is within 12 blocks. Nearly whole pieces come
     off so the XP goes to the worn ones, and everything goes back on when someone comes within 9 blocks.
   - **Aggro** keeps attacking an opponent who is nearly dead or eating instead of healing first, and pearls in from 7 blocks.
   - **Drain** places a cobweb from your hotbar into water the opponent put down, which removes it; lakes and rivers are left
     alone. It also pearls in from 5 blocks and skips potions, food and mending while the opponent mends or has armor off.
-  - Normal reach, never through walls. It walks in, waits for a full charge, jumps for crits and breaks shields with an axe.
+  - Normal reach, never through walls. It walks in, waits for a full charge, fights in the chosen style and breaks shields with an axe.
   - Friends are never attacked. Teammates, invisible, Creative and Spectator players are skipped.
   - It stops when you press its Toggle Key, open a menu, die or change worlds, and doesn't walk off drops over 4 blocks.
 - **Utility → Block ESP** (off by default): shows blocks you pick through terrain.

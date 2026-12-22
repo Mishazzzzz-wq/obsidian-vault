@@ -5,6 +5,13 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Attack Aura: webs and water #v3 #pvp
+- **Fixed:** caught in a cobweb, it stood there waiting for a crit that can't happen in a web. It now pours water, gets out and takes the water back (**Water Out**). Code: `module/impl/pvp/AuraWater.java`.
+- **Webbing** and **Wall Trap** for the SMP and UHC modes. Code: `module/impl/pvp/AuraWebs.java`, `AuraPlace.java`.
+- **Fight Style** (Balanced, Crits, Combo) replaces the Crits switch. Balanced is the default.
+- Splash potions and bottles o' enchanting also come from the inventory, and items that made room go back. Code: `module/impl/pvp/AuraBag.java`.
+- It aims at a part of the opponent that no block covers, and hits without a crit if none comes within half a second.
+
 ## 2026-12-22 — Auto Miner #v3 #utility
 - **Auto Miner** (Utility, off by default): digs to chosen blocks, mines them, collects the drops and fights off mobs. Code: `module/impl/utility/AutoMiner.java`, `mine/`.
 - **Fixed:** Attack Aura never stepped back while eating; the movement code only sent "forward". Code: `mixin/AutomationInputMixin.java`.

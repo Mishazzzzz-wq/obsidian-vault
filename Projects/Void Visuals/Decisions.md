@@ -101,6 +101,9 @@ tags: [voidvisuals, decisions]
 - **Nothing hides it.** Requests for a Grim bypass and a "ghost" mode were left out on purpose; it shows a warning instead.
 - **It hits only what the crosshair is on,** so vanilla reach and walls apply without extra checks.
 - **Fixed rules per gamemode** instead of learning from recordings of top players.
+- **Aim isn't disguised.** Making the tracking look less obvious was requested and left out, for the same reason as "ghost" mode.
+- **Water goes a few blocks away on the far side** and flows in, so the opponent can hardly web it. The spot is random among the best ones.
+- **A plate, not a web, at the feet in the trap:** water flows into webs and breaks them, but can't enter a plate's block.
 - **Built in phases:** Sword, Axe and Mace first; then SMP, Diamond SMP, UHC (both done); then Pot, NethPot; then Spear Mace, Cart, Mole.
 
 ## 2026-12-22 — Auto Stun Slam #pvp

@@ -42,14 +42,14 @@ final class AuraDrain {
     }
 
     /** Places a cobweb into water the opponent put down, which removes it. Null when there's none in reach. */
-    PlayerInput webWater(MinecraftClient client, ClientPlayerEntity self, PlayerEntity target, AuraItems items) {
+    PlayerInput webWater(MinecraftClient client, ClientPlayerEntity self, PlayerEntity target, BlockPos own, AuraItems items) {
         int web = AttackAura.slot(self, s -> s.isOf(Items.COBWEB));
         if (web < 0 || webWait > 0) {
             return null;
         }
         World world = self.getEntityWorld();
         for (BlockPos pos : BlockPos.iterateOutwards(target.getBlockPos(), SEARCH, SEARCH, SEARCH)) {
-            Vec3d spot = isPlacedWater(world, pos) ? visibleFloor(world, self, target, pos) : null;
+            Vec3d spot = !pos.equals(own) && isPlacedWater(world, pos) ? visibleFloor(world, self, target, pos) : null;
             if (spot == null) {
                 continue;
             }

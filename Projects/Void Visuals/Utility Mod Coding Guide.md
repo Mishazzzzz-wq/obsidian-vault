@@ -16,15 +16,16 @@ Paths are relative to `void-visuals/src/main/java/dev/voidvisuals/`.
 4. [[#Mixins]]
 5. [[#Acting for the player]]
 6. [[#Combat facts]]
-7. [[#Items, armor and potions]]
-8. [[#Finding blocks]]
-9. [[#Drawing through walls]]
-10. [[#Route finding and digging]]
-11. [[#Fighting mobs]]
-12. [[#Disconnecting and reconnecting]]
-13. [[#Testing in the real game]]
-14. [[#Bugs worth remembering]]
-15. [[#House rules]]
+7. [[#Webs, water and placing]]
+8. [[#Items, armor and potions]]
+9. [[#Finding blocks]]
+10. [[#Drawing through walls]]
+11. [[#Route finding and digging]]
+12. [[#Fighting mobs]]
+13. [[#Disconnecting and reconnecting]]
+14. [[#Testing in the real game]]
+15. [[#Bugs worth remembering]]
+16. [[#House rules]]
 
 ## Project setup
 | Thing | Value |
@@ -129,6 +130,14 @@ client.interactionManager.stopUsingItem(self); // a drawn bow fires here
 - Projectiles: ender pearl speed 1.5, gravity 0.03 (slows down *before* moving each tick); full bow speed 3.0, gravity 0.05 (slows down *after* moving); drag 0.99. `AuraItems.launchPitch` simulates the flight and takes the flattest angle.
 - Keep a shield up about 15 ticks after the shot: when the bow is let go, the arrow is still in the air.
 
+## Webs, water and placing
+- In a cobweb your fall is reset every tick, so there are no crits in one. Waiting for a crit there means waiting forever.
+- Flowing water breaks cobwebs, at 5 ticks per block. It can't enter a pressure plate's block.
+- With your eyes inside a web, every click lands on that web, on the side behind you. Looking at the opponent pours water behind you.
+- To place something, find a face whose neighbor is the wanted block, check the line of sight past the opponent, turn, and click a tick later.
+- A web also blocks hits aimed through it. Aim at a part of the opponent that no block covers.
+- `clickSlot(..., slot, hotbar, SlotActionType.SWAP, self)` moves an item from the inventory (9–35) to the hotbar (0–8), ready at once.
+
 ## Items, armor and potions
 - Other players' health, held items and armor are known to the client. Hunger is known only for yourself.
 - Below 18 hunger, natural healing stops; at 6 or less you can't sprint.
@@ -197,6 +206,8 @@ Tips:
 ## Bugs worth remembering
 | Symptom | Cause | Lesson |
 |---|---|---|
+| Stood still in cobwebs | waited for a crit, which webs prevent | every wait needs a way out |
+| Ran into its own web | the web was aimed at someone flying off | web only those on the ground, walk around webs |
 | Backing away did nothing | only "forward" was put into `movementVector` | check movement by position, not by code |
 | Crash when the miner ran out of blocks | `setEnabled(false)` clears fields, and the same tick went on | after anything that can stop the module, return |
 | The arrow still hit | the shield went down as soon as the bow was let go | think of things still in flight |
@@ -221,7 +232,7 @@ Tips:
 | Sus Chunk Finder | `module/impl/utility/` |
 | Player ESP | `module/impl/visuals/PlayerEsp.java` |
 | Shieldbreaker, Auto Stun Slam | `module/impl/pvp/` |
-| Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java` |
+| Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java`, `AuraWater.java`, `AuraWebs.java`, `AuraPlace.java`, `AuraBag.java` |
 | Auto Miner | `module/impl/utility/AutoMiner.java`, `mine/` |
 
 ## Not built yet

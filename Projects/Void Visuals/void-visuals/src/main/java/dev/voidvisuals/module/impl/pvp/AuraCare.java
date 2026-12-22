@@ -49,13 +49,15 @@ final class AuraCare {
 
     private final AttackAura aura;
     private final AuraItems items;
+    private final AuraBag bag;
     private boolean mending;
     private int potionWait;
     private int xpWait;
 
-    AuraCare(AttackAura aura, AuraItems items) {
+    AuraCare(AttackAura aura, AuraItems items, AuraBag bag) {
         this.aura = aura;
         this.items = items;
+        this.bag = bag;
     }
 
     void tickTimers() {
@@ -101,8 +103,11 @@ final class AuraCare {
     }
 
     private PlayerInput splash(MinecraftClient client, ClientPlayerEntity self, RegistryEntry<StatusEffect> effect) {
-        int slot = AttackAura.slot(self, s -> s.isOf(Items.SPLASH_POTION) && gives(s, effect));
-        if (slot < 0 || potionWait > 0) {
+        if (potionWait > 0) {
+            return null;
+        }
+        int slot = bag.take(client, self, s -> s.isOf(Items.SPLASH_POTION) && gives(s, effect));
+        if (slot < 0) {
             return null;
         }
         items.release(client);
@@ -156,10 +161,10 @@ final class AuraCare {
      * first, so the XP goes to the worn ones.
      */
     PlayerInput mend(MinecraftClient client, ClientPlayerEntity self, double nearest) {
-        int bottle = AttackAura.slot(self, s -> s.isOf(Items.EXPERIENCE_BOTTLE));
-        float worst = worstArmor(self);
-        if (!aura.smartMend() || bottle < 0 || nearest < (mending ? MEND_UNTIL : MEND_FROM)
-                || worst >= (mending ? REPAIRED : aura.mendBelow())) {
+        boolean wanted = aura.smartMend() && nearest >= (mending ? MEND_UNTIL : MEND_FROM)
+                && worstArmor(self) < (mending ? REPAIRED : aura.mendBelow());
+        int bottle = wanted ? bag.take(client, self, s -> s.isOf(Items.EXPERIENCE_BOTTLE)) : -1;
+        if (bottle < 0) {
             mending = false;
             return null;
         }

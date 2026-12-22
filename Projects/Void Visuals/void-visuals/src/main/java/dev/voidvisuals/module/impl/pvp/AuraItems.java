@@ -29,7 +29,7 @@ final class AuraItems {
     /** With Drain on, a mending opponent gets even less room. */
     private static final double DRAIN_PEARL_DISTANCE = 5;
     /** An opponent with this much health left is worth finishing instead of healing first. */
-    private static final float WEAK = 6;
+    static final float WEAK = 6;
     /** Ticks to eat an apple. */
     private static final int EAT_TIME = 32;
     private static final double BOW_DISTANCE = 8;
@@ -44,6 +44,9 @@ final class AuraItems {
     private final AttackAura aura;
     private final AuraCare care;
     private final AuraDrain drain = new AuraDrain();
+    private final AuraWater water = new AuraWater();
+    private final AuraWebs webs;
+    private final AuraBag bag;
     private boolean holding;
     private boolean consuming;
     private float lastHealth;
@@ -55,7 +58,9 @@ final class AuraItems {
 
     AuraItems(AttackAura aura) {
         this.aura = aura;
-        this.care = new AuraCare(aura, this);
+        this.webs = new AuraWebs(aura);
+        this.bag = new AuraBag(aura);
+        this.care = new AuraCare(aura, this, bag);
     }
 
     /** Uses an item if the situation calls for one. Returns the movement for this tick, or null to keep fighting. */
@@ -63,6 +68,10 @@ final class AuraItems {
         tickTimers(self);
         double nearest = Math.min(distance, aura.nearestOpponent(self));
         PlayerInput input = keepConsuming(self, target, distance);
+        // Water needs a moment to arrive, so it's poured before healing.
+        if (input == null && aura.waterOut()) {
+            input = water.escape(client, self, target, this);
+        }
         if (input == null) {
             input = heal(client, self, target);
         }
@@ -72,8 +81,14 @@ final class AuraItems {
         if (input == null) {
             input = block(client, self, target, distance);
         }
+        if (input == null) {
+            input = water.pickUp(client, self, this);
+        }
         if (input == null && aura.drain()) {
-            input = drain.webWater(client, self, target, this);
+            input = drain.webWater(client, self, target, water.placed(), this);
+        }
+        if (input == null && aura.webbing() && visible && !AuraPlace.inWeb(self)) {
+            input = webs.tick(client, self, target, distance, this);
         }
         boolean interrupt = aura.drain() && AuraDrain.isMending(target);
         if (input == null && !interrupt) {
@@ -101,6 +116,9 @@ final class AuraItems {
         double nearest = aura.nearestOpponent(self);
         PlayerInput input = keepConsuming(self, null, nearest);
         if (input == null) {
+            input = water.pickUp(client, self, this);
+        }
+        if (input == null) {
             input = fillOffhand(client, self);
         }
         if (input == null) {
@@ -119,11 +137,21 @@ final class AuraItems {
     void stop(MinecraftClient client) {
         release(client);
         care.stop();
+        water.stop();
+        webs.stop();
         losing = 0;
         lastHealth = 0;
     }
 
+    /** The opponent was just hit, and maybe lost their shield to it. */
+    void hit(boolean shieldBroken) {
+        webs.hit(shieldBroken);
+    }
+
     private void tickTimers(ClientPlayerEntity self) {
+        water.tickTimer();
+        webs.tickTimers();
+        bag.tick(MinecraftClient.getInstance(), self);
         pearlWait--;
         swapWait--;
         arrowWait--;
