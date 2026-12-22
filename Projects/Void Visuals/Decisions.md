@@ -94,7 +94,7 @@ tags: [voidvisuals, decisions]
 - **Nothing hides it.** Requests for a Grim bypass and a "ghost" mode were left out on purpose; it shows a warning instead.
 - **It hits only what the crosshair is on,** so vanilla reach and walls apply without extra checks.
 - **Fixed rules per gamemode** instead of learning from recordings of top players.
-- **Built in phases:** Sword, Axe and Mace first; then SMP, Diamond SMP, UHC; then Pot, NethPot; then Spear Mace, Cart, Mole.
+- **Built in phases:** Sword, Axe and Mace first; then SMP, Diamond SMP, UHC (both done); then Pot, NethPot; then Spear Mace, Cart, Mole.
 
 ## 2026-12-22 — Auto Stun Slam #pvp
 - **Same terms as Shieldbreaker:** off by default, only extends your own attack, nothing hides it.

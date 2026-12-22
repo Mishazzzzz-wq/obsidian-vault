@@ -37,11 +37,14 @@ public final class AttackAura extends Module {
     private static final String SWORD = "Sword";
     private static final String AXE = "Axe";
     private static final String MACE = "Mace";
+    private static final String SMP = "SMP";
+    private static final String DIAMOND_SMP = "Diamond SMP";
+    private static final String UHC = "UHC";
     /** Degrees turned per tick at most. */
     private static final float TURN = 30f;
     /** Close enough to stop walking in, and to stop sprinting (a sprinting player can't crit). */
     private static final double STOP_DISTANCE = 2.2;
-    private static final double SPRINT_DISTANCE = 4;
+    static final double SPRINT_DISTANCE = 4;
     /** A jump starts falling after about this many ticks, which is when a hit crits. */
     private static final float JUMP_LEAD = 6f;
     /** Ticks a target is still followed after it goes out of sight. */
@@ -49,13 +52,16 @@ public final class AttackAura extends Module {
     private static final int MAX_DROP = 4;
 
     private final ModeSetting gamemode = addSetting(new ModeSetting("Gamemode", "How to fight, and with which weapon",
-            SWORD, List.of(SWORD, AXE, MACE)));
+            SWORD, List.of(SWORD, AXE, MACE, SMP, DIAMOND_SMP, UHC)));
     private final NumberSetting range = addSetting(new NumberSetting("Target Range",
             "How close a player must be to go after them (hits still need normal reach)", 16, 4, 32, 1).suffix(" blocks"));
     private final BooleanSetting crits = addSetting(new BooleanSetting("Crits", "Jump to land critical hits", true));
+    private final NumberSetting eatBelow = addSetting(new NumberSetting("Eat Below",
+            "Eats a golden apple from your hotbar at this health or lower", 5, 1, 9, 0.5).suffix(" hearts").visibleWhen(this::usesItems));
     private final TextSetting friends = addSetting(new TextSetting("Friends", "Players to never attack, separated by commas", "", 1000));
     public final KeybindSetting toggleKey = addSetting(new KeybindSetting("Toggle Key", "Turns Attack Aura on or off", KeybindSetting.UNBOUND));
 
+    private final AuraItems items = new AuraItems(this);
     private ClientWorld world;
     private PlayerEntity target;
     private int unseen;
@@ -83,6 +89,24 @@ public final class AttackAura extends Module {
         input = null;
         world = null;
         smashed = false;
+        items.release(MinecraftClient.getInstance());
+    }
+
+    private boolean usesItems() {
+        return prefersTotem() || gamemode.get().equals(DIAMOND_SMP) || isUhc();
+    }
+
+    boolean prefersTotem() {
+        return gamemode.get().equals(SMP);
+    }
+
+    boolean isUhc() {
+        return gamemode.get().equals(UHC);
+    }
+
+    /** In health points, two per heart. */
+    double eatBelow() {
+        return eatBelow.get() * 2;
     }
 
     /** True while this module's own hit is sent: the shield modules then act even when they're off. */
@@ -113,6 +137,8 @@ public final class AttackAura extends Module {
         updateTarget(self);
         if (target != null) {
             fight(client, self);
+        } else {
+            items.release(client);
         }
     }
 
@@ -158,13 +184,20 @@ public final class AttackAura extends Module {
         int mace = slot(self, s -> s.isOf(Items.MACE));
         boolean maceMode = gamemode.get().equals(MACE) && mace >= 0;
         double distance = Math.hypot(target.getX() - self.getX(), target.getZ() - self.getZ());
+        if (usesItems()) {
+            input = items.tick(client, self, target, distance, unseen == 0);
+            if (input != null) {
+                self.setSprinting(false);
+                return;
+            }
+        }
         if (maceMode && self.isOnGround() && distance < SPRINT_DISTANCE && launch(client, self)) {
             return;
         }
         // High up in Mace mode means a smash is coming: keep the mace out and wait for the fall.
         boolean flying = maceMode && !self.isOnGround() && (smash || self.getY() - target.getY() > 1.5);
         select(self, flying ? mace : weapon(self));
-        aim(self, target.getX() - self.getX(), target.getBodyY(0.6) - self.getEyeY(), target.getZ() - self.getZ());
+        aimAt(self, target);
         move(self, distance, !flying);
 
         if (self.isOnGround() || self.getVelocity().y > 0) {
@@ -203,31 +236,42 @@ public final class AttackAura extends Module {
         return true;
     }
 
-    private int weapon(ClientPlayerEntity self) {
+    int weapon(ClientPlayerEntity self) {
         int sword = slot(self, s -> s.isIn(ItemTags.SWORDS));
         int axe = slot(self, s -> s.isIn(ItemTags.AXES));
         return gamemode.get().equals(AXE) ? (axe >= 0 ? axe : sword) : (sword >= 0 ? sword : axe);
     }
 
-    private static int slot(ClientPlayerEntity self, Predicate<ItemStack> wanted) {
+    static int slot(ClientPlayerEntity self, Predicate<ItemStack> wanted) {
         return Shieldbreaker.hotbarSlot(self, wanted);
     }
 
-    private static void select(ClientPlayerEntity self, int slot) {
+    static void select(ClientPlayerEntity self, int slot) {
         if (slot >= 0) {
             self.getInventory().setSelectedSlot(slot);
         }
     }
 
-    private static void aim(ClientPlayerEntity self, double dx, double dy, double dz) {
-        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-        float pitch = (float) -Math.toDegrees(Math.atan2(dy, Math.hypot(dx, dz)));
-        self.setYaw(self.getYaw() + MathHelper.clamp(MathHelper.wrapDegrees(yaw - self.getYaw()), -TURN, TURN));
-        self.setPitch(MathHelper.clamp(self.getPitch() + MathHelper.clamp(pitch - self.getPitch(), -TURN, TURN), -90f, 90f));
+    static void aimAt(ClientPlayerEntity self, PlayerEntity target) {
+        double distance = Math.hypot(target.getX() - self.getX(), target.getZ() - self.getZ());
+        turn(self, yawTo(self, target), (float) -Math.toDegrees(Math.atan2(target.getBodyY(0.6) - self.getEyeY(), distance)));
+    }
+
+    static float yawTo(ClientPlayerEntity self, PlayerEntity target) {
+        return (float) Math.toDegrees(Math.atan2(self.getX() - target.getX(), target.getZ() - self.getZ()));
+    }
+
+    /** Turns by one tick's worth. Returns whether it faces that way now. */
+    static boolean turn(ClientPlayerEntity self, float yaw, float pitch) {
+        float yawLeft = MathHelper.wrapDegrees(yaw - self.getYaw());
+        float pitchLeft = pitch - self.getPitch();
+        self.setYaw(self.getYaw() + MathHelper.clamp(yawLeft, -TURN, TURN));
+        self.setPitch(MathHelper.clamp(self.getPitch() + MathHelper.clamp(pitchLeft, -TURN, TURN), -90f, 90f));
+        return Math.abs(yawLeft) <= TURN && Math.abs(pitchLeft) <= TURN;
     }
 
     private void move(ClientPlayerEntity self, double distance, boolean mayCrit) {
-        boolean forward = distance > (mayCrit ? STOP_DISTANCE : 0.8) && (!self.isOnGround() || groundAhead(self));
+        boolean forward = distance > (mayCrit ? STOP_DISTANCE : 0.8) && (!self.isOnGround() || groundAhead(self, 1));
         boolean sprint = forward && distance > SPRINT_DISTANCE;
         if (!sprint) {
             self.setSprinting(false);
@@ -242,9 +286,9 @@ public final class AttackAura extends Module {
         return new PlayerInput(forward, false, false, false, jump, false, sprint);
     }
 
-    /** Whether there is ground at most a few blocks below the next step, so it doesn't run off a cliff. */
-    private boolean groundAhead(ClientPlayerEntity self) {
-        Vec3d ahead = self.getEntityPos().add(Vec3d.fromPolar(0, self.getYaw()));
+    /** Whether there is ground at most a few blocks below the next step (1 is forward, -1 is back), so it doesn't run off a cliff. */
+    boolean groundAhead(ClientPlayerEntity self, int direction) {
+        Vec3d ahead = self.getEntityPos().add(Vec3d.fromPolar(0, self.getYaw()).multiply(direction));
         for (int i = 0; i <= MAX_DROP; i++) {
             BlockPos pos = BlockPos.ofFloored(ahead.x, self.getY() + 0.5 - i, ahead.z);
             if (!world.getBlockState(pos).getCollisionShape(world, pos).isEmpty()) {

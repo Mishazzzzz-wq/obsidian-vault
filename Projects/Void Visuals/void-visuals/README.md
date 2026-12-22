@@ -128,7 +128,10 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - A warning that anti-cheats may flag you shows each time it turns on.
 - **PvP → Attack Aura** (off by default): fights the nearest player you can see. Almost every server bans this, and nothing
   hides it: use it on your own server or with people who agreed. The same warning shows each time it turns on.
-  - Gamemode: Sword, Axe or Mace (wind charge up, then smash). It uses the weapons, wind charges and axe in your hotbar.
+  - Gamemode: Sword, Axe, Mace (wind charge up, then smash), SMP, Diamond SMP or UHC. It uses what's in your hotbar.
+  - The SMP and UHC modes also eat a golden apple at **Eat Below** hearts and raise an offhand shield against bows,
+    crossbows and falling maces. SMP keeps a totem in the offhand, the others a shield.
+  - SMP and Diamond SMP throw an ender pearl from 10 blocks away; UHC shoots a bow from 8. Potions, lava, water and cobwebs aren't used.
   - Normal reach, never through walls. It walks in, waits for a full charge, jumps for crits and breaks shields with an axe.
   - Friends are never attacked. Teammates, invisible, Creative and Spectator players are skipped.
   - It stops when you press its Toggle Key, open a menu, die or change worlds, and doesn't walk off drops over 4 blocks.
@@ -286,7 +289,7 @@ All PvP modules are off by default.
 | 27 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
 | 28 | Shieldbreaker | When you hit a blocking player, hits with an axe from your hotbar and switches back. Off by default. This automates part of a fight. |
 | 29 | Auto Stun Slam | When you hit a blocking player while falling, breaks the shield with an axe and follows with a mace. Off by default. This automates part of a fight. |
-| 30 | Attack Aura | Fights the nearest visible player for you: Sword, Axe or Mace. Off by default. Almost every server bans this. |
+| 30 | Attack Aura | Fights the nearest visible player for you: Sword, Axe, Mace, SMP, Diamond SMP or UHC. Off by default. Almost every server bans this. |
 
 ### Utility
 
