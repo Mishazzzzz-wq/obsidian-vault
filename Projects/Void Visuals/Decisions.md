@@ -88,3 +88,8 @@ tags: [voidvisuals, decisions]
 - **The first module that automates part of a fight, on the user's request.** Off by default and listed with the fair-play exceptions.
 - **Nothing hides it.** The request was for an undetectable version; evading anti-cheats and staff checks is left out on purpose.
 - **The switch happens inside the attack,** so the game's own code sends the slot change right before the hit.
+
+## 2026-12-22 — Auto Stun Slam #pvp
+- **Same terms as Shieldbreaker:** off by default, only extends your own attack, nothing hides it.
+- **Both hits go out together.** The server drops the shield on the axe hit, so the mace hit right after it lands.
+- **Only When Falling is on by default,** because a mace only gets its smash bonus after a fall of over 1.5 blocks.

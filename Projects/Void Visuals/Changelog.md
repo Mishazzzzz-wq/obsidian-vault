@@ -5,7 +5,8 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
-## 2026-12-22 — Block ESP, Shieldbreaker #v3 #utility #pvp
+## 2026-12-22 — Block ESP, Shieldbreaker, Auto Stun Slam #v3 #utility #pvp
+- **Auto Stun Slam** (PvP, off by default): axe to break a shield, then a mace hit, then back to the original item. Code: `module/impl/pvp/AutoStunSlam.java`.
 - **Shieldbreaker** (PvP, off by default): hits blocking players with an axe from the hotbar, then switches back. Code: `module/impl/pvp/Shieldbreaker.java`.
 - **Block ESP** (Utility, off by default): any blocks through terrain, with a color each, Shape, Fill Opacity, Tracers and Range. Code: `module/impl/utility/BlockEsp.java`, `ui/page/BlockListPage.java`, `setting/BlockListSetting.java`. Screenshot: `files/v3-block-esp.png`.
 - **Fixed:** Player ESP's Outline style missed players in areas the game hadn't drawn yet, such as sealed caves. Code: `mixin/PlayerEspWorldMixin.java`.

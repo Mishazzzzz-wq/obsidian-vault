@@ -6,8 +6,11 @@ import dev.voidvisuals.setting.BooleanSetting;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.math.Vec3d;
+
+import java.util.function.Predicate;
 
 /**
  * When you attack a player whose shield would block the hit, hits with an axe from your hotbar instead,
@@ -33,19 +36,17 @@ public final class Shieldbreaker extends Module {
     /** Before the attack is sent. The game sends the new slot itself, right before the attack. */
     public void beforeAttack(PlayerEntity self, Entity target) {
         previousSlot = NONE;
-        if (!isEnabled() || self.isSpectator() || !(target instanceof PlayerEntity player) || !blocksHitFrom(player, self)) {
+        if (!isEnabled() || self.isSpectator() || !shieldBlocks(target, self)) {
             return;
         }
         PlayerInventory inventory = self.getInventory();
         if (self.getMainHandStack().isIn(ItemTags.AXES) || (onlyWithSword.get() && !self.getMainHandStack().isIn(ItemTags.SWORDS))) {
             return;
         }
-        for (int slot = 0; slot < PlayerInventory.getHotbarSize(); slot++) {
-            if (inventory.getStack(slot).isIn(ItemTags.AXES)) {
-                previousSlot = inventory.getSelectedSlot();
-                inventory.setSelectedSlot(slot);
-                return;
-            }
+        int axe = hotbarSlot(self, stack -> stack.isIn(ItemTags.AXES));
+        if (axe >= 0) {
+            previousSlot = inventory.getSelectedSlot();
+            inventory.setSelectedSlot(axe);
         }
     }
 
@@ -56,9 +57,22 @@ public final class Shieldbreaker extends Module {
         previousSlot = NONE;
     }
 
-    /** A raised shield covers the half circle in front of the player, whatever their pitch. */
-    private static boolean blocksHitFrom(PlayerEntity player, PlayerEntity attacker) {
-        if (!player.isBlocking()) {
+    /** The leftmost hotbar slot with a matching item, or -1. */
+    static int hotbarSlot(PlayerEntity self, Predicate<ItemStack> wanted) {
+        for (int slot = 0; slot < PlayerInventory.getHotbarSize(); slot++) {
+            if (wanted.test(self.getInventory().getStack(slot))) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
+    /**
+     * Whether the target is a player whose shield would block a hit from the attacker. A raised shield
+     * covers the half circle in front of the player, whatever their pitch.
+     */
+    static boolean shieldBlocks(Entity target, PlayerEntity attacker) {
+        if (!(target instanceof PlayerEntity player) || !player.isBlocking()) {
             return false;
         }
         Vec3d facing = Vec3d.fromPolar(0, player.getHeadYaw());

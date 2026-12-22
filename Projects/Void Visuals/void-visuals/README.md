@@ -10,7 +10,7 @@ Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Void Visuals gives an unfair advantage. Seven modules are the
+Out of the box, nothing in Void Visuals gives an unfair advantage. Eight modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
@@ -20,9 +20,10 @@ exception, and all are **off by default**:
 - **Player ESP** shows other players through walls.
 - **Sus Chunk Finder** marks chunks where players probably built, using blocks you can't see.
 - **Shieldbreaker** switches to your axe when you hit a blocking player, which automates part of a fight.
+- **Auto Stun Slam** adds a mace hit after breaking a shield, which automates part of a fight too.
 
 Many servers treat seeing through walls and combat automation as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those seven off.
+before you turn any of them on. Everything below describes the mod with those eight off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -119,6 +120,10 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 - **PvP → Shieldbreaker** (off by default): when you hit a player whose shield would block it, the hit is made with an
   axe from your hotbar, which disables the shield. It never attacks for you, and anti-cheats may detect it.
   - Switch Back returns to the item you were holding. Only With Sword limits it to when you hold a sword.
+- **PvP → Auto Stun Slam** (off by default): when you hit a blocking player while falling, an axe disables the shield, a
+  mace smash follows at once, and you're back on the item you were holding. Needs an axe and a mace in your hotbar.
+  - Only When Falling (on by default) waits until you've fallen over 1.5 blocks, which a smash needs.
+  - With Shieldbreaker on too, the slam goes first and Shieldbreaker handles the hits it skips.
 - **Utility → Block ESP** (off by default): shows blocks you pick through terrain.
   - **Blocks → Edit** opens a searchable list of every block. Click a row to switch it on, click its color to change it.
   - Shape: Lines, Fill or Both. Touching blocks of one type become one shape. Tracers draw a line to each group.
@@ -272,20 +277,21 @@ All PvP modules are off by default.
 | 26 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
 | 27 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
 | 28 | Shieldbreaker | When you hit a blocking player, hits with an axe from your hotbar and switches back. Off by default. This automates part of a fight. |
+| 29 | Auto Stun Slam | When you hit a blocking player while falling, breaks the shield with an axe and follows with a mace. Off by default. This automates part of a fight. |
 
 ### Utility
 
 | # | Module | What it does |
 |---|---|---|
-| 29 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
-| 30 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
-| 31 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
-| 32 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
-| 33 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
-| 34 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
-| 35 | Staff Alert | Warns when likely staff come near. |
-| 36 | Spotify | HUD card with the song playing on your Spotify. |
-| 37 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+| 30 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
+| 31 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
+| 32 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
+| 33 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
+| 34 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
+| 35 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
+| 36 | Staff Alert | Warns when likely staff come near. |
+| 37 | Spotify | HUD card with the song playing on your Spotify. |
+| 38 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
 
 ## Performance
 

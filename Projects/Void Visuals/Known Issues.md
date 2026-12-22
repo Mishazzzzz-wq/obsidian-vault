@@ -6,6 +6,7 @@ tags: [voidvisuals, issues]
 #voidvisuals · [[Roadmap]]
 
 ## v3 #v3
+- Auto Stun Slam: sends two attacks at once, which anti-cheats may detect. It uses the first axe and mace in the hotbar. Tested only on a vanilla server.
 - Shieldbreaker: anti-cheats may detect the instant axe switch, by design. It uses the first axe in the hotbar. Tested only on a vanilla server.
 - Block ESP: servers with anti-X-ray can send fake ores, which show up as real. Every block is drawn as a full cube. At most 500 tracers. Lines fade with distance like the fog. Not tested with Sodium or Iris.
 - Player ESP: the Outline style has a fixed width and doesn't fade up close. Not tested on players using a custom character model, or with Sodium or Iris.
