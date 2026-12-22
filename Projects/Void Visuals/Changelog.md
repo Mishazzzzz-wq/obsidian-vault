@@ -5,6 +5,10 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Block ESP #v3 #utility
+- **Block ESP** (Utility, off by default): any blocks through terrain, with a color each, Shape, Fill Opacity, Tracers and Range. Code: `module/impl/utility/BlockEsp.java`, `ui/page/BlockListPage.java`, `setting/BlockListSetting.java`. Screenshot: `files/v3-block-esp.png`.
+- **Changed:** Geode Finder now shares its scanner (`scan/`), and past 40,000 blocks it keeps the nearest ones.
+
 ## 2026-12-21 — Auto Reconnect, Player ESP, Storage ESP, Sus Chunk Finder, one Freecam #v3 #utility
 Same jar name (`files/void-visuals-v3.jar`), rebuilt. Devlog: [[Devlog/2026-12-21]].
 

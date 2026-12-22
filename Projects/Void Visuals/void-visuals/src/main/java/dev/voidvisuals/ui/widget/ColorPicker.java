@@ -30,12 +30,19 @@ public final class ColorPicker extends Widget {
     private final ColorSetting setting;
     private final TextField hex;
     private final ToggleSwitch chroma;
+    private final boolean withChroma;
     private final float[] hsv = new float[3];
     private int alpha;
     private int lastSeen;
     private Drag drag = Drag.NONE;
 
     public ColorPicker(UiHost host, ColorSetting setting) {
+        this(host, setting, true);
+    }
+
+    /** @param withChroma whether to offer the rainbow switch */
+    public ColorPicker(UiHost host, ColorSetting setting, boolean withChroma) {
+        this.withChroma = withChroma;
         this.setting = setting;
         this.hex = new TextField(host, "#AARRGGBB", 9)
                 .filter(c -> c == '#' || Character.digit(c, 16) >= 0)
@@ -120,11 +127,13 @@ public final class ColorPicker extends Widget {
         cy += BAR + GAP + 2f;
         hex.setBounds(x, cy, 96f, 20f);
         hex.render(ctx, mouseX, mouseY, delta);
-        float toggleX = x + width - ToggleSwitch.WIDTH;
-        chroma.setBounds(toggleX, cy + (20f - ToggleSwitch.HEIGHT) * 0.5f, ToggleSwitch.WIDTH, ToggleSwitch.HEIGHT);
-        chroma.render(ctx, mouseX, mouseY, delta);
-        FontStyle font = FontStyle.SMALL_MEDIUM;
-        TextDraw.drawRight(ctx, "Chroma", font, toggleX - 8f, TextDraw.centerBaseline(font, cy + 10f), Theme.SUBTEXT);
+        if (withChroma) {
+            float toggleX = x + width - ToggleSwitch.WIDTH;
+            chroma.setBounds(toggleX, cy + (20f - ToggleSwitch.HEIGHT) * 0.5f, ToggleSwitch.WIDTH, ToggleSwitch.HEIGHT);
+            chroma.render(ctx, mouseX, mouseY, delta);
+            FontStyle font = FontStyle.SMALL_MEDIUM;
+            TextDraw.drawRight(ctx, "Chroma", font, toggleX - 8f, TextDraw.centerBaseline(font, cy + 10f), Theme.SUBTEXT);
+        }
 
         // Saved swatches: "+" stores the current color, click applies, right-click removes.
         float sy = swatchTop() + SWATCH * 0.5f;
@@ -195,7 +204,7 @@ public final class ColorPicker extends Widget {
         if (hex.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (chroma.mouseClicked(mouseX, mouseY, button)) {
+        if (withChroma && chroma.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
         if (swatchClicked(mouseX, mouseY, button)) {

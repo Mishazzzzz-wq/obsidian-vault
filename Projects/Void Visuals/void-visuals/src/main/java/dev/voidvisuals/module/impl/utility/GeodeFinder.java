@@ -2,11 +2,12 @@ package dev.voidvisuals.module.impl.utility;
 
 import dev.voidvisuals.VoidVisuals;
 import dev.voidvisuals.event.Events;
-import dev.voidvisuals.geode.GeodeMesh;
-import dev.voidvisuals.geode.GeodeScanner;
+import dev.voidvisuals.geode.GeodeFilter;
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
 import dev.voidvisuals.render.world.WorldDraw;
+import dev.voidvisuals.scan.BlockMesh;
+import dev.voidvisuals.scan.BlockScanner;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.ColorSetting;
 import dev.voidvisuals.setting.ModeSetting;
@@ -24,7 +25,7 @@ import java.util.List;
  *
  * <p>Off by default. Seeing blocks through terrain is an X-ray: many servers forbid it, so check a
  * server's rules before turning it on there. Scanning runs on a background thread with a per-chunk
- * cache (see {@link GeodeScanner}); the render thread only draws the finished mesh.
+ * cache (see {@link BlockScanner}); the render thread only draws the finished mesh.
  */
 public final class GeodeFinder extends Module {
     private static final String OUTLINE = "Outline";
@@ -33,6 +34,7 @@ public final class GeodeFinder extends Module {
     private static final float[] KIND_ALPHA = {1f, 0.8f, 0.9f, 0.4f, 0.28f};
     private static final float[] KIND_WIDTH = {3f, 2f, 1.5f, 1.5f, 1.5f};
 
+    public final BlockScanner scanner = new BlockScanner("VV Geode Scan", GeodeFilter.RULES);
     private final NumberSetting range = addSetting(new NumberSetting("Range", "How far to look, in blocks", 64, 16, 128, 16).suffix(" blocks"));
     private final ColorSetting color = addSetting(new ColorSetting("Color", "Highlight color", 0xFFFF4FD8));
     private final ModeSetting style = addSetting(new ModeSetting("Style", "Outline: glowing edges · Filled: tinted blocks",
@@ -51,17 +53,17 @@ public final class GeodeFinder extends Module {
 
     @Override
     public void onTick() {
-        GeodeScanner.get().tick(MinecraftClient.getInstance(), range.get().intValue(),
-                new GeodeScanner.Filter(calcite.get(), basalt.get()));
+        scanner.tick(MinecraftClient.getInstance(), range.get().intValue(),
+                new GeodeFilter(calcite.get(), basalt.get()));
     }
 
     @Override
     protected void onDisable() {
-        GeodeScanner.get().reset();
+        scanner.reset();
     }
 
     private void render(WorldDraw d) {
-        GeodeMesh m = GeodeScanner.get().mesh();
+        BlockMesh m = scanner.mesh();
         if (m.isEmpty()) {
             return;
         }
@@ -87,7 +89,7 @@ public final class GeodeFinder extends Module {
         VertexConsumer lines = d.xrayLines();
         float[] l = m.lines;
         for (int i = 0, n = m.lineKinds.length; i < n; i++) {
-            byte kind = m.lineKinds[i];
+            int kind = m.lineKinds[i];
             int c = ColorUtil.fade(base, KIND_ALPHA[kind] * pulse);
             int o = i * 6;
             d.line(lines, m.originX + l[o], m.originY + l[o + 1], m.originZ + l[o + 2],

@@ -6,12 +6,13 @@ tags: [voidvisuals, issues]
 #voidvisuals · [[Roadmap]]
 
 ## v3 #v3
+- Block ESP: servers with anti-X-ray can send fake ores, which show up as real. Every block is drawn as a full cube. At most 500 tracers. Lines fade with distance like the fog. Not tested with Sodium or Iris.
 - Player ESP: the Outline style has a fixed width and doesn't fade up close. Not tested on players using a custom character model, or with Sodium or Iris.
 - Sus Chunk Finder: a mark is a hint, not proof. Shortening Vine Length below about 16 marks natural jungle and swamp. Some ancient city pieces contain sideways deepslate, so a city can be marked. Anti-X-ray servers that hide or fake blocks can cause misses or false marks. Not tested on a public server or in the Nether or End.
 - Storage ESP: chest and hopper minecarts aren't shown. Servers with anti-X-ray may hide containers from the client. FPS with thousands of containers wasn't measured.
 - Auto Reconnect retries after every kick, including bans and "logged in from another location". Use Cancel or Max Attempts there. Server transfers and proxies weren't tested.
 - **Weapons:** only swords are swapped (not axes, maces or tridents). A sword in the off hand shows the weapon too. Light on held weapons is approximate: the handle darkens at night, and glowing parts stay bright. From behind, the body hides the weapon, as with vanilla swords. On the title screen (no world), the preview shows the weapon without a body.
-- **Player ESP, Freecam, Geode Finder, Storage ESP and Sus Chunk Finder can see through walls.** All are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
+- **Player ESP, Freecam, Geode Finder, Storage ESP, Block ESP and Sus Chunk Finder can see through walls.** All are off by default, but servers that forbid X-ray may ban players who use them. See [[Decisions]].
 - Sync: Mojang sign-in (`VV_AUTH=mojang`) is untested; the dev container can't reach Mojang. The offline path (`VV_AUTH=none`) and the "sign-in refused" path were tested.
 - Sync: imported characters and custom cape images aren't shared; other players see the cape's pattern and your normal skin instead of an imported character.
 - Sync: Nameswitch stays local.

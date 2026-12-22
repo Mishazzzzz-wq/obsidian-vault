@@ -10,17 +10,18 @@ Visuals users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Void Visuals gives an unfair advantage. Five modules are the
+Out of the box, nothing in Void Visuals gives an unfair advantage. Six modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
 - **Geode Finder** highlights amethyst geodes through terrain, which is X-ray.
+- **Block ESP** shows any blocks you pick through terrain, which is X-ray.
 - **Storage ESP** highlights containers through terrain, which is X-ray too.
 - **Player ESP** shows other players through walls.
 - **Sus Chunk Finder** marks chunks where players probably built, using blocks you can't see.
 
 Many servers treat seeing through walls as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those five off.
+before you turn any of them on. Everything below describes the mod with those six off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -114,6 +115,10 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
 - **Visuals → Player ESP** (off by default): shows other players through walls. Invisible players stay hidden.
   - Style: Outline (the player's shape), Box or 2D. **Outline Color** sets the color, or Distance Colors goes from red (close) to green (far).
   - Boxes can be lines, fill or both, with their own fill color, opacity and a distance at which they fade out.
+- **Utility → Block ESP** (off by default): shows blocks you pick through terrain.
+  - **Blocks → Edit** opens a searchable list of every block. Click a row to switch it on, click its color to change it.
+  - Shape: Lines, Fill or Both. Touching blocks of one type become one shape. Tracers draw a line to each group.
+  - Shows up to 40,000 blocks, nearest first, in the chunks your game has loaded.
 - **Utility → Storage ESP** (off by default): shows containers through terrain, as outlines or filled boxes.
   - Chests, trapped chests, ender chests, shulker boxes, barrels and other containers each have a switch and a color.
   - Range up to 256 blocks, within the chunks the server has sent. It can't show what's inside.
@@ -270,11 +275,12 @@ All PvP modules are off by default.
 | 28 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
 | 29 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
 | 30 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
-| 31 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
-| 32 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
-| 33 | Staff Alert | Warns when likely staff come near. |
-| 34 | Spotify | HUD card with the song playing on your Spotify. |
-| 35 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+| 31 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
+| 32 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
+| 33 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
+| 34 | Staff Alert | Warns when likely staff come near. |
+| 35 | Spotify | HUD card with the song playing on your Spotify. |
+| 36 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
 
 ## Performance
 

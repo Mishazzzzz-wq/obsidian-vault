@@ -1,24 +1,23 @@
-package dev.voidvisuals.geode;
+package dev.voidvisuals.scan;
 
-import it.unimi.dsi.fastutil.bytes.ByteArrayList;
-import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.world.chunk.ChunkSection;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.minecraft.world.chunk.PalettedContainer;
 import net.minecraft.world.chunk.WorldChunk;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -27,60 +26,38 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 
 /**
- * Finds geode blocks in the loaded chunks around the player without touching the render thread's
+ * Finds chosen blocks in the loaded chunks around the player without touching the render thread's
  * frame time:
  *
  * <ol>
- *   <li>Main thread, per chunk: ask each 16³ section's palette whether it can hold a geode block at
+ *   <li>Main thread, per chunk: ask each 16³ section's palette whether it can hold a wanted block at
  *       all ({@link ChunkSection#hasAny}, a palette check, not a block loop). Most sections can't,
  *       and cost nothing more. Sections that can are copied.</li>
  *   <li>Scan thread: read the copies block by block, store the hits per chunk, and rebuild the
- *       {@link GeodeMesh} once the queue of scans is drained.</li>
+ *       {@link BlockMesh} once the queue of scans is drained.</li>
  * </ol>
  *
- * A chunk is scanned once and cached until it changes: a block update touching a geode block marks
+ * A chunk is scanned once and cached until it changes: a block update touching a wanted block marks
  * it dirty, and a reloaded chunk (a different chunk object) is scanned again. Chunks out of range are
  * dropped. At most {@link #SNAPSHOTS_PER_TICK} chunks are copied per tick, nearest first.
+ * Each module that scans owns one scanner, with its own thread.
  */
-public final class GeodeScanner {
-    public static final byte BUDDING = 0;
-    public static final byte AMETHYST = 1;
-    public static final byte CRYSTAL = 2;
-    public static final byte CALCITE = 3;
-    public static final byte BASALT = 4;
-    /** Cap on highlighted blocks (calcite-rich mountains): past it, further blocks are left out. */
+public final class BlockScanner {
+    /** Cap on highlighted blocks: past it, the ones farthest from the player are left out. */
     public static final int MAX_BLOCKS = 40_000;
     private static final int SNAPSHOTS_PER_TICK = 12;
-    private static final GeodeScanner INSTANCE = new GeodeScanner();
 
-    /** Which blocks count, from the module's settings. */
-    public record Filter(boolean calcite, boolean basalt) {
-        int kind(BlockState state) {
-            Block b = state.getBlock();
-            if (b == Blocks.BUDDING_AMETHYST) {
-                return BUDDING;
-            }
-            if (b == Blocks.AMETHYST_BLOCK) {
-                return AMETHYST;
-            }
-            if (b == Blocks.AMETHYST_CLUSTER || b == Blocks.LARGE_AMETHYST_BUD
-                    || b == Blocks.MEDIUM_AMETHYST_BUD || b == Blocks.SMALL_AMETHYST_BUD) {
-                return CRYSTAL;
-            }
-            if (calcite && b == Blocks.CALCITE) {
-                return CALCITE;
-            }
-            if (basalt && b == Blocks.SMOOTH_BASALT) {
-                return BASALT;
-            }
-            return -1;
-        }
+    /** Which blocks count. Needs a working {@code equals}: an unequal filter starts the scan over. */
+    public interface Filter {
+        /** A number from 0 to 2^20 - 1 for a wanted block (its meaning is the module's), or -1. */
+        int kind(BlockState state);
     }
 
     private record SectionCopy(int sectionY, PalettedContainer<BlockState> states) {
     }
 
-    private record ChunkHits(long[] positions, byte[] kinds) {
+    /** The wanted blocks of one section: place in the section (12 bits, y z x) and kind above it. */
+    private record SectionHits(int x, int y, int z, int[] packed) {
     }
 
     // Main thread.
@@ -92,27 +69,30 @@ public final class GeodeScanner {
     private int ticks;
 
     // Scan thread (only touched by tasks on the worker).
-    private final Long2ObjectOpenHashMap<ChunkHits> hits = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectOpenHashMap<List<SectionHits>> hits = new Long2ObjectOpenHashMap<>();
 
-    private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "VV Geode Scan");
-        t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
-        return t;
-    });
+    private final ExecutorService worker;
+    private final BlockMesh.Rules rules;
     private final AtomicInteger generation = new AtomicInteger();
     private final AtomicBoolean rebuildQueued = new AtomicBoolean();
-    private volatile GeodeMesh mesh = GeodeMesh.EMPTY;
+    private volatile BlockMesh mesh = BlockMesh.EMPTY;
 
-    private GeodeScanner() {
-    }
+    /** Section the player is in, and whether the last mesh left blocks out. */
+    private volatile long center;
+    private volatile boolean truncated;
 
-    public static GeodeScanner get() {
-        return INSTANCE;
+    public BlockScanner(String threadName, BlockMesh.Rules rules) {
+        this.rules = rules;
+        this.worker = Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, threadName);
+            t.setDaemon(true);
+            t.setPriority(Thread.MIN_PRIORITY);
+            return t;
+        });
     }
 
     /** The latest finished mesh (render thread). */
-    public GeodeMesh mesh() {
+    public BlockMesh mesh() {
         return mesh;
     }
 
@@ -132,6 +112,15 @@ public final class GeodeScanner {
         int pcx = client.player.getBlockX() >> 4;
         int pcz = client.player.getBlockZ() >> 4;
         int r = Math.max(1, (range + 15) >> 4);
+        long here = ChunkSectionPos.asLong(pcx, client.player.getBlockY() >> 4, pcz);
+        if (here != center) {
+            center = here;
+            if (truncated) {
+                // Too many blocks to show them all: keep showing the nearest ones.
+                int gen = generation.get();
+                worker.execute(() -> queueRebuild(gen));
+            }
+        }
         if (ticks++ % 20 == 0) {
             dropOutOfRange(pcx, pcz, r);
         }
@@ -150,7 +139,7 @@ public final class GeodeScanner {
         }
     }
 
-    /** A block changed in the client world (main thread): rescan its chunk if a geode block is involved. */
+    /** A block changed in the client world (main thread): rescan its chunk if a wanted block is involved. */
     public void onBlockChange(ClientWorld w, BlockPos pos, BlockState newState) {
         if (w != world || filter == null) {
             return;
@@ -173,11 +162,11 @@ public final class GeodeScanner {
         filter = null;
         scanned.clear();
         dirty.clear();
-        mesh = GeodeMesh.EMPTY;
+        mesh = BlockMesh.EMPTY;
         worker.execute(() -> {
             if (gen == generation.get()) {
                 hits.clear();
-                mesh = GeodeMesh.EMPTY;
+                mesh = BlockMesh.EMPTY;
             }
         });
     }
@@ -216,7 +205,7 @@ public final class GeodeScanner {
         }
     }
 
-    /** Copies the sections that may hold geode blocks and hands them to the scan thread. */
+    /** Copies the sections that may hold wanted blocks and hands them to the scan thread. */
     private void snapshot(WorldChunk chunk, long key) {
         ChunkSection[] sections = chunk.getSectionArray();
         List<SectionCopy> copies = new ArrayList<>(2);
@@ -229,14 +218,14 @@ public final class GeodeScanner {
         }
         int gen = generation.get();
         Filter f = filter;
-        int baseX = ChunkPos.getPackedX(key) << 4;
-        int baseZ = ChunkPos.getPackedZ(key) << 4;
+        int cx = ChunkPos.getPackedX(key);
+        int cz = ChunkPos.getPackedZ(key);
         worker.execute(() -> {
             if (gen != generation.get()) {
                 return;
             }
-            ChunkHits found = scan(copies, f, baseX, baseZ);
-            ChunkHits old = found == null ? hits.remove(key) : hits.put(key, found);
+            List<SectionHits> found = scan(copies, f, cx, cz);
+            List<SectionHits> old = found == null ? hits.remove(key) : hits.put(key, found);
             if (found != null || old != null) {
                 queueRebuild(gen);
             }
@@ -253,27 +242,21 @@ public final class GeodeScanner {
     }
 
     /** Scan thread: every block of the copied sections. */
-    private static ChunkHits scan(List<SectionCopy> copies, Filter f, int baseX, int baseZ) {
-        if (copies.isEmpty()) {
-            return null;
-        }
-        LongArrayList pos = new LongArrayList();
-        ByteArrayList kinds = new ByteArrayList();
+    private static List<SectionHits> scan(List<SectionCopy> copies, Filter f, int cx, int cz) {
+        List<SectionHits> out = new ArrayList<>(copies.size());
         for (SectionCopy c : copies) {
-            int baseY = c.sectionY() << 4;
-            for (int y = 0; y < 16; y++) {
-                for (int z = 0; z < 16; z++) {
-                    for (int x = 0; x < 16; x++) {
-                        int kind = f.kind(c.states().get(x, y, z));
-                        if (kind >= 0) {
-                            pos.add(BlockPos.asLong(baseX + x, baseY + y, baseZ + z));
-                            kinds.add((byte) kind);
-                        }
-                    }
+            IntArrayList found = new IntArrayList();
+            for (int i = 0; i < 4096; i++) {
+                int kind = f.kind(c.states().get(i & 15, i >> 8, i >> 4 & 15));
+                if (kind >= 0) {
+                    found.add(kind << 12 | i);
                 }
             }
+            if (!found.isEmpty()) {
+                out.add(new SectionHits(cx, c.sectionY(), cz, found.toIntArray()));
+            }
         }
-        return pos.isEmpty() ? null : new ChunkHits(pos.toLongArray(), kinds.toByteArray());
+        return out.isEmpty() ? null : out;
     }
 
     /** Scan thread: one rebuild after the scans queued before it. */
@@ -286,17 +269,35 @@ public final class GeodeScanner {
             if (gen != generation.get()) {
                 return;
             }
-            Long2ByteOpenHashMap all = new Long2ByteOpenHashMap();
-            all.defaultReturnValue((byte) -1);
-            for (ChunkHits h : hits.values()) {
-                for (int i = 0; i < h.positions().length && all.size() < MAX_BLOCKS; i++) {
-                    all.put(h.positions()[i], h.kinds()[i]);
-                }
-            }
-            GeodeMesh built = GeodeMesh.build(all);
+            Long2IntLinkedOpenHashMap all = nearest();
+            BlockMesh built = BlockMesh.build(all, rules);
             if (gen == generation.get()) {
                 mesh = built;
             }
         });
+    }
+
+    /** Scan thread: every found block, section by section from the player outwards, up to the cap. */
+    private Long2IntLinkedOpenHashMap nearest() {
+        long c = center;
+        int px = ChunkSectionPos.unpackX(c);
+        int py = ChunkSectionPos.unpackY(c);
+        int pz = ChunkSectionPos.unpackZ(c);
+        List<SectionHits> sections = new ArrayList<>();
+        hits.values().forEach(sections::addAll);
+        sections.sort(Comparator.comparingInt(h -> (h.x() - px) * (h.x() - px) + (h.y() - py) * (h.y() - py) + (h.z() - pz) * (h.z() - pz)));
+        Long2IntLinkedOpenHashMap all = new Long2IntLinkedOpenHashMap();
+        all.defaultReturnValue(-1);
+        for (SectionHits h : sections) {
+            for (int p : h.packed()) {
+                if (all.size() >= MAX_BLOCKS) {
+                    truncated = true;
+                    return all;
+                }
+                all.put(BlockPos.asLong((h.x() << 4) + (p & 15), (h.y() << 4) + (p >> 8 & 15), (h.z() << 4) + (p >> 4 & 15)), p >>> 12);
+            }
+        }
+        truncated = false;
+        return all;
     }
 }

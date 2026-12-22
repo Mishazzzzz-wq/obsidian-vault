@@ -77,3 +77,9 @@ tags: [voidvisuals, decisions]
 - **A fifth fair-play exception, on the user's request.** Off by default, separate from Chams, which stays depth-tested.
 - **Meteor's ESP was the reference for features, not code** (it is GPL): styles, line or fill shape, fill opacity, fade distance and distance colors.
 - **The outline is vanilla's glowing effect,** turned on through `MinecraftClient.hasOutline`, which is also where other mods look before skipping hidden entities. Invisible players are left out on purpose.
+
+## 2026-12-22 — Block ESP #utility
+- **A sixth fair-play exception, on the user's request.** Meteor's Block ESP was the reference for features, not code (it is GPL).
+- **One scanner for both modules.** Geode Finder's background scanner is now `scan/BlockScanner`, with `scan/BlockMesh` for the shapes. Each module has its own.
+- **A page to pick blocks** instead of a text field for names. The list is a new setting type, `BlockListSetting`.
+- **Design and plan:** `void-visuals/docs/superpowers/`.

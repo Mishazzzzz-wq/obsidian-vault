@@ -4,6 +4,7 @@ import dev.voidvisuals.render.gui.FontStyle;
 import dev.voidvisuals.render.gui.Shapes;
 import dev.voidvisuals.render.gui.TextDraw;
 import dev.voidvisuals.setting.ActionSetting;
+import dev.voidvisuals.setting.BlockListSetting;
 import dev.voidvisuals.setting.BooleanSetting;
 import dev.voidvisuals.setting.ColorSetting;
 import dev.voidvisuals.setting.KeybindSetting;
@@ -12,6 +13,8 @@ import dev.voidvisuals.setting.NumberSetting;
 import dev.voidvisuals.setting.Setting;
 import dev.voidvisuals.setting.TextSetting;
 import dev.voidvisuals.ui.Theme;
+import dev.voidvisuals.ui.VVScreen;
+import dev.voidvisuals.ui.page.BlockListPage;
 import dev.voidvisuals.ui.anim.Animation;
 import dev.voidvisuals.ui.anim.Easing;
 import dev.voidvisuals.util.ColorUtil;
@@ -109,6 +112,11 @@ public final class SettingRow extends Widget {
             PillButton button = new PillButton(a.buttonLabel(), PillButton.Kind.NEUTRAL, a::run);
             Widget cycler = a.options().isEmpty() ? null : new CyclerControl(a.options(), a::get, a::set);
             return new SettingRow(name, desc, vis, Kind.ACTION, button, cycler, null, null, null);
+        }
+        if (setting instanceof BlockListSetting b && host instanceof VVScreen screen) {
+            PillButton button = new PillButton(() -> "Edit (" + b.get().size() + ")", PillButton.Kind.NEUTRAL,
+                    () -> screen.navigate(new BlockListPage(screen, b)));
+            return new SettingRow(name, desc, vis, Kind.ACTION, button, null, null, null, null);
         }
         throw new IllegalArgumentException("No row for setting type " + setting.getClass().getSimpleName());
     }

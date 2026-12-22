@@ -6,7 +6,7 @@ tags: [voidvisuals, overview]
 #voidvisuals
 
 A client-side, purely cosmetic Fabric mod for **Minecraft 1.21.11** (Java 21, Fabric Loader 0.20.1+, Fabric API).
-It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. v3 adds five opt-in exceptions, Player ESP, Freecam (passes through blocks), Geode Finder, Storage ESP and Sus Chunk Finder (off by default, may be bannable; see [[Decisions]]).
+It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. v3 adds six opt-in exceptions, Player ESP, Block ESP, Freecam (passes through blocks), Geode Finder, Storage ESP and Sus Chunk Finder (off by default, may be bannable; see [[Decisions]]).
 
 Current version: **v3** (`files/void-visuals-v3.jar`).
 
@@ -19,7 +19,7 @@ Current version: **v3** (`files/void-visuals-v3.jar`).
 - **Characters:** original 3D player-model replacements and a `.bbmodel` / `.geo.json` importer
 - **Nameswitch:** shows another player's skin and name on your own player, locally only
 - **Cosmetics sync (v3):** optional self-hosted server so other Void Visuals users see your cosmetics, character and emotes
-- **Utility:** Freecam, Geode Finder, Storage ESP, Sus Chunk Finder, Auto Reconnect, Staff Alert, Spotify, HUD Widgets
+- **Utility:** Freecam, Geode Finder, Storage ESP, Block ESP, Sus Chunk Finder, Auto Reconnect, Staff Alert, Spotify, HUD Widgets
 - **v1 modules:** sky, fog, particles, time and weather, glass hands, item view, chams, shockwave, PvP visuals, crosshair, configs
 
 ## Keybinds
