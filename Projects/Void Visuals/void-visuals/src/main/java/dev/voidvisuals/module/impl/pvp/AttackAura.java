@@ -58,6 +58,15 @@ public final class AttackAura extends Module {
     private final BooleanSetting crits = addSetting(new BooleanSetting("Crits", "Jump to land critical hits", true));
     private final NumberSetting eatBelow = addSetting(new NumberSetting("Eat Below",
             "Eats a golden apple from your hotbar at this health or lower", 5, 1, 9, 0.5).suffix(" hearts").visibleWhen(this::usesItems));
+    private final BooleanSetting aggro = addSetting(new BooleanSetting("Aggro",
+            "Keeps attacking an opponent who is nearly dead or eating, instead of healing first", true).visibleWhen(this::usesItems));
+    private final BooleanSetting potions = addSetting(new BooleanSetting("Potions",
+            "Throws healing potions and renews Strength, Speed and Fire Resistance", true).visibleWhen(this::usesItems));
+    private final BooleanSetting smartMend = addSetting(new BooleanSetting("Smart Mend",
+            "Repairs Mending armor with bottles o' enchanting while nobody is near", true).visibleWhen(this::usesItems));
+    private final NumberSetting mendBelow = addSetting(new NumberSetting("Mend Below",
+            "Starts repairing when a piece has this much durability left", 50, 10, 80, 5).suffix("%")
+            .visibleWhen(() -> usesItems() && smartMend.get()));
     private final TextSetting friends = addSetting(new TextSetting("Friends", "Players to never attack, separated by commas", "", 1000));
     public final KeybindSetting toggleKey = addSetting(new KeybindSetting("Toggle Key", "Turns Attack Aura on or off", KeybindSetting.UNBOUND));
 
@@ -89,7 +98,7 @@ public final class AttackAura extends Module {
         input = null;
         world = null;
         smashed = false;
-        items.release(MinecraftClient.getInstance());
+        items.stop(MinecraftClient.getInstance());
     }
 
     private boolean usesItems() {
@@ -102,6 +111,33 @@ public final class AttackAura extends Module {
 
     boolean isUhc() {
         return gamemode.get().equals(UHC);
+    }
+
+    boolean aggro() {
+        return aggro.get();
+    }
+
+    boolean potions() {
+        return potions.get();
+    }
+
+    boolean smartMend() {
+        return smartMend.get();
+    }
+
+    float mendBelow() {
+        return mendBelow.get().floatValue() / 100f;
+    }
+
+    /** Distance to the nearest player it could fight, whatever the target range. */
+    double nearestOpponent(ClientPlayerEntity self) {
+        double nearest = Double.MAX_VALUE;
+        for (PlayerEntity p : world.getPlayers()) {
+            if (isOpponent(self, p)) {
+                nearest = Math.min(nearest, self.distanceTo(p));
+            }
+        }
+        return nearest;
     }
 
     /** In health points, two per heart. */
@@ -137,6 +173,8 @@ public final class AttackAura extends Module {
         updateTarget(self);
         if (target != null) {
             fight(client, self);
+        } else if (usesItems()) {
+            input = items.idle(client, self);
         } else {
             items.release(client);
         }
@@ -166,8 +204,12 @@ public final class AttackAura extends Module {
     }
 
     private boolean isValid(ClientPlayerEntity self, PlayerEntity p) {
+        return isOpponent(self, p) && self.distanceTo(p) <= range.get();
+    }
+
+    private boolean isOpponent(ClientPlayerEntity self, PlayerEntity p) {
         return p != self && p.isAlive() && !p.isRemoved() && !p.isSpectator() && !p.isCreative() && !p.isInvisible()
-                && !self.isTeammate(p) && self.distanceTo(p) <= range.get() && !isFriend(p.getName().getString());
+                && !self.isTeammate(p) && !isFriend(p.getName().getString());
     }
 
     private boolean isFriend(String name) {

@@ -2,6 +2,7 @@ package dev.voidvisuals.module.impl.pvp;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.CrossbowItem;
@@ -21,8 +22,14 @@ import java.util.function.Predicate;
  * the shield, ender pearls and the bow. Items are held with the use key, so they take their normal time.
  */
 final class AuraItems {
-    private static final PlayerInput STAND = new PlayerInput(false, false, false, false, false, false, false);
+    static final PlayerInput STAND = new PlayerInput(false, false, false, false, false, false, false);
     private static final double PEARL_DISTANCE = 10;
+    /** With Aggro on, pearls are thrown from closer. */
+    private static final double AGGRO_PEARL_DISTANCE = 7;
+    /** An opponent with this much health left is worth finishing instead of healing first. */
+    private static final float WEAK = 6;
+    /** Ticks to eat an apple. */
+    private static final int EAT_TIME = 32;
     private static final double BOW_DISTANCE = 8;
     /** Ticks between two pearls, and between two offhand swaps (the server has to answer the first). */
     private static final int PEARL_WAIT = 60;
@@ -33,26 +40,44 @@ final class AuraItems {
     private static final int FULL_DRAW = 20;
 
     private final AttackAura aura;
+    private final AuraCare care;
     private boolean holding;
+    private boolean consuming;
+    private float lastHealth;
+    /** Health lost per tick lately. */
+    private float losing;
     private int pearlWait;
     private int swapWait;
     private int arrowWait;
 
     AuraItems(AttackAura aura) {
         this.aura = aura;
+        this.care = new AuraCare(aura, this);
     }
 
     /** Uses an item if the situation calls for one. Returns the movement for this tick, or null to keep fighting. */
     PlayerInput tick(MinecraftClient client, ClientPlayerEntity self, PlayerEntity target, double distance, boolean visible) {
-        pearlWait--;
-        swapWait--;
-        arrowWait--;
-        PlayerInput input = eat(client, self, target);
+        tickTimers(self);
+        double nearest = Math.min(distance, aura.nearestOpponent(self));
+        PlayerInput input = keepConsuming(self, target, distance);
+        if (input == null) {
+            input = heal(client, self, target);
+        }
         if (input == null) {
             input = fillOffhand(client, self);
         }
         if (input == null) {
             input = block(client, self, target, distance);
+        }
+        if (input == null) {
+            input = care.mend(client, self, nearest);
+        }
+        care.wearArmor(client, self);
+        if (input == null && !pressing(self, target)) {
+            input = care.buffs(client, self, distance);
+            if (input == null) {
+                input = care.food(client, self, distance);
+            }
         }
         if (input == null && visible) {
             input = aura.isUhc() ? shoot(client, self, target, distance) : pearl(client, self, target, distance);
@@ -63,12 +88,79 @@ final class AuraItems {
         return input;
     }
 
+    /** With nobody to fight: heal, eat, mend and get dressed. Returns null when there's nothing to do. */
+    PlayerInput idle(MinecraftClient client, ClientPlayerEntity self) {
+        tickTimers(self);
+        double nearest = aura.nearestOpponent(self);
+        PlayerInput input = keepConsuming(self, null, nearest);
+        if (input == null) {
+            input = fillOffhand(client, self);
+        }
+        if (input == null) {
+            input = care.food(client, self, nearest);
+        }
+        if (input == null) {
+            input = care.mend(client, self, nearest);
+        }
+        care.wearArmor(client, self);
+        if (input == null) {
+            release(client);
+        }
+        return input;
+    }
+
+    void stop(MinecraftClient client) {
+        release(client);
+        care.stop();
+        losing = 0;
+        lastHealth = 0;
+    }
+
+    private void tickTimers(ClientPlayerEntity self) {
+        pearlWait--;
+        swapWait--;
+        arrowWait--;
+        care.tickTimers();
+        float health = self.getHealth() + self.getAbsorptionAmount();
+        losing += (Math.max(0, lastHealth - health) - losing) / EAT_TIME;
+        lastHealth = health;
+    }
+
+    /** Aggro: the opponent is nearly dead or busy eating, and you're healthy enough to go for it. */
+    private boolean pressing(ClientPlayerEntity self, PlayerEntity target) {
+        return aura.aggro() && self.getHealth() + self.getAbsorptionAmount() > WEAK
+                && (target.getHealth() + target.getAbsorptionAmount() <= WEAK
+                || (target.isUsingItem() && target.getActiveItem().contains(DataComponentTypes.FOOD)));
+    }
+
+    /** Starts eating or drinking what's in a hotbar slot. */
+    void consume(MinecraftClient client, ClientPlayerEntity self, int slot) {
+        release(client);
+        hold(client, self, slot, Hand.MAIN_HAND);
+        consuming = true;
+    }
+
+    /** Finishes what is being eaten, unless it's ordinary food and someone gets close. */
+    private PlayerInput keepConsuming(ClientPlayerEntity self, PlayerEntity target, double distance) {
+        if (!consuming || !self.isUsingItem() || (distance < AttackAura.SPRINT_DISTANCE && !isApple(self.getActiveItem())
+                && self.getHungerManager().getFoodLevel() > 6)) {
+            consuming = false;
+            return null;
+        }
+        if (target == null) {
+            return STAND;
+        }
+        AttackAura.aimAt(self, target);
+        return new PlayerInput(false, aura.groundAhead(self, -1), false, false, false, false, false);
+    }
+
     /** Lets go of the use key. A drawn bow fires, everything else just stops. */
     void release(MinecraftClient client) {
         if (!holding) {
             return;
         }
         holding = false;
+        consuming = false;
         arrowWait = 0;
         client.options.useKey.setPressed(false);
         if (client.player != null && client.interactionManager != null && client.player.isUsingItem()) {
@@ -76,20 +168,19 @@ final class AuraItems {
         }
     }
 
-    private PlayerInput eat(MinecraftClient client, ClientPlayerEntity self, PlayerEntity target) {
-        boolean eating = holding && isApple(self.getActiveItem());
-        if (!eating && self.getHealth() + self.getAbsorptionAmount() > aura.eatBelow()) {
+    /** Heals at the chosen health, or earlier if the damage taken lately would kill before an apple is eaten. */
+    private PlayerInput heal(MinecraftClient client, ClientPlayerEntity self, PlayerEntity target) {
+        float health = self.getHealth() + self.getAbsorptionAmount();
+        if ((health > aura.eatBelow() && health - losing * EAT_TIME > 2) || pressing(self, target)) {
             return null;
         }
+        PlayerInput input = self.getHealth() < self.getMaxHealth() - 4 ? care.healingPotion(client, self) : null;
         int apple = AttackAura.slot(self, AuraItems::isApple);
-        if (!eating && apple < 0) {
-            return null;
+        if (input != null || apple < 0 || care.potionOnTheWay()) {
+            return input;
         }
-        AttackAura.aimAt(self, target);
-        if (!eating) {
-            hold(client, self, apple, Hand.MAIN_HAND);
-        }
-        return new PlayerInput(false, aura.groundAhead(self, -1), false, false, false, false, false);
+        consume(client, self, apple);
+        return keepConsuming(self, target, 0);
     }
 
     private static boolean isApple(ItemStack stack) {
@@ -148,7 +239,7 @@ final class AuraItems {
     private PlayerInput pearl(MinecraftClient client, ClientPlayerEntity self, PlayerEntity target, double distance) {
         int pearl = AttackAura.slot(self, s -> s.isOf(Items.ENDER_PEARL));
         // A pearl costs 5 health on landing.
-        if (pearl < 0 || pearlWait > 0 || distance < PEARL_DISTANCE || !target.isOnGround()
+        if (pearl < 0 || pearlWait > 0 || distance < (aura.aggro() ? AGGRO_PEARL_DISTANCE : PEARL_DISTANCE) || !target.isOnGround()
                 || self.getHealth() <= aura.eatBelow() + 5
                 || self.getItemCooldownManager().isCoolingDown(self.getInventory().getStack(pearl))) {
             return null;
