@@ -5,6 +5,11 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — PvP Overlay #dune #pvp
+- **PvP Overlay** puts eleven modules into one: Low Fire, Low Shield, Clear View, Hit Color, Hit Effects, No Hurt Cam, Totem Pop Visuals, Cart Visuals, Crystal Visuals, Custom Crosshair and Damage Tint. One switch for all, and each part keeps its own switch and settings. Code: `module/impl/pvp/PvpOverlay.java`, parts in `module/Module.java`.
+- **Old saves, saved configs and share codes carry over** (`config/ConfigManager.java`): the parts you had on stay on. With none on, turning the overlay on starts the nine parts PvP Preset used to turn on.
+- **PvP Preset removed**, because the overlay's switch does its job. Its slightly different values (such as 25% blast particles) are gone.
+
 ## 2026-12-22 — Nameswitch for other players #dune #nameswitch
 - **Other players** (button on the Nameswitch page): choose a skin, a name or both for everyone, or for one player. A player's own line goes before everyone's, and names keep their team color. Shown over heads, in the tab list and in Nametags, only on your screen. Code: `nameswitch/OtherPlayers.java`, `ui/page/OtherPlayersPage.java`.
 

@@ -97,8 +97,6 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - Import any resource-pack `.zip`. Packs stack (the top wins), can be reordered, and reload live
     when you change the folder. The tinter can make any pack Vibrant (up to 5× saturation) or Pale,
     or shift its hue.
-  - The **PvP Preset** row applies the PvP module tweaks in one click and undoes them when you turn
-    it off.
 - **Utility → Freecam**: fly the camera while your player stays where it is.
   - The camera is a client-only entity, never added to the world or sent to the server.
   - While it's on, your real player gets no movement, attacks, item use, block breaking, picking, dropping or slot changes.
@@ -208,16 +206,21 @@ All PvP modules are off by default.
 
 | # | Module | What it does |
 |---|---|---|
-| 15 | Low Fire | Lowers and fades the first-person fire overlay. |
-| 16 | Low Shield | Lowers the first-person shield and moves off-hand items. |
-| 17 | Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
-| 18 | Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
-| 19 | Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
-| 20 | Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
-| 21 | Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
-| 22 | Diamond SMP Pack | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
-| 23 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
-| 24 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
+| 15 | PvP Overlay | Every PvP look in one module: one switch for all, and a switch and settings for each part (listed below). |
+
+Parts of **PvP Overlay** (all on when you first turn it on, except the ones marked off):
+
+| Part | What it does |
+|---|---|
+| Low Fire | Lowers and fades the first-person fire overlay. |
+| Low Shield | Lowers the first-person shield and moves off-hand items. |
+| Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
+| Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
+| Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
+| Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
+| Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
+| Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
+| Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
 
 ## Performance
 

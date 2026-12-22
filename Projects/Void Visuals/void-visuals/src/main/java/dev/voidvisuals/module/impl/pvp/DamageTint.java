@@ -32,7 +32,7 @@ public final class DamageTint extends Module {
     private int frameColor;
 
     public DamageTint() {
-        super("Damage Tint", "Hurt flash and low-health vignette", Category.PVP);
+        super("Damage Tint", "Hurt flash and low-health vignette", Category.PVP, true);
     }
 
     @Override

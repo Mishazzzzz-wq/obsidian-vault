@@ -169,7 +169,7 @@ public final class HudWidgets extends Module {
         LocalTime t = LocalTime.now();
         String clock = String.format("%02d:%02d", t.getHour(), t.getMinute());
         boolean popped = islandModule != null && now - islandAt < ISLAND_MS;
-        String text = popped ? islandModule.name() + (islandModule.isEnabled() ? " enabled" : " disabled") : VoidVisuals.NAME;
+        String text = popped ? islandModule.name() + (islandModule.isSwitchedOn() ? " enabled" : " disabled") : VoidVisuals.NAME;
         float h = 14f;
         float target = TextDraw.width(clock, FontStyle.CAPTION) + TextDraw.width(text, FontStyle.SMALL_MEDIUM) + 36f;
         islandW = islandW < 0f ? target : islandW + (target - islandW) * 0.25f;
@@ -179,7 +179,7 @@ public final class HudWidgets extends Module {
         Shapes.rect(ctx, x, y, w, h, h * 0.5f, 0xF0050507);
         float base = y + h * 0.5f + 3f;
         TextDraw.draw(ctx, clock, FontStyle.CAPTION, x + 7f, base - 0.5f, Theme.SUBTEXT);
-        int dot = popped ? (islandModule.isEnabled() ? Theme.SUCCESS : Theme.DANGER) : accent();
+        int dot = popped ? (islandModule.isSwitchedOn() ? Theme.SUCCESS : Theme.DANGER) : accent();
         float cx = x + w * 0.5f;
         float tw = TextDraw.width(text, FontStyle.SMALL_MEDIUM);
         float tx = Math.max(x + 7f + TextDraw.width(clock, FontStyle.CAPTION) + 8f, cx - tw * 0.5f);

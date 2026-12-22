@@ -74,7 +74,8 @@ public final class ModuleListPage extends Page {
             return true;
         }
         return module.name().toLowerCase(Locale.ROOT).contains(query)
-                || module.description().toLowerCase(Locale.ROOT).contains(query);
+                || module.description().toLowerCase(Locale.ROOT).contains(query)
+                || module.parts().stream().anyMatch(this::matches);
     }
 
     @Override

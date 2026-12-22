@@ -37,7 +37,7 @@ public final class HitColor extends Module {
     private int applied = VANILLA;
 
     public HitColor() {
-        super("Hit Color", "Custom hurt tint and hit particles", Category.PVP);
+        super("Hit Color", "Custom hurt tint and hit particles", Category.PVP, true);
         VoidVisuals.events().subscribe(Events.Attack.class, e -> {
             if (isEnabled() && particles.get() && e.target != null) {
                 Entity t = e.target;

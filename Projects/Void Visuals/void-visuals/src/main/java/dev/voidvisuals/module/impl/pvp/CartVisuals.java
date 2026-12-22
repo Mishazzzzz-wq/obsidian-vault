@@ -45,7 +45,7 @@ public final class CartVisuals extends Module {
     private final ShockwaveStyle waveStyle = new ShockwaveStyle();
 
     public CartVisuals() {
-        super("Cart Visuals", "TNT minecart outline, fuse timer, smoke and rails", Category.PVP);
+        super("Cart Visuals", "TNT minecart outline, fuse timer, smoke and rails", Category.PVP, true);
         waveStyle.shape = ShockwaveStyle.DOUBLE_RING;
         waveStyle.colorStart = 0xFFFFE08A;
         waveStyle.colorEnd = 0xFFFF4D2E;

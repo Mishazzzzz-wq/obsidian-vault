@@ -14,7 +14,7 @@ public final class LowShield extends Module {
     private final NumberSetting offhandX = addSetting(new NumberSetting("Off Hand X", "Move off-hand items outward", 0.0, -0.3, 0.3, 0.01));
 
     public LowShield() {
-        super("Low Shield", "Lower shield and off-hand item offsets", Category.PVP);
+        super("Low Shield", "Lower shield and off-hand item offsets", Category.PVP, true);
     }
 
     /** Called right after vanilla's first push in renderFirstPersonItem. */

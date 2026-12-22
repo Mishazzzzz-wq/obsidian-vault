@@ -74,7 +74,7 @@ public final class SearchPage extends Page {
             boolean moduleHit = module.name().toLowerCase(Locale.ROOT).contains(q)
                     || module.description().toLowerCase(Locale.ROOT).contains(q);
             if (moduleHit) {
-                add(module.name(), module.category().displayName() + " module",
+                add(module.name(), module.parent() != null ? "In " + module.parent().name() : module.category().displayName() + " module",
                         () -> screen.navigate(new ModuleSettingsPage(screen, module)));
             }
             for (Setting<?> setting : module.settings()) {

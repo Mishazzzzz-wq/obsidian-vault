@@ -21,6 +21,8 @@ public abstract class Module {
     private final Category category;
     private final boolean defaultEnabled;
     private final List<Setting<?>> settings = new ArrayList<>();
+    private final List<Module> parts = new ArrayList<>();
+    private Module parent;
     private boolean enabled;
 
     protected Module(String name, String description, Category category) {
@@ -56,8 +58,36 @@ public abstract class Module {
         return category;
     }
 
+    /** Whether the module does its work: switched on, and so is the module it is part of. */
     public final boolean isEnabled() {
+        return enabled && (parent == null || parent.isEnabled());
+    }
+
+    /** The module's own switch. A part can be switched on while the module it belongs to is off. */
+    public final boolean isSwitchedOn() {
         return enabled;
+    }
+
+    /** The module this one is a part of, or null. Parts are shown inside it, not in the module lists. */
+    public final Module parent() {
+        return parent;
+    }
+
+    public final List<Module> parts() {
+        return Collections.unmodifiableList(parts);
+    }
+
+    protected final void addPart(Module part) {
+        part.parent = this;
+        parts.add(part);
+    }
+
+    /** Turns the module on together with the module it is part of. */
+    public final void turnOn() {
+        if (parent != null) {
+            parent.turnOn();
+        }
+        setEnabled(true);
     }
 
     /** Turns the module on or off, calling the matching lifecycle hook once per real change. */
@@ -66,14 +96,26 @@ public abstract class Module {
             return;
         }
         this.enabled = value;
-        if (value) {
-            onEnable();
-        } else {
-            onDisable();
+        if (parent == null || parent.isEnabled()) {
+            applyState();
         }
         toggleHook.run();
         for (java.util.function.Consumer<Module> l : TOGGLE_LISTENERS) {
             l.accept(this);
+        }
+    }
+
+    /** Calls the lifecycle hook for the new state, here and in every part that is switched on. */
+    private void applyState() {
+        if (isEnabled()) {
+            onEnable();
+        } else {
+            onDisable();
+        }
+        for (Module part : parts) {
+            if (part.enabled) {
+                part.applyState();
+            }
         }
     }
 

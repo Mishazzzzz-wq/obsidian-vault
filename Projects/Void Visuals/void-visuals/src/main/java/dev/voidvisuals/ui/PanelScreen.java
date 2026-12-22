@@ -117,10 +117,8 @@ public final class PanelScreen extends Screen {
 
     private static PanelDef category(String id, String title, Category c) {
         List<Entry> list = new ArrayList<>();
-        for (Module m : VoidVisuals.modules().all()) {
-            if (m.category() == c) {
-                list.add(new Entry(m.name(), m.description(), m, null));
-            }
+        for (Module m : VoidVisuals.modules().inCategory(c)) {
+            list.add(new Entry(m.name(), m.description(), m, null));
         }
         return new PanelDef(id, title, list);
     }
@@ -158,7 +156,10 @@ public final class PanelScreen extends Screen {
         return new float[]{x, 62f};
     }
 
-    /** One line in a panel: a module/link, one of an open module's settings, or the "all settings" link. */
+    /**
+     * One line in a panel: a module/link (0), one of an open module's settings (1), the "all settings" link (2)
+     * or one of an open module's parts (3, the entry is the part).
+     */
     private record Row(Entry entry, Setting<?> setting, int kind, float h) {
     }
 
@@ -171,6 +172,9 @@ public final class PanelScreen extends Screen {
         for (Entry e : p.entries()) {
             out.add(new Row(e, null, 0, ROW_H));
             if (e.module() != null && EXPANDED.contains(e.module())) {
+                for (Module part : e.module().parts()) {
+                    out.add(new Row(new Entry(part.name(), part.description(), part, null), null, 3, SET_H));
+                }
                 for (Setting<?> st : e.module().settings()) {
                     if (st.isVisible() && !st.isTransient()) {
                         out.add(new Row(e, st, 1, st instanceof NumberSetting ? NUM_H : SET_H));
@@ -348,6 +352,8 @@ public final class PanelScreen extends Screen {
             } else if (r.kind() == 2) {
                 TextDraw.draw(ctx, "All settings", FontStyle.CAPTION, x + 14f, ry + 8.5f, hover ? acc : Theme.SUBTEXT);
                 TextDraw.drawRight(ctx, ">", FontStyle.CAPTION, x + PANEL_W - 9f, ry + 8.5f, hover ? acc : Theme.SUBTEXT);
+            } else if (r.kind() == 3) {
+                renderPart(ctx, r.entry(), x, ry, hover, acc);
             } else {
                 renderSetting(ctx, r, x, ry, hover, acc);
             }
@@ -357,6 +363,24 @@ public final class PanelScreen extends Screen {
             ry += r.h();
         }
         ctx.disableScissor();
+    }
+
+    private void renderPart(DrawContext ctx, Entry e, float x, float ry, boolean hover, int acc) {
+        if (hover) {
+            Shapes.rect(ctx, x + 6f, ry, PANEL_W - 12f, SET_H, 3f, 0x0CFFFFFF);
+            hoverText = e.description() + "  ·  right click for settings";
+        }
+        TextDraw.draw(ctx, TextDraw.ellipsize(e.name(), FontStyle.CAPTION, PANEL_W - 38f), FontStyle.CAPTION, x + 14f, ry + 8.5f,
+                hover ? Theme.TEXT : 0xFFC6BB9F);
+        checkbox(ctx, x + PANEL_W - 17f, ry + 2.5f, e.module().isSwitchedOn(), acc);
+    }
+
+    private static void checkbox(DrawContext ctx, float x, float y, boolean on, int acc) {
+        if (on) {
+            Shapes.rect(ctx, x, y, 8f, 8f, 2f, acc);
+        } else {
+            Shapes.outline(ctx, x, y, 8f, 8f, 2f, 0.8f, 0x55FFFFFF);
+        }
     }
 
     private void renderSetting(DrawContext ctx, Row r, float x, float ry, boolean hover, int acc) {
@@ -372,12 +396,7 @@ public final class PanelScreen extends Screen {
         int textCol = hover ? Theme.TEXT : 0xFFC6BB9F;
         if (st instanceof BooleanSetting b) {
             TextDraw.draw(ctx, TextDraw.ellipsize(name, FontStyle.CAPTION, PANEL_W - 38f), FontStyle.CAPTION, lx, base, textCol);
-            float bx = right - 8f;
-            if (b.get()) {
-                Shapes.rect(ctx, bx, ry + 2.5f, 8f, 8f, 2f, acc);
-            } else {
-                Shapes.outline(ctx, bx, ry + 2.5f, 8f, 8f, 2f, 0.8f, 0x55FFFFFF);
-            }
+            checkbox(ctx, right - 8f, ry + 2.5f, b.get(), acc);
         } else if (st instanceof NumberSetting n) {
             String v = numberText(n);
             float vw2 = TextDraw.width(v, FontStyle.CAPTION);
@@ -540,6 +559,10 @@ public final class PanelScreen extends Screen {
         Category c = module.category();
         s.openSection(c == Category.PVP ? Section.PVP : c == Category.UTILITY ? Section.UTILITY : Section.VISUALS);
         client.setScreen(s);
+        if (module.parent() != null) {
+            // Back leads to the module it is part of.
+            s.navigate(new ModuleSettingsPage(s, module.parent()));
+        }
         s.navigate(new ModuleSettingsPage(s, module));
     }
 
@@ -550,8 +573,13 @@ public final class PanelScreen extends Screen {
             return;
         }
         Module module = r.entry().module();
-        if (r.kind() == 2) {
+        if (r.kind() == 2 || r.kind() == 3 && button == 1) {
             openFullSettings(module);
+            return;
+        }
+        if (r.kind() == 3) {
+            module.toggle();
+            VoidVisuals.config().markDirty();
             return;
         }
         Setting<?> st = r.setting();

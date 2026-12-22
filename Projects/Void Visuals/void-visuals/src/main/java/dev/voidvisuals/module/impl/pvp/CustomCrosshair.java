@@ -50,7 +50,7 @@ public final class CustomCrosshair extends Module {
     private long lastFrame = System.nanoTime();
 
     public CustomCrosshair() {
-        super("Custom Crosshair", "Cross, dot, circle and more with a hit indicator", Category.PVP);
+        super("Custom Crosshair", "Cross, dot, circle and more with a hit indicator", Category.PVP, true);
         VoidVisuals.events().subscribe(Events.Attack.class, e -> {
             if (isEnabled()) {
                 lastHitAt = System.currentTimeMillis();

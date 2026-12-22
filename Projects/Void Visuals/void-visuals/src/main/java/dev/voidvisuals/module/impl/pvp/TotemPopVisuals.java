@@ -50,7 +50,7 @@ public final class TotemPopVisuals extends Module {
     }
 
     public TotemPopVisuals() {
-        super("Totem Pop Visuals", "Small totem, tinted particles, marker and pop counter", Category.PVP);
+        super("Totem Pop Visuals", "Small totem, tinted particles, marker and pop counter", Category.PVP, true);
         VoidVisuals.events().subscribe(Events.TotemPop.class, e -> {
             if (isEnabled() && e.entity != null) {
                 onPop(e.entity);

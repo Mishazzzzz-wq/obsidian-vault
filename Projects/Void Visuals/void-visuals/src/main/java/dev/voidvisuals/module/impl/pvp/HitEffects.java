@@ -448,7 +448,7 @@ public final class HitEffects extends Module {
         for (Setting<?> s : List.of(ripple, splash, critStars, afterglow, killBeam)) {
             ((BooleanSetting) s).set(true);
         }
-        setEnabled(true);
+        turnOn();
         set("Hit Color", "Color Mode", ColorUtil.MODE_CUSTOM);
         set("Hit Color", "Color", "#FFA56BFF");
         set("Hit Color", "Intensity", 0.75);
@@ -465,7 +465,7 @@ public final class HitEffects extends Module {
             return;
         }
         VoidVisuals.modules().byName(moduleName).ifPresent(m -> {
-            m.setEnabled(true);
+            m.turnOn();
             List<Setting<?>> settings = new ArrayList<>(m.settings());
             for (Setting<?> s : settings) {
                 if (!s.name().equalsIgnoreCase(settingName)) {

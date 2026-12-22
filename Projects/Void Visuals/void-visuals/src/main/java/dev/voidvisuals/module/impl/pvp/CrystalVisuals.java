@@ -45,7 +45,7 @@ public final class CrystalVisuals extends Module {
             && state.get(RespawnAnchorBlock.CHARGES) > 0, 3);
 
     public CrystalVisuals() {
-        super("Crystal Visuals", "Crystal scale, spin, tint, particles and anchor glow", Category.PVP);
+        super("Crystal Visuals", "Crystal scale, spin, tint, particles and anchor glow", Category.PVP, true);
         VoidVisuals.events().subscribe(Events.WorldRender.class, e -> {
             if (isEnabled() && anchorGlow.get()) {
                 renderAnchors(e.draw);

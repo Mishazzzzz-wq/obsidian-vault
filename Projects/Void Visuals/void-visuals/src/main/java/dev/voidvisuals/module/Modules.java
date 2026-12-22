@@ -5,7 +5,7 @@ import dev.voidvisuals.module.impl.pvp.ClearView;
 import dev.voidvisuals.module.impl.pvp.CrystalVisuals;
 import dev.voidvisuals.module.impl.pvp.CustomCrosshair;
 import dev.voidvisuals.module.impl.pvp.DamageTint;
-import dev.voidvisuals.module.impl.pvp.PvpPreset;
+import dev.voidvisuals.module.impl.pvp.PvpOverlay;
 import dev.voidvisuals.module.impl.utility.AutoReconnect;
 import dev.voidvisuals.module.impl.utility.Freecam;
 import dev.voidvisuals.module.impl.utility.StaffAlert;
@@ -61,7 +61,8 @@ public final class Modules {
     public static final CrystalVisuals CRYSTAL_VISUALS = new CrystalVisuals();
     public static final CustomCrosshair CROSSHAIR = new CustomCrosshair();
     public static final DamageTint DAMAGE_TINT = new DamageTint();
-    public static final PvpPreset PVP_PRESET = new PvpPreset();
+    public static final PvpOverlay PVP_OVERLAY = new PvpOverlay(LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM,
+            TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS, CROSSHAIR, DAMAGE_TINT);
     public static final dev.voidvisuals.module.impl.pvp.AutoTotem AUTO_TOTEM = new dev.voidvisuals.module.impl.pvp.AutoTotem();
     public static final dev.voidvisuals.module.impl.pvp.FastCrystal FAST_CRYSTAL = new dev.voidvisuals.module.impl.pvp.FastCrystal();
     public static final dev.voidvisuals.module.impl.pvp.AutoAnchor AUTO_ANCHOR = new dev.voidvisuals.module.impl.pvp.AutoAnchor();
@@ -86,11 +87,11 @@ public final class Modules {
     private Modules() {
     }
 
-    /** Every module in menu order. */
+    /** Every module in menu order. A module comes after its parts, so theirs are loaded when it turns on. */
     public static List<Module> all() {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, PLAYER_ESP, TRACERS, NAMETAGS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, AUTO_TOTEM, FAST_CRYSTAL, AUTO_ANCHOR, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, AUTO_MINER, BASE_HUNTER, SCHEMATIC_BUILDER, SUS_CHUNK_FINDER, PRIME_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
+                CROSSHAIR, DAMAGE_TINT, PVP_OVERLAY, AUTO_TOTEM, FAST_CRYSTAL, AUTO_ANCHOR, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, AUTO_MINER, BASE_HUNTER, SCHEMATIC_BUILDER, SUS_CHUNK_FINDER, PRIME_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
     }
 }

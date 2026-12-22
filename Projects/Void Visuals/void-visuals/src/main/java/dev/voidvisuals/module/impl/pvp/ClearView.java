@@ -19,7 +19,7 @@ public final class ClearView extends Module {
     private final BooleanSetting noOverlay = addSetting(new BooleanSetting("No Water Overlay", "Hide the underwater texture", true));
 
     public ClearView() {
-        super("Clear View", "Clearer view in water and lava", Category.PVP);
+        super("Clear View", "Clearer view in water and lava", Category.PVP, true);
     }
 
     public boolean water() {

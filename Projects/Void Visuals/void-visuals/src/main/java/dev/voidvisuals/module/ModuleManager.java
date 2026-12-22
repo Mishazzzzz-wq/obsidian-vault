@@ -26,8 +26,13 @@ public final class ModuleManager {
         return Collections.unmodifiableList(modules);
     }
 
+    /** The modules the menu lists: all but the parts of other modules. */
+    public List<Module> listed() {
+        return modules.stream().filter(m -> m.parent() == null).toList();
+    }
+
     public List<Module> inCategory(Category category) {
-        return modules.stream().filter(m -> m.category() == category).toList();
+        return listed().stream().filter(m -> m.category() == category).toList();
     }
 
     public Optional<Module> byName(String name) {

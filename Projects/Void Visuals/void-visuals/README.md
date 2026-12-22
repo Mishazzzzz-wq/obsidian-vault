@@ -380,42 +380,47 @@ All PvP modules are off by default.
 
 | # | Module | What it does |
 |---|---|---|
-| 18 | Low Fire | Lowers and fades the first-person fire overlay. |
-| 19 | Low Shield | Lowers the first-person shield and moves off-hand items. |
-| 20 | Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
-| 21 | Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
-| 22 | Hit Effects | Ripple, splash, crit stars, afterglow and a kill beam where you hit. |
-| 23 | No Hurt Cam | Removes the screen shake when you take damage. |
-| 24 | Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
-| 25 | Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
-| 26 | Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
-| 27 | PvP Preset | One-click PvP preset. The "Changes" row lists every change before you enable it. Turning it off (or pressing Undo) restores exactly what it changed. |
-| 28 | Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
-| 29 | Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
-| 30 | Auto Totem | Puts totems in your offhand, always or at low health. Off by default. Most servers ban this. |
-| 31 | Shieldbreaker | When you hit a blocking player, hits with an axe from your hotbar and switches back. Off by default. This automates part of a fight. |
-| 32 | Auto Stun Slam | When you hit a blocking player while falling, breaks the shield with an axe and follows with a mace. Off by default. This automates part of a fight. |
-| 33 | Attack Aura | Fights the nearest visible player for you: Sword, Axe, Mace, SMP, Diamond SMP or UHC. Off by default. Almost every server bans this. |
+| 18 | PvP Overlay | Every PvP look in one module: one switch for all, and a switch and settings for each part (listed below). |
+| 19 | Auto Totem | Puts totems in your offhand, always or at low health. Off by default. Most servers ban this. |
+| 20 | Shieldbreaker | When you hit a blocking player, hits with an axe from your hotbar and switches back. Off by default. This automates part of a fight. |
+| 21 | Auto Stun Slam | When you hit a blocking player while falling, breaks the shield with an axe and follows with a mace. Off by default. This automates part of a fight. |
+| 22 | Attack Aura | Fights the nearest visible player for you: Sword, Axe, Mace, SMP, Diamond SMP or UHC. Off by default. Almost every server bans this. |
+
+Parts of **PvP Overlay** (all on when you first turn it on, except the ones marked off):
+
+| Part | What it does |
+|---|---|
+| Low Fire | Lowers and fades the first-person fire overlay. |
+| Low Shield | Lowers the first-person shield and moves off-hand items. |
+| Clear View | Pushes water and lava fog out and can hide the underwater overlay. |
+| Hit Color | Recolors the hurt flash and adds a spark burst where you hit. |
+| Hit Effects | Ripple, splash, crit stars, afterglow and a kill beam where you hit. Off at first. |
+| No Hurt Cam | Removes the screen shake when you take damage. Off at first. |
+| Totem Pop Visuals | Smaller floating totem, tinted totem particles, a marker ring and a pop counter over players. |
+| Cart Visuals | Depth-tested TNT-minecart outline, a fuse countdown, an explosion wave, less smoke and highlighted rails. |
+| Crystal Visuals | Crystal scale, spin and bob, tint, fewer blast particles, and glow on charged respawn anchors. |
+| Custom Crosshair | Cross, Dot, Circle, Plus Dot or X styles, with size, gap, thickness, color, outline, a hit marker, a dynamic gap and an attack cooldown bar. It only appears where vanilla would draw its crosshair. |
+| Damage Tint | A screen-edge flash when you're hurt and a pulsing low-health vignette. |
 
 ### Utility
 
 | # | Module | What it does |
 |---|---|---|
-| 34 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
-| 35 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
-| 36 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
-| 37 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
-| 38 | Auto Miner | Digs to blocks you pick, mines them and fights off mobs. Off by default. This is X-ray and plays for you. |
-| 39 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
-| 40 | Prime Chunk Finder | Marks chunks that very likely hold a base or farm, in green. Off by default. Uses blocks you can't see, like X-ray. |
-| 41 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
-| 42 | Staff Alert | Warns when likely staff come near. |
-| 43 | Spotify | HUD card with the song playing on your Spotify. |
-| 44 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
-| 45 | Base Hunter | Tunnels until its built-in AI finds a base, then logs out with "Found base". Off by default. This is X-ray and plays for you. |
-| 46 | Fast Crystal | Crystals you hit disappear at once, and holding use places them faster. Off by default. Some servers ban this. |
-| 47 | Auto Anchor | One click charges a respawn anchor and blows it up. Off by default. Many servers ban this. |
-| 48 | Schematic Builder | Builds a schematic from your inventory, also one placed in Litematica. Off by default. Most servers ban this. |
+| 23 | Freecam | Fly the camera through blocks while your player stays put. Can see through walls. |
+| 24 | Geode Finder | Outlines amethyst geodes through terrain. Off by default. This is X-ray. |
+| 25 | Storage ESP | Outlines chests, shulker boxes, barrels and other containers through terrain. Off by default. This is X-ray. |
+| 26 | Block ESP | Shows blocks you pick through terrain, each in its own color, with optional tracers. Off by default. This is X-ray. |
+| 27 | Auto Miner | Digs to blocks you pick, mines them and fights off mobs. Off by default. This is X-ray and plays for you. |
+| 28 | Sus Chunk Finder | Marks chunks with signs of player bases. Off by default. Uses blocks you can't see, like X-ray. |
+| 29 | Prime Chunk Finder | Marks chunks that very likely hold a base or farm, in green. Off by default. Uses blocks you can't see, like X-ray. |
+| 30 | Auto Reconnect | Rejoins the server after a kick, lost connection or failed connect. Off by default. |
+| 31 | Staff Alert | Warns when likely staff come near. |
+| 32 | Spotify | HUD card with the song playing on your Spotify. |
+| 33 | HUD Widgets | Watermark, Dynamic Island, keybinds, potions, armor (durability per piece and held item, beside the hotbar or in a column) and target HUD. |
+| 34 | Base Hunter | Tunnels until its built-in AI finds a base, then logs out with "Found base". Off by default. This is X-ray and plays for you. |
+| 35 | Fast Crystal | Crystals you hit disappear at once, and holding use places them faster. Off by default. Some servers ban this. |
+| 36 | Auto Anchor | One click charges a respawn anchor and blows it up. Off by default. Many servers ban this. |
+| 37 | Schematic Builder | Builds a schematic from your inventory, also one placed in Litematica. Off by default. Most servers ban this. |
 
 ## Performance
 

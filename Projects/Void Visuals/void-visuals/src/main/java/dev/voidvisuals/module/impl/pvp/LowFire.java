@@ -10,7 +10,7 @@ public final class LowFire extends Module {
     private final NumberSetting opacity = addSetting(new NumberSetting("Opacity", "Flame opacity", 0.6, 0.1, 1, 0.05));
 
     public LowFire() {
-        super("Low Fire", "Lower, fainter first-person fire overlay", Category.PVP);
+        super("Low Fire", "Lower, fainter first-person fire overlay", Category.PVP, true);
     }
 
     /** The overlay's vertical offset (vanilla -0.3) after lowering. */

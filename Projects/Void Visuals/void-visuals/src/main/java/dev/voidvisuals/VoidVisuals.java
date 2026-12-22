@@ -291,7 +291,7 @@ public final class VoidVisuals {
                 String settingName = setting;
                 String settingValue = value;
                 modules.byName(name).ifPresent(mod -> {
-                    mod.setEnabled(true);
+                    mod.turnOn();
                     if (settingName != null) {
                         for (dev.voidvisuals.setting.Setting<?> st : mod.settings()) {
                             if (st.name().equalsIgnoreCase(settingName)

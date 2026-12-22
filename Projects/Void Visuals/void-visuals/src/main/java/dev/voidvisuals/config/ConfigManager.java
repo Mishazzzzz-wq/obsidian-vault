@@ -2,8 +2,10 @@ package dev.voidvisuals.config;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import dev.voidvisuals.module.Module;
 import dev.voidvisuals.module.ModuleManager;
+import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.setting.Setting;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -80,7 +82,7 @@ public final class ConfigManager {
         JsonObject root = new JsonObject();
         for (Module module : manager.all()) {
             JsonObject obj = new JsonObject();
-            obj.addProperty("enabled", module.isEnabled());
+            obj.addProperty("enabled", module.isSwitchedOn());
             JsonObject values = new JsonObject();
             for (Setting<?> setting : module.settings()) {
                 if (!setting.isTransient()) {
@@ -120,12 +122,42 @@ public final class ConfigManager {
         }
     }
 
+    private static JsonObject migrate(JsonObject root) {
+        return migrateOverlay(migrateFreecam(root));
+    }
+
+    /**
+     * Older saves had the parts of PvP Overlay as modules of their own. The overlay is on if any of them was, so
+     * everything looks as before. If none was, they get their default switches: turning the overlay on would do
+     * nothing otherwise. Returns a copy if anything changes.
+     */
+    private static JsonObject migrateOverlay(JsonObject root) {
+        Module overlay = Modules.PVP_OVERLAY;
+        if (root.has(overlay.name()) || overlay.parts().stream().noneMatch(part -> root.has(part.name()))) {
+            return root;
+        }
+        JsonObject copy = root.deepCopy();
+        boolean any = overlay.parts().stream().anyMatch(part -> root.get(part.name()) instanceof JsonObject o
+                && o.get("enabled") instanceof JsonPrimitive on && on.getAsBoolean());
+        if (!any) {
+            for (Module part : overlay.parts()) {
+                if (copy.get(part.name()) instanceof JsonObject o) {
+                    o.addProperty("enabled", part.defaultEnabled());
+                }
+            }
+        }
+        JsonObject entry = new JsonObject();
+        entry.addProperty("enabled", any);
+        copy.add(overlay.name(), entry);
+        return copy;
+    }
+
     /**
      * Older saves had two freecams: "Freecam" (stopped at blocks) and "Noclip Freecam". The regular one
      * was removed and Noclip Freecam took the name, so a saved "Noclip Freecam" entry now belongs to
      * "Freecam" and replaces the old regular freecam's settings. Returns a copy; the input is unchanged.
      */
-    private static JsonObject migrate(JsonObject root) {
+    private static JsonObject migrateFreecam(JsonObject root) {
         if (!root.has("Noclip Freecam")) {
             return root;
         }

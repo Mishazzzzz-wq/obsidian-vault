@@ -21,7 +21,10 @@ public final class ModuleSettingsPage extends Page {
         super(screen);
         this.module = module;
         List<SettingRow> rows = new ArrayList<>();
-        rows.add(SettingRow.toggle("Enabled", "Turn " + module.name() + " on or off", module::isEnabled, module::setEnabled));
+        rows.add(SettingRow.toggle("Enabled", "Turn " + module.name() + " on or off", module::isSwitchedOn, module::setEnabled));
+        for (Module part : module.parts()) {
+            rows.add(SettingRow.part(part, () -> screen.navigate(new ModuleSettingsPage(screen, part))));
+        }
         for (Setting<?> setting : module.settings()) {
             rows.add(SettingRow.of(screen, setting));
         }
@@ -47,7 +50,8 @@ public final class ModuleSettingsPage extends Page {
 
     @Override
     public String subtitle() {
-        return module.description();
+        Module parent = module.parent();
+        return parent != null && !parent.isEnabled() ? parent.name() + " is off, so this is too" : module.description();
     }
 
     @Override

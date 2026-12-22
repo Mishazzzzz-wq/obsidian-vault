@@ -12,7 +12,7 @@ tags: [voidvisuals, roadmap]
 - Sync: share imported characters and custom cape images (needs uploads and size limits on the server).
 - Cosmetics: keep tall hats from covering the nametag.
 - Geode Finder: re-check FPS on a real GPU.
-- Hit Effects: an undo for Void Config (like PvP Preset's snapshot), and maybe bigger effects on hit streaks.
+- Hit Effects: an undo for Void Config, and maybe bigger effects on hit streaks.
 - Scene looks: maybe a one-click "Scene" preset that sets sky, fog, particles and cosmetics together; the clip's "Glass Floor" wasn't built (unclear what it shows).
 - Panels menu: save dragged panel positions to disk; an inline color picker.
 - HUD Widgets: maybe hide the vanilla effect icons (top right) while the Potions widget is on, and let widgets be dragged.

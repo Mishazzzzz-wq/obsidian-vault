@@ -257,3 +257,8 @@ Attack Aura modes Pot, NethPot, Spear Mace, Cart and Mole (how Mole is played st
 - Build a `Mesh` once with `MeshBuilder` (`loft`, `tube`, `ball`, `sheet`, `grid`) and draw it with `Brush.mesh(mesh, palette, warp)`. A warp bends cloth while it is drawn.
 - Try shapes in a plain Java program that draws the mesh to a PNG: seconds per try instead of a game start.
 - Only see-through layers need `RenderSetup.translucent()`. It sorts every quad by distance each frame, which is expensive for big solid models.
+
+## Grouping modules
+- Pass the parts to a parent with `addPart` (see `PvpOverlay`) and list the parent after its parts in `Modules.all()`.
+- Use `isEnabled()` in render and tick code, `isSwitchedOn()` for switches and saving, and `turnOn()` when code turns a part on.
+- Lists in the menu use `ModuleManager.listed()`; saving and ticking use `all()`.

@@ -59,7 +59,7 @@ public final class HomePage extends Page {
     protected void renderContent(DrawContext ctx, float mouseX, float mouseY, float delta) {
         float centerX = contentX + contentWidth * 0.5f;
         float top = contentY + 2f;
-        List<Module> all = VoidVisuals.modules().all();
+        List<Module> all = VoidVisuals.modules().listed();
         long on = all.stream().filter(Module::isEnabled).count();
         String intro = on + " of " + all.size() + " modules on";
         TextDraw.drawCentered(ctx, TextDraw.ellipsize(intro, FontStyle.SMALL_MEDIUM, contentWidth), FontStyle.SMALL_MEDIUM,

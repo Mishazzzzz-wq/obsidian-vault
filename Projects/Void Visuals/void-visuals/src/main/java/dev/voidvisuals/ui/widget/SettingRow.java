@@ -1,5 +1,6 @@
 package dev.voidvisuals.ui.widget;
 
+import dev.voidvisuals.module.Module;
 import dev.voidvisuals.render.gui.FontStyle;
 import dev.voidvisuals.render.gui.Shapes;
 import dev.voidvisuals.render.gui.TextDraw;
@@ -37,7 +38,7 @@ public final class SettingRow extends Widget {
     private static final float BASE_NO_DESC = 31f;
     private static final float SLIDER_EXTRA = 16f;
 
-    private enum Kind { TOGGLE, SLIDER, SEGMENTED, CYCLER, COLOR, KEYBIND, TEXT, ACTION }
+    private enum Kind { TOGGLE, SLIDER, SEGMENTED, CYCLER, COLOR, KEYBIND, TEXT, ACTION, PART }
 
     private final String label;
     private final String description;
@@ -72,6 +73,13 @@ public final class SettingRow extends Widget {
     public static SettingRow toggle(String label, String description, BooleanSupplier getter, Consumer<Boolean> setter) {
         return new SettingRow(label, description, () -> true, Kind.TOGGLE, new ToggleSwitch(getter, setter),
                 null, null, null, null);
+    }
+
+    /** The switch of one part of a module, with a button that opens the part's own settings. */
+    public static SettingRow part(Module part, Runnable openSettings) {
+        PillButton edit = part.settings().isEmpty() ? null : new PillButton("Edit", PillButton.Kind.NEUTRAL, openSettings);
+        return new SettingRow(part.name(), part.description(), () -> true, Kind.PART,
+                new ToggleSwitch(part::isSwitchedOn, part::setEnabled), edit, null, null, null);
     }
 
     /** A row that only holds a button. */
@@ -182,6 +190,13 @@ public final class SettingRow extends Widget {
                     secondary.setBounds(right - bw - 6f - cw, midY - CyclerControl.HEIGHT * 0.5f, cw, CyclerControl.HEIGHT);
                 }
             }
+            case PART -> {
+                control.setBounds(right - ToggleSwitch.WIDTH, midY - ToggleSwitch.HEIGHT * 0.5f, ToggleSwitch.WIDTH, ToggleSwitch.HEIGHT);
+                if (secondary != null) {
+                    float bw = ((PillButton) secondary).preferredWidth();
+                    secondary.setBounds(right - ToggleSwitch.WIDTH - 8f - bw, midY - PillButton.HEIGHT * 0.5f, bw, PillButton.HEIGHT);
+                }
+            }
             case COLOR -> picker.setBounds(x + PAD_X + 4f, y + base, width - PAD_X * 2f - 8f, ColorPicker.HEIGHT);
             default -> {
             }
@@ -243,6 +258,7 @@ public final class SettingRow extends Widget {
             case TOGGLE -> ToggleSwitch.WIDTH;
             case SLIDER -> 0f;
             case SEGMENTED, CYCLER, KEYBIND, TEXT -> control.width();
+            case PART -> ToggleSwitch.WIDTH + (secondary != null ? secondary.width() + 8f : 0f);
             case ACTION -> control.width() + (secondary != null ? secondary.width() + 6f : 0f);
             case COLOR -> 92f;
         };
