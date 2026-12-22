@@ -88,6 +88,7 @@ public final class Example extends Module {
 | Mixin | Purpose |
 |---|---|
 | `ClientPlayerInteractionManagerMixin` | before and after every attack (Shieldbreaker, Auto Stun Slam) |
+| `UseDelayMixin` | shortens the wait between uses (Fast Crystal) |
 | `SpearAttackMixin` | turns a spear stab into a normal attack when a shield module wants it; stabs never reach `attackEntity` |
 | `AutomationInputMixin` | presses movement keys (Attack Aura, Auto Miner, Base Hunter) |
 | `FreecamInputMixin` | stops movement while the camera flies |
@@ -222,7 +223,7 @@ Tips:
 | Outline missing in caves | the game skips entities in undrawn sections | test far away and enclosed |
 
 ## House rules
-- Anything that sees through walls or plays by itself is **off by default**, listed under Fair play in the README, and says that servers may ban it. Attack Aura, Auto Stun Slam, Auto Miner, Base Hunter and Auto Totem also show a warning when they turn on.
+- Anything that sees through walls or plays by itself is **off by default**, listed under Fair play in the README, and says that servers may ban it. Attack Aura, Auto Stun Slam, Auto Miner, Base Hunter, Fast Crystal and Auto Totem also show a warning when they turn on.
 - Nothing hides from anti-cheats or staff. Use these modules on your own server or with people who agreed.
 - Normal reach, normal digging speed, normal item times.
 - Meteor Client is GPL: look at what a feature does, but never copy its code.
@@ -236,7 +237,7 @@ Tips:
 | Storage ESP, Block ESP, Geode Finder | `module/impl/utility/`, `scan/`, `geode/` |
 | Sus Chunk Finder, Prime Chunk Finder | `module/impl/utility/`; the scanning and drawing they share is `ChunkFinder.java` |
 | Player ESP, Tracers, Nametags | `module/impl/visuals/PlayerEsp.java`, `Tracers.java`, `Nametags.java` |
-| Shieldbreaker, Auto Stun Slam, Auto Totem | `module/impl/pvp/` |
+| Shieldbreaker, Auto Stun Slam, Auto Totem, Fast Crystal | `module/impl/pvp/` |
 | Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java`, `AuraWater.java`, `AuraWebs.java`, `AuraPlace.java`, `AuraBag.java` |
 | Auto Miner | `module/impl/utility/AutoMiner.java`, `mine/` |
 | Base Hunter | `module/impl/utility/BaseHunter.java`, `BaseDetector.java`, `BaseInspector.java`, `GriefCheck.java`, `mine/`; its AI is `ai/BaseAi.java` and `ai/BlockKinds.java`, trained by `void-visuals/tools/base-ai/train.py` |

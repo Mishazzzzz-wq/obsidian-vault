@@ -34,4 +34,9 @@ public abstract class ClientPlayerInteractionManagerMixin {
         Modules.SHIELDBREAKER.afterAttack(player);
         Modules.AUTO_STUN_SLAM.afterAttack(player, target);
     }
+
+    @Inject(method = "attackEntity", at = @At("RETURN"))
+    private void vv$fastCrystal(PlayerEntity player, Entity target, CallbackInfo ci) {
+        Modules.FAST_CRYSTAL.afterAttack(player, target);
+    }
 }

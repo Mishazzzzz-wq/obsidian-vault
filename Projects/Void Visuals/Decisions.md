@@ -137,3 +137,8 @@ tags: [voidvisuals, decisions]
 - **One answer per type,** because a base can be a home and a farm at once. The surest answer counts.
 - **Grief is judged by a second network,** only close to the middle and only from crafted blocks, so caves around a base don't look like damage. It learned from simulated buildings, whole and damaged.
 - **It doesn't react to staff,** and nothing hides it from anti-cheats.
+
+## 2026-12-22 — Fast Crystal #pvp
+- **It only speeds up your own clicks.** No aiming, hitting or placing by itself; that would be a Crystal Aura.
+- **A hidden crystal comes back if the server keeps it,** after your ping plus half a second. Otherwise you'd run into crystals you can't see.
+- **The delay is fixed and yours to set, not random.** Random timing or made-up speed patterns would only serve to look human to anti-cheats, and nothing in this mod hides from them.

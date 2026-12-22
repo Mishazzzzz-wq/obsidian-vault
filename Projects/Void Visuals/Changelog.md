@@ -5,6 +5,9 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Fast Crystal #dune #pvp
+- **Fast Crystal** (PvP, off by default): crystals you hit disappear at once (**Instant Break**), and holding use places them every 1 to 4 ticks (**Fast Place**). Code: `module/impl/pvp/FastCrystal.java`, `mixin/UseDelayMixin.java`.
+
 ## 2026-12-22 — Base types, grief check, Auto Stun Slam fix #dune #utility #pvp
 - **Base Hunter looks for types:** SMP bases, gambling and media bases, automated farms and stashes, each with a switch. Code: `BaseDetector.java`, `ai/BlockKinds.java`, `assets/voidvisuals/ai/blocks.json`.
 - **Skip Griefed:** a second small network spots ragged walls, holes, fire, spilled lava and scattered items, and it digs on. Code: `GriefCheck.java`, `tools/base-ai/grief.py`.

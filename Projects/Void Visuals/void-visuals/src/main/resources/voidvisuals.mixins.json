@@ -34,6 +34,7 @@
     "PlayerListHudMixin",
     "SpearAttackMixin",
     "TntMinecartEntityMixin",
+    "UseDelayMixin",
     "WorldMixin"
   ],
   "injectors": {

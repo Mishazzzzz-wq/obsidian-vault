@@ -2,6 +2,7 @@ package dev.voidvisuals.mixin;
 
 import dev.voidvisuals.VoidVisuals;
 import dev.voidvisuals.event.Events;
+import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.util.RecentExplosions;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
@@ -9,6 +10,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.vehicle.TntMinecartEntity;
+import net.minecraft.network.packet.s2c.play.EntitiesDestroyS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
 import net.minecraft.util.math.Box;
@@ -42,6 +44,11 @@ public abstract class ClientPlayNetworkHandlerMixin {
         }
     }
 
+    @Inject(method = "onEntitiesDestroy", at = @At("TAIL"))
+    private void vv$entitiesDestroyed(EntitiesDestroyS2CPacket packet, CallbackInfo ci) {
+        packet.getEntityIds().forEach(id -> Modules.FAST_CRYSTAL.onRemoved(id));
+    }
+
     /** Classify before vanilla spawns the blast particles, so the particle filter knows the source. */
     @Inject(method = "onExplosion", at = @At("HEAD"))
     private void vv$explosionHead(ExplosionS2CPacket packet, CallbackInfo ci) {
@@ -50,7 +57,7 @@ public abstract class ClientPlayNetworkHandlerMixin {
         }
         Vec3d c = packet.center();
         Box near = Box.of(c, 3, 3, 3);
-        if (!world.getEntitiesByClass(EndCrystalEntity.class, near, e -> true).isEmpty()) {
+        if (Modules.FAST_CRYSTAL.hidNear(c) || !world.getEntitiesByClass(EndCrystalEntity.class, near, e -> true).isEmpty()) {
             vv$lastSource = Events.Explosion.Source.END_CRYSTAL;
         } else if (!world.getEntitiesByClass(TntMinecartEntity.class, near.expand(1.5), e -> true).isEmpty()) {
             vv$lastSource = Events.Explosion.Source.TNT_MINECART;

@@ -72,6 +72,11 @@ public final class KeyHandler {
                 totem.toggle();
                 return true;
             }
+            dev.voidvisuals.module.impl.pvp.FastCrystal crystal = dev.voidvisuals.module.Modules.FAST_CRYSTAL;
+            if (crystal.toggleKey.isBound() && key == crystal.toggleKey.get()) {
+                crystal.toggle();
+                return true;
+            }
             dev.voidvisuals.module.impl.utility.Freecam on = dev.voidvisuals.module.impl.utility.Freecam.get();
             if (on != null) {
                 on.key(key);
