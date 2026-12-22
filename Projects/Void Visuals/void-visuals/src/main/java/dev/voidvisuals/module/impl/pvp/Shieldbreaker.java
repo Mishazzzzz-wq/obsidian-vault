@@ -2,7 +2,9 @@ package dev.voidvisuals.module.impl.pvp;
 
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
+import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.setting.BooleanSetting;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -36,11 +38,12 @@ public final class Shieldbreaker extends Module {
     /** Before the attack is sent. The game sends the new slot itself, right before the attack. */
     public void beforeAttack(PlayerEntity self, Entity target) {
         previousSlot = NONE;
-        if (!isEnabled() || self.isSpectator() || !shieldBlocks(target, self)) {
+        boolean aura = Modules.ATTACK_AURA.isAttacking();
+        if (!(isEnabled() || aura) || self.isSpectator() || !shieldBlocks(target, self)) {
             return;
         }
         PlayerInventory inventory = self.getInventory();
-        if (self.getMainHandStack().isIn(ItemTags.AXES) || (onlyWithSword.get() && !self.getMainHandStack().isIn(ItemTags.SWORDS))) {
+        if (self.getMainHandStack().isIn(ItemTags.AXES) || (!aura && onlyWithSword.get() && !self.getMainHandStack().isIn(ItemTags.SWORDS))) {
             return;
         }
         int axe = hotbarSlot(self, stack -> stack.isIn(ItemTags.AXES));
@@ -51,7 +54,7 @@ public final class Shieldbreaker extends Module {
     }
 
     public void afterAttack(PlayerEntity self) {
-        if (previousSlot != NONE && switchBack.get()) {
+        if (previousSlot != NONE && (switchBack.get() || Modules.ATTACK_AURA.isAttacking())) {
             self.getInventory().setSelectedSlot(previousSlot);
         }
         previousSlot = NONE;
@@ -72,11 +75,20 @@ public final class Shieldbreaker extends Module {
      * covers the half circle in front of the player, whatever their pitch.
      */
     static boolean shieldBlocks(Entity target, PlayerEntity attacker) {
-        if (!(target instanceof PlayerEntity player) || !player.isBlocking()) {
+        if (!(target instanceof PlayerEntity player) || !holdsShieldUp(player)) {
             return false;
         }
         Vec3d facing = Vec3d.fromPolar(0, player.getHeadYaw());
         Vec3d toAttacker = attacker.getEntityPos().subtract(player.getEntityPos());
         return facing.x * toAttacker.x + facing.z * toAttacker.z > 0;
+    }
+
+    /**
+     * Like {@link PlayerEntity#isBlocking()}, but also right when another player swaps to a shield and raises it at
+     * once: "using an item" can then arrive before the item itself, and the game never fills in which item it is.
+     */
+    private static boolean holdsShieldUp(PlayerEntity player) {
+        return player.isBlocking() || (player.isUsingItem() && player.getActiveItem().isEmpty()
+                && player.getStackInHand(player.getActiveHand()).contains(DataComponentTypes.BLOCKS_ATTACKS));
     }
 }

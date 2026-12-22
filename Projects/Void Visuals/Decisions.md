@@ -89,6 +89,13 @@ tags: [voidvisuals, decisions]
 - **Nothing hides it.** The request was for an undetectable version; evading anti-cheats and staff checks is left out on purpose.
 - **The switch happens inside the attack,** so the game's own code sends the slot change right before the hit.
 
+## 2026-12-22 — Attack Aura #pvp
+- **Fights for the player, on the user's request.** Off by default and listed with the fair-play exceptions.
+- **Nothing hides it.** Requests for a Grim bypass and a "ghost" mode were left out on purpose; it shows a warning instead.
+- **It hits only what the crosshair is on,** so vanilla reach and walls apply without extra checks.
+- **Fixed rules per gamemode** instead of learning from recordings of top players.
+- **Built in phases:** Sword, Axe and Mace first; then SMP, Diamond SMP, UHC; then Pot, NethPot; then Spear Mace, Cart, Mole.
+
 ## 2026-12-22 — Auto Stun Slam #pvp
 - **Same terms as Shieldbreaker:** off by default, only extends your own attack, nothing hides it.
 - **Both hits go out together.** The server drops the shield on the axe hit, so the mace hit right after it lands.

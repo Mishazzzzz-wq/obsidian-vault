@@ -5,6 +5,11 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Attack Aura #v3 #pvp
+- **Attack Aura** (PvP, off by default): fights the nearest visible player. Gamemodes: Sword, Axe, Mace. Friends list and Toggle Key. Code: `module/impl/pvp/AttackAura.java`, `mixin/AttackAuraInputMixin.java`.
+- **Warnings:** Attack Aura and Auto Stun Slam say that anti-cheats may flag you each time they turn on.
+- **Shieldbreaker, Auto Stun Slam:** also recognise a raised shield when the game hasn't been told yet which item is in use.
+
 ## 2026-12-22 — Block ESP, Shieldbreaker, Auto Stun Slam #v3 #utility #pvp
 - **Auto Stun Slam** (PvP, off by default): axe to break a shield, then a mace hit, then back to the original item. Code: `module/impl/pvp/AutoStunSlam.java`.
 - **Shieldbreaker** (PvP, off by default): hits blocking players with an axe from the hotbar, then switches back. Code: `module/impl/pvp/Shieldbreaker.java`.

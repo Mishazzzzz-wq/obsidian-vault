@@ -6,6 +6,7 @@ tags: [voidvisuals, issues]
 #voidvisuals · [[Roadmap]]
 
 ## v3 #v3
+- Attack Aura: rarely, a whole session missed that the opponent was blocking, so it kept hitting the shield with a sword (seen in 2 test sessions, both after the opponent had died and respawned). Later runs, before and after a precaution was added, didn't show it again, so the cause isn't confirmed. Rejoining the server cleared it. Tested only on a vanilla server, against an opponent who stood still.
 - Auto Stun Slam: sends two attacks at once, which anti-cheats may detect. It uses the first axe and mace in the hotbar. Tested only on a vanilla server.
 - Shieldbreaker: anti-cheats may detect the instant axe switch, by design. It uses the first axe in the hotbar. Tested only on a vanilla server.
 - Block ESP: servers with anti-X-ray can send fake ores, which show up as real. Every block is drawn as a full cube. At most 500 tracers. Lines fade with distance like the fog. Not tested with Sodium or Iris.

@@ -62,6 +62,7 @@ public final class Modules {
     public static final PvpPreset PVP_PRESET = new PvpPreset();
     public static final dev.voidvisuals.module.impl.pvp.Shieldbreaker SHIELDBREAKER = new dev.voidvisuals.module.impl.pvp.Shieldbreaker();
     public static final dev.voidvisuals.module.impl.pvp.AutoStunSlam AUTO_STUN_SLAM = new dev.voidvisuals.module.impl.pvp.AutoStunSlam();
+    public static final dev.voidvisuals.module.impl.pvp.AttackAura ATTACK_AURA = new dev.voidvisuals.module.impl.pvp.AttackAura();
 
     public static final Freecam FREECAM = new Freecam();
     public static final AutoReconnect AUTO_RECONNECT = new AutoReconnect();
@@ -81,6 +82,6 @@ public final class Modules {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, PLAYER_ESP, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, SHIELDBREAKER, AUTO_STUN_SLAM, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, SUS_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, SUS_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
     }
 }

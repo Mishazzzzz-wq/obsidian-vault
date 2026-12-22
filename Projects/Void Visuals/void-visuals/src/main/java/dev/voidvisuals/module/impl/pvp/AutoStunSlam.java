@@ -1,7 +1,9 @@
 package dev.voidvisuals.module.impl.pvp;
 
+import dev.voidvisuals.hud.Notifications;
 import dev.voidvisuals.module.Category;
 import dev.voidvisuals.module.Module;
+import dev.voidvisuals.module.Modules;
 import dev.voidvisuals.setting.BooleanSetting;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
@@ -33,10 +35,16 @@ public final class AutoStunSlam extends Module {
         super("Auto Stun Slam", "Breaks a shield with your axe, then hits with your mace (many servers ban this)", Category.PVP, false);
     }
 
+    @Override
+    protected void onEnable() {
+        Notifications.push("Auto Stun Slam: anti-cheats may flag you for this");
+    }
+
     /** Before the attack is sent. Returns whether this module takes the attack over. */
     public boolean beforeAttack(PlayerEntity self, Entity target) {
-        if (!isEnabled() || self.isSpectator() || !Shieldbreaker.shieldBlocks(target, self)
-                || (onlyFalling.get() && !MaceItem.shouldDealAdditionalDamage(self))) {
+        boolean aura = Modules.ATTACK_AURA.isAttacking();
+        if (!(isEnabled() || aura) || self.isSpectator() || !Shieldbreaker.shieldBlocks(target, self)
+                || ((aura || onlyFalling.get()) && !MaceItem.shouldDealAdditionalDamage(self))) {
             return false;
         }
         int axe = Shieldbreaker.hotbarSlot(self, stack -> stack.isIn(ItemTags.AXES));

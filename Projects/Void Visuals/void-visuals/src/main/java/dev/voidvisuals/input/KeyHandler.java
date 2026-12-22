@@ -42,6 +42,11 @@ public final class KeyHandler {
                 cam.toggle();
                 return true;
             }
+            dev.voidvisuals.module.impl.pvp.AttackAura aura = dev.voidvisuals.module.Modules.ATTACK_AURA;
+            if (aura.toggleKey.isBound() && key == aura.toggleKey.get()) {
+                aura.toggle();
+                return true;
+            }
             dev.voidvisuals.module.impl.utility.Freecam on = dev.voidvisuals.module.impl.utility.Freecam.get();
             if (on != null) {
                 on.key(key);
