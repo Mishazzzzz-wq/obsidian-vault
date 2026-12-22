@@ -89,6 +89,9 @@ public final class AutoMiner extends Module {
         if (Modules.BASE_HUNTER.isEnabled()) {
             Modules.BASE_HUNTER.setEnabled(false);
         }
+        if (Modules.SCHEMATIC_BUILDER.isEnabled()) {
+            Modules.SCHEMATIC_BUILDER.setEnabled(false);
+        }
         unreachable.clear();
         skippedDrops.clear();
         guard.reset();

@@ -148,3 +148,11 @@ tags: [voidvisuals, decisions]
 - **The delay is fixed and yours to set, not random,** for the same reason as in Fast Crystal.
 - **One glowstone is enough,** because the blast is the same with one charge or four.
 - **Same terms as Shieldbreaker:** off by default, only extends your own click, nothing hides it.
+
+## 2026-12-22 — Schematic Builder #utility
+- **Litematica's selected placement comes first,** because that's where people already place schematics. It's looked up by name at runtime, so the mod neither needs Litematica nor contains any of its code.
+- **The meter changes real speed and smoothness, not consistency.** The pace is steady at every level. Making it uneven on purpose would only disguise it as a person, and nothing in this mod does that.
+- **Safe before fast:** bottom up, sneaking at edges, no drop over three blocks, only its own scaffold is dug away, and it never stands where water is to go.
+- **All water before any kelp.** Flowing water sets off a kelp farm's observers, and the pistons then break the kelp just planted.
+- **It asks the game what a click would place** instead of keeping a table of block rules. That's how stairs, observers and logs come out the right way.
+- **Same terms as Auto Miner:** off by default, warns when it turns on, nothing hides it.

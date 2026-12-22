@@ -90,7 +90,8 @@ public final class Example extends Module {
 | `ClientPlayerInteractionManagerMixin` | before and after every attack (Shieldbreaker, Auto Stun Slam), before every click on a block (Auto Anchor) |
 | `UseDelayMixin` | shortens the wait between uses (Fast Crystal), tells new clicks from a held key (Auto Anchor) |
 | `SpearAttackMixin` | turns a spear stab into a normal attack when a shield module wants it; stabs never reach `attackEntity` |
-| `AutomationInputMixin` | presses movement keys (Attack Aura, Auto Miner, Base Hunter) |
+| `AutomationInputMixin` | presses movement keys (Attack Aura, Auto Miner, Base Hunter, Schematic Builder) |
+| `BlockItemAccessor` | asks the game which block a click would place (Schematic Builder) |
 | `FreecamInputMixin` | stops movement while the camera flies |
 | `PlayerEspMixin`, `PlayerEspWorldMixin` | outlines, also in areas the game hasn't drawn |
 
@@ -137,6 +138,9 @@ client.interactionManager.stopUsingItem(self); // a drawn bow fires here
 - Flowing water breaks cobwebs, at 5 ticks per block. It can't enter a pressure plate's block.
 - With your eyes inside a web, every click lands on that web, on the side behind you. Looking at the opponent pours water behind you.
 - To place something, find a face whose neighbor is the wanted block, check the line of sight past the opponent, turn, and click a tick later.
+- Blocks that look at the player (observers, pistons, dispensers, barrels, wall items) use the server's head angle, which is a tick behind. Hold still for about 3 ticks before clicking those. Stairs and the like use the body angle and need no wait.
+- Work out where to look from the middle of a block **and** a little beside it. Nobody stops exactly in the middle.
+- Water plants need water at full level, and flowing water sets off observers: pour everything, wait about 40 ticks, then plant.
 - A web also blocks hits aimed through it. Aim at a part of the opponent that no block covers.
 - `clickSlot(..., slot, hotbar, SlotActionType.SWAP, self)` moves an item from the inventory (9–35) to the hotbar (0–8), ready at once.
 
@@ -220,10 +224,13 @@ Tips:
 | Mace swung every tick | no memory of the smash already made | remember one-time actions |
 | Apple eaten right after a healing potion | the server's answer hadn't arrived | wait before judging again |
 | Shield sometimes not noticed | not confirmed; maybe "using an item" arrives before the item | still open, see [[Known Issues]] |
+| Searched for the same spot forever | the plan was for the block's middle, the player stood beside it | step to the middle, and count every failed try |
+| Drowned in its own kelp farm | it stood inside the tank while pouring | never stand where the plan has water |
+| A preview vanished with the module off | the event bus skips listeners of disabled modules | listen from a class of its own |
 | Outline missing in caves | the game skips entities in undrawn sections | test far away and enclosed |
 
 ## House rules
-- Anything that sees through walls or plays by itself is **off by default**, listed under Fair play in the README, and says that servers may ban it. Attack Aura, Auto Stun Slam, Auto Miner, Base Hunter, Fast Crystal, Auto Anchor and Auto Totem also show a warning when they turn on.
+- Anything that sees through walls or plays by itself is **off by default**, listed under Fair play in the README, and says that servers may ban it. Attack Aura, Auto Stun Slam, Auto Miner, Base Hunter, Schematic Builder, Fast Crystal, Auto Anchor and Auto Totem also show a warning when they turn on.
 - Nothing hides from anti-cheats or staff. Use these modules on your own server or with people who agreed.
 - Normal reach, normal digging speed, normal item times.
 - Meteor Client is GPL: look at what a feature does, but never copy its code.
@@ -241,6 +248,7 @@ Tips:
 | Attack Aura | `module/impl/pvp/AttackAura.java`, `AuraItems.java`, `AuraCare.java`, `AuraDrain.java`, `AuraWater.java`, `AuraWebs.java`, `AuraPlace.java`, `AuraBag.java` |
 | Auto Miner | `module/impl/utility/AutoMiner.java`, `mine/` |
 | Base Hunter | `module/impl/utility/BaseHunter.java`, `BaseDetector.java`, `BaseInspector.java`, `GriefCheck.java`, `mine/`; its AI is `ai/BaseAi.java` and `ai/BlockKinds.java`, trained by `void-visuals/tools/base-ai/train.py` |
+| Schematic Builder | `module/impl/utility/SchematicBuilder.java`, `schematic/`; the link to Litematica is `schematic/LitematicaLink.java` |
 
 ## Not built yet
 Attack Aura modes Pot, NethPot, Spear Mace, Cart and Mole (how Mole is played still has to be explained).

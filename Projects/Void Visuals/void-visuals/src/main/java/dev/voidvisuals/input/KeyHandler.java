@@ -57,6 +57,15 @@ public final class KeyHandler {
                 hunter.toggle();
                 return true;
             }
+            dev.voidvisuals.module.impl.utility.SchematicBuilder builder = dev.voidvisuals.module.Modules.SCHEMATIC_BUILDER;
+            if (builder.toggleKey.isBound() && key == builder.toggleKey.get()) {
+                builder.toggle();
+                return true;
+            }
+            if (builder.placeKey.isBound() && key == builder.placeKey.get()) {
+                builder.placeHere();
+                return true;
+            }
             dev.voidvisuals.module.impl.visuals.Tracers tracers = dev.voidvisuals.module.Modules.TRACERS;
             if (tracers.toggleKey.isBound() && key == tracers.toggleKey.get()) {
                 tracers.toggle();

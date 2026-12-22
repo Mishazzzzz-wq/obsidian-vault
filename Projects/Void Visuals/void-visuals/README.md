@@ -13,7 +13,7 @@ Client users through a server you host (see [Cosmetics sync](#cosmetics-sync)).
 
 ## Fair play
 
-Out of the box, nothing in Dune Client gives an unfair advantage. Seventeen modules are the
+Out of the box, nothing in Dune Client gives an unfair advantage. Eighteen modules are the
 exception, and all are **off by default**:
 
 - **Freecam** flies the camera through blocks, so it can show what's behind walls.
@@ -33,9 +33,10 @@ exception, and all are **off by default**:
 - **Auto Totem** puts totems in your offhand for you, which most servers ban.
 - **Auto Miner** finds blocks through terrain, which is X-ray, and mines them for you.
 - **Base Hunter** digs tunnels for you and finds bases through terrain, which is X-ray.
+- **Schematic Builder** places blocks and walks for you, which most servers ban.
 
 Many servers treat seeing through walls and combat automation as cheating and may ban you for it. Check the server's rules
-before you turn any of them on. Everything below describes the mod with those seventeen off.
+before you turn any of them on. Everything below describes the mod with those eighteen off.
 
 - **No ESP, no X-ray.** Nothing is drawn through walls. Every world overlay (chams, outlines,
   markers, text) is depth-tested against the scene.
@@ -216,6 +217,22 @@ If Maven Central rate-limits the first build (HTTP 429), add `--max-workers=1`.
   - **Avoid Caves** goes around caves, mineshafts, water and lava. **Fight Mobs** works as in Auto Miner; it logs out near a Warden or boss.
   - **Mend Pickaxe** throws bottles o' enchanting from your inventory when a Mending pickaxe gets low, then puts your offhand item
     back. A worn-out pickaxe is swapped for a spare one from your inventory.
+- **Utility → Schematic Builder** (off by default): builds a schematic for you, block by block, from what's in your
+  inventory. Most servers ban this, nothing hides it, and a warning shows each time it turns on.
+  - **With Litematica:** place the schematic there as usual and keep the placement selected. The module builds exactly that
+    placement, turned and mirrored the same way, and stops if you move it. Placements with sub-regions you moved on their own
+    aren't supported.
+  - **Without Litematica:** put a `.litematic`, `.schem` or `.nbt` file into the `schematics` folder (**Schematics Folder** opens
+    it), pick it under **Schematic** and press **Load**. **Place Here**, **Move** and **Turn** set where it goes, and **Preview**
+    shows what's still missing, in red where another block is in the way. It stays where you put it when you rejoin.
+  - **Smoothness**, 1 to 10: at 1 it snaps to each spot and builds as fast as it can; at 10 it turns slowly and smoothly and
+    takes its time. The pace is steady at every level.
+  - It works from the bottom up, moves blocks from the inventory to the hotbar when it needs them, and tells you what's missing
+    when it runs out. Give it more and it goes on.
+  - For high places it stacks **Scaffold Blocks** (dirt and similar) and removes them at the end. It sneaks at edges, never drops
+    more than three blocks, and never breaks blocks that were there before.
+  - Water goes in last, from the top, once the walls are up; kelp and seagrass follow when it's calm. Bring water buckets.
+  - It stops at **Low Health**, under water or when something hurts you. **Fight Mobs** deals with mobs that come close.
 - **Utility → Storage ESP** (off by default): shows containers through terrain, as outlines or filled boxes.
   - Chests, trapped chests, ender chests, shulker boxes, barrels and other containers each have a switch and a color.
   - Range up to 256 blocks, within the chunks the server has sent. It can't show what's inside.
@@ -394,6 +411,7 @@ All PvP modules are off by default.
 | 45 | Base Hunter | Tunnels until its built-in AI finds a base, then logs out with "Found base". Off by default. This is X-ray and plays for you. |
 | 46 | Fast Crystal | Crystals you hit disappear at once, and holding use places them faster. Off by default. Some servers ban this. |
 | 47 | Auto Anchor | One click charges a respawn anchor and blows it up. Off by default. Many servers ban this. |
+| 48 | Schematic Builder | Builds a schematic from your inventory, also one placed in Litematica. Off by default. Most servers ban this. |
 
 ## Performance
 

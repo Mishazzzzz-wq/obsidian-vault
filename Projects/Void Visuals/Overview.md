@@ -8,7 +8,7 @@ Formerly Void Visuals; the folder, notes and mod id keep the old name.
 #voidvisuals
 
 A client-side, purely cosmetic Fabric mod for **Minecraft 1.21.11** (Java 21, Fabric Loader 0.20.1+, Fabric API).
-It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. It adds seventeen opt-in exceptions, Shieldbreaker, Auto Stun Slam and Auto Anchor (automate part of a fight), Attack Aura (fights for you), Auto Miner (mines for you), Base Hunter (tunnels and looks for bases for you), Auto Totem (handles totems for you), Fast Crystal (speeds up your own crystals), Player ESP, Tracers, Nametags, Block ESP, Freecam (passes through blocks), Geode Finder, Storage ESP and Sus Chunk Finder (off by default, may be bannable; see [[Decisions]]).
+It is fair-play by default: no through-wall rendering, no X-ray, no reach or hitbox changes, no automation, and no packets a vanilla client wouldn't send. It adds eighteen opt-in exceptions, Shieldbreaker, Auto Stun Slam and Auto Anchor (automate part of a fight), Attack Aura (fights for you), Auto Miner (mines for you), Base Hunter (tunnels and looks for bases for you), Schematic Builder (builds for you), Auto Totem (handles totems for you), Fast Crystal (speeds up your own crystals), Player ESP, Tracers, Nametags, Block ESP, Freecam (passes through blocks), Geode Finder, Storage ESP and Sus Chunk Finder (off by default, may be bannable; see [[Decisions]]).
 
 Current version: **v1** (`files/dune-client-v1.jar`), the successor of Void Visuals v3.
 

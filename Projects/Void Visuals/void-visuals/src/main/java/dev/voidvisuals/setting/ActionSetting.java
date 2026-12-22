@@ -5,6 +5,7 @@ import com.google.gson.JsonNull;
 
 import java.util.List;
 import java.util.function.IntConsumer;
+import java.util.function.Supplier;
 
 /**
  * A button row instead of a stored value: "Apply" a chosen preset, "Undo", and so on.
@@ -12,7 +13,7 @@ import java.util.function.IntConsumer;
  * option's index. Never persisted.
  */
 public final class ActionSetting extends Setting<Integer> {
-    private final List<String> options;
+    private final Supplier<List<String>> options;
     private final String buttonLabel;
     private final IntConsumer action;
 
@@ -23,14 +24,19 @@ public final class ActionSetting extends Setting<Integer> {
 
     /** A cycler of options plus a button that runs {@code action} with the selected index. */
     public ActionSetting(String name, String description, List<String> options, String buttonLabel, IntConsumer action) {
+        this(name, description, () -> options, buttonLabel, action);
+    }
+
+    /** The same with options that can change, such as the files in a folder. They are read again on every use. */
+    public ActionSetting(String name, String description, Supplier<List<String>> options, String buttonLabel, IntConsumer action) {
         super(name, description, 0);
-        this.options = List.copyOf(options);
+        this.options = options;
         this.buttonLabel = buttonLabel;
         this.action = action;
     }
 
     public List<String> options() {
-        return options;
+        return options.get();
     }
 
     public String buttonLabel() {
@@ -43,6 +49,7 @@ public final class ActionSetting extends Setting<Integer> {
 
     @Override
     public void set(Integer newValue) {
+        List<String> options = options();
         if (options.isEmpty()) {
             super.set(0);
         } else {

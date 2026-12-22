@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Attack Aura, Auto Miner and Base Hunter press the movement keys while they have something to do. */
+/** Attack Aura, Auto Miner, Base Hunter and Schematic Builder press the movement keys while they have something to do. */
 @Mixin(KeyboardInput.class)
 public abstract class AutomationInputMixin extends Input {
     @Inject(method = "tick", at = @At("TAIL"))
@@ -22,6 +22,9 @@ public abstract class AutomationInputMixin extends Input {
         }
         if (input == null) {
             input = Modules.BASE_HUNTER.input();
+        }
+        if (input == null) {
+            input = Modules.SCHEMATIC_BUILDER.input();
         }
         if (input != null) {
             this.playerInput = input;

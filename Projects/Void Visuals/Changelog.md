@@ -5,6 +5,10 @@ tags: [voidvisuals, changelog]
 
 #voidvisuals · [[Roadmap]]
 
+## 2026-12-22 — Schematic Builder #dune #utility
+- **Schematic Builder** (Utility, off by default): builds the placement selected in Litematica, or a file from the `schematics` folder, block by block from your inventory. **Smoothness** goes from fast and snappy (1) to slow and smooth (10). Code: `module/impl/utility/SchematicBuilder.java`, `schematic/`, `mixin/BlockItemAccessor.java`.
+- **Water and kelp farms:** water goes in after the walls, water plants after the water.
+
 ## 2026-12-22 — Auto Anchor #dune #pvp
 - **Auto Anchor** (PvP, off by default): one click on a respawn anchor puts in glowstone, blows it up after a set delay (**Blow Up Delay**, 1 tick by default) and goes back to your item. Code: `module/impl/pvp/AutoAnchor.java`, `mixin/ClientPlayerInteractionManagerMixin.java`.
 

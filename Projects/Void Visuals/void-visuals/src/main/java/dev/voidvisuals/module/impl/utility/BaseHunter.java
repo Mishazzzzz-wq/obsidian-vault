@@ -134,6 +134,9 @@ public final class BaseHunter extends Module {
         if (Modules.AUTO_MINER.isEnabled()) {
             Modules.AUTO_MINER.setEnabled(false);
         }
+        if (Modules.SCHEMATIC_BUILDER.isEnabled()) {
+            Modules.SCHEMATIC_BUILDER.setEnabled(false);
+        }
         Notifications.push("Base Hunter: anti-cheats may flag you for this");
     }
 

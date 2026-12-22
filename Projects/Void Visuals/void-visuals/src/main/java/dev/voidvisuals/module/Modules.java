@@ -77,6 +77,7 @@ public final class Modules {
     public static final dev.voidvisuals.module.impl.utility.BlockEsp BLOCK_ESP = new dev.voidvisuals.module.impl.utility.BlockEsp();
     public static final dev.voidvisuals.module.impl.utility.AutoMiner AUTO_MINER = new dev.voidvisuals.module.impl.utility.AutoMiner();
     public static final dev.voidvisuals.module.impl.utility.BaseHunter BASE_HUNTER = new dev.voidvisuals.module.impl.utility.BaseHunter();
+    public static final dev.voidvisuals.module.impl.utility.SchematicBuilder SCHEMATIC_BUILDER = new dev.voidvisuals.module.impl.utility.SchematicBuilder();
     public static final dev.voidvisuals.module.impl.utility.SusChunkFinder SUS_CHUNK_FINDER = new dev.voidvisuals.module.impl.utility.SusChunkFinder();
     public static final dev.voidvisuals.module.impl.utility.PrimeChunkFinder PRIME_CHUNK_FINDER = new dev.voidvisuals.module.impl.utility.PrimeChunkFinder();
     public static final dev.voidvisuals.module.impl.utility.Spotify SPOTIFY = new dev.voidvisuals.module.impl.utility.Spotify();
@@ -90,6 +91,6 @@ public final class Modules {
         return List.of(CUSTOM_SKY, ATMOSPHERE, AMBIENT_PARTICLES, TIME_CHANGER, WEATHER_CHANGER, SHADER_SKIES,
                 GLASS_HANDS, ITEM_VIEW, CHAMS, PLAYER_ESP, TRACERS, NAMETAGS, COSMETICS, WORLD_CUBES, VIBRANT, PALE, SHOCKWAVE,
                 LOW_FIRE, LOW_SHIELD, CLEAR_VIEW, HIT_COLOR, HIT_EFFECTS, NO_HURT_CAM, TOTEM_POPS, CART_VISUALS, CRYSTAL_VISUALS,
-                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, AUTO_TOTEM, FAST_CRYSTAL, AUTO_ANCHOR, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, AUTO_MINER, BASE_HUNTER, SUS_CHUNK_FINDER, PRIME_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
+                PVP_PRESET, CROSSHAIR, DAMAGE_TINT, AUTO_TOTEM, FAST_CRYSTAL, AUTO_ANCHOR, SHIELDBREAKER, AUTO_STUN_SLAM, ATTACK_AURA, FREECAM, GEODE_FINDER, STORAGE_ESP, BLOCK_ESP, AUTO_MINER, BASE_HUNTER, SCHEMATIC_BUILDER, SUS_CHUNK_FINDER, PRIME_CHUNK_FINDER, AUTO_RECONNECT, STAFF_ALERT, SPOTIFY, HUD_WIDGETS);
     }
 }
