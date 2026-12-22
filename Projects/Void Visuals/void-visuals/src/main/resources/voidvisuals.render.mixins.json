@@ -14,7 +14,8 @@
     "InGameOverlayRendererMixin",
     "HeldItemRendererMixin",
     "FreecamRenderMixin",
-    "FreecamEntityRenderMixin"
+    "FreecamEntityRenderMixin",
+    "PlayerEspWorldMixin"
   ],
   "injectors": {
     "defaultRequire": 0
