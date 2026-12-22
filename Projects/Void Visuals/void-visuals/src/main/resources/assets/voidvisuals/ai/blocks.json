@@ -1,0 +1,18 @@
+{
+  "kinds": {
+    "redstone": ["piston", "sticky_piston", "observer", "repeater", "comparator", "redstone_wire", "redstone_block", "redstone_torch", "redstone_wall_torch", "crafter", "daylight_detector", "powered_rail", "detector_rail", "activator_rail", "slime_block", "honey_block"],
+    "hoppers": ["hopper"],
+    "games": ["dispenser", "dropper", "redstone_lamp", "target", "note_block"],
+    "storage": ["chest", "trapped_chest", "barrel", "ender_chest", "*copper_chest"],
+    "shulkers": ["*shulker_box"],
+    "workshop": ["furnace", "blast_furnace", "smoker", "crafting_table", "enchanting_table", "brewing_stand", "grindstone", "stonecutter", "smithing_table", "cartography_table", "loom", "fletching_table", "lectern", "composter", "*anvil", "jukebox", "respawn_anchor", "lodestone"],
+    "beds": ["*_bed"],
+    "farms": ["farmland", "wheat", "carrots", "potatoes", "beetroots", "melon_stem", "attached_melon_stem", "pumpkin_stem", "attached_pumpkin_stem", "nether_wart", "hay_block", "beehive", "dried_kelp_block"],
+    "show": ["glass", "glass_pane", "tinted_glass", "*_stained_glass", "*_stained_glass_pane", "*_concrete", "iron_block", "gold_block", "diamond_block", "emerald_block", "netherite_block", "*quartz_block", "smooth_quartz", "quartz_bricks", "quartz_pillar", "*_sign", "*_banner", "beacon", "scaffolding", "iron_trapdoor", "iron_door"],
+    "rare": ["ender_chest", "beacon", "enchanting_table", "observer", "crafter", "piston", "slime_block", "honey_block", "netherite_block", "respawn_anchor", "lodestone", "conduit", "powered_rail", "jukebox", "scaffolding", "dried_kelp_block", "*shulker_box", "*anvil", "*copper_chest"],
+    "spawners": ["spawner"],
+    "bells": ["bell"]
+  },
+  "made": ["*_planks", "*_bricks", "bricks", "*_tiles", "*_concrete", "glass", "tinted_glass", "*_stained_glass", "*_wool", "*_glazed_terracotta", "*quartz_block", "smooth_quartz", "quartz_pillar", "smooth_stone", "cut_*", "chiseled_*", "polished_*", "cobblestone", "cobbled_deepslate", "bookshelf", "iron_block", "gold_block", "diamond_block", "emerald_block", "netherite_block", "sea_lantern"],
+  "notMade": ["*_slab", "*_stairs", "*_wall", "*_button", "*_pressure_plate", "infested_*", "*copper_bulb"]
+}
